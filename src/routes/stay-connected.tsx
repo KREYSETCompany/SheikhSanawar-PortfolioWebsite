@@ -25,7 +25,7 @@ function StayConnected() {
   const submit = async (e: { preventDefault: () => void }) => {
     e.preventDefault();
     const p = contactSchema.safeParse(form);
-    if (!p.success) { setErr(p.error.issues[0].message); return; }
+    if (!p.success) { setErr(p.error.issues[0]?.message ?? "Please Check The Form"); return; }
     setErr(""); setStatus("sending");
     try {
       const r = await sendMessage({ data: p.data });

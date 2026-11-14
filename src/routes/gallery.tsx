@@ -71,8 +71,8 @@ function Gallery() {
       </div>
       {cur && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-background/95" role="dialog" aria-label="Slideshow"
-          onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+          onTouchStart={(e) => (touch.current = (e.touches[0]?.clientX ?? 0))}
+          onTouchEnd={(e) => { const dx = (e.changedTouches[0]?.clientX ?? 0) - touch.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
           <div className="flex items-center justify-between p-4">
             <p className="text-sm">{cur.title} <span className="text-muted-foreground">· {cur.category}</span></p>
             <div className="flex gap-3">
