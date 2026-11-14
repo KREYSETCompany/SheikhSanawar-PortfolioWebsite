@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { DEFAULT_PREFS, sanitizePrefs, type Prefs } from "./prefs";
+import { DEFAULT_PREFS, effectsFor, sanitizePrefs, type Prefs } from "./prefs";
 
 export type { FontChoice, Prefs } from "./prefs";
 
@@ -16,12 +16,21 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const on = () => setSystemDark(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
   useEffect(() => {
     const r = document.documentElement;
-    r.classList.toggle("dark", prefs.theme === "dark");
+    const fx = effectsFor(prefs.quality);
+    r.classList.toggle("dark", prefs.theme === "dark" || (prefs.theme === "system" && systemDark));
     r.classList.toggle("flat", prefs.visuals === "2d");
-    r.classList.toggle("q-hd", prefs.quality === "hd");
-    r.classList.toggle("q-saver", prefs.quality === "saver");
+    r.classList.toggle("q-hd", fx === "reduced");
+    r.classList.toggle("q-saver", fx === "saver");
     r.classList.toggle("rm", prefs.reduceMotion);
     r.classList.toggle("hc", prefs.highContrast);
     r.classList.toggle("cursor-star", prefs.customCursor);
@@ -29,7 +38,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     r.setAttribute("data-font", prefs.font);
     r.style.fontSize = `${prefs.textSize}%`;
     if (ready) localStorage.setItem(KEY, JSON.stringify(prefs));
-  }, [prefs, ready]);
+  }, [prefs, ready, systemDark]);
 
   const set = (p: Partial<Prefs>) => setPrefs((cur) => ({ ...cur, ...p }));
   const reset = () => setPrefs(DEFAULT_PREFS);

@@ -5,9 +5,21 @@ export const FONT_LABELS: Record<FontChoice, string> = {
   signature: "Signature", roboto: "Roboto", verdana: "Verdana",
 };
 export const QUALITY = [
-  { id: "4k", label: "4K" },
-  { id: "hd", label: "HD" },
-  { id: "saver", label: "Battery Saver" },
+  { id: "142p", label: "142P" }, { id: "244p", label: "244P" }, { id: "360p", label: "360P" }, { id: "480p", label: "480P" },
+  { id: "720p", label: "720P" }, { id: "1080p", label: "1080P" }, { id: "2k", label: "2K" }, { id: "4k", label: "4K" },
+] as const;
+/** Effects Level For Each Quality: Saver Removes Shadows And Motion, Reduced Removes Blur, Full Shows Everything. */
+export function effectsFor(q: Quality): "saver" | "reduced" | "full" {
+  if (q === "142p" || q === "244p" || q === "360p") return "saver";
+  if (q === "480p" || q === "720p" || q === "1080p") return "reduced";
+  return "full";
+}
+export const LANGUAGES = [
+  { id: "en", label: "English" }, { id: "hi", label: "हिन्दी" }, { id: "ur", label: "اردو" }, { id: "te", label: "తెలుగు" },
+  { id: "ta", label: "தமிழ்" }, { id: "kn", label: "ಕನ್ನಡ" }, { id: "ml", label: "മലയാളം" }, { id: "mr", label: "मराठी" },
+  { id: "gu", label: "ગુજરાતી" }, { id: "pa", label: "ਪੰਜਾਬੀ" }, { id: "bn", label: "বাংলা" }, { id: "ru", label: "Русский" },
+  { id: "ja", label: "日本語" }, { id: "es", label: "Español" }, { id: "ar", label: "العربية" }, { id: "pt", label: "Português" },
+  { id: "de", label: "Deutsch" }, { id: "fr", label: "Français" }, { id: "ko", label: "한국어" },
 ] as const;
 export const MOTION = [
   { id: "fade", label: "Fade In & Out" },
@@ -18,7 +30,7 @@ export type Quality = (typeof QUALITY)[number]["id"];
 export type Motion = (typeof MOTION)[number]["id"];
 
 export type Prefs = {
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "system";
   visuals: "2d" | "3d";
   quality: Quality;
   motion: Motion;
@@ -49,9 +61,9 @@ export function sanitizePrefs(raw: unknown): Prefs {
   const size = typeof s.textSize === "number" && Number.isFinite(s.textSize)
     ? Math.min(TEXT_MAX, Math.max(TEXT_MIN, Math.round(s.textSize))) : d.textSize;
   return {
-    theme: pick(s.theme, ["light", "dark"] as const, d.theme),
+    theme: pick(s.theme, ["light", "dark", "system"] as const, d.theme),
     visuals: pick(s.visuals, ["2d", "3d"] as const, d.visuals),
-    quality: pick(s.quality, QUALITY.map((q) => q.id), d.quality),
+    quality: s.quality === "hd" ? "1080p" : s.quality === "saver" ? "360p" : pick(s.quality, QUALITY.map((q) => q.id), d.quality),
     motion: pick(s.motion, MOTION.map((m) => m.id), d.motion),
     font: pick(s.font, FONT_IDS, d.font),
     language: "en",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PREFS, sanitizePrefs } from "@/lib/prefs";
+import { DEFAULT_PREFS, effectsFor, sanitizePrefs } from "@/lib/prefs";
 
 describe("Website Settings", () => {
   it("starts in light theme with 3D visuals, 4K quality, and fade slideshow", () => {
@@ -16,6 +16,18 @@ describe("Website Settings", () => {
   it("falls back to the default font for unknown saved fonts", () => {
     expect(sanitizePrefs({ font: "modern" }).font).toBe("default");
     expect(sanitizePrefs({ font: "pixel" }).font).toBe("pixel");
+  });
+  it("offers 142P to 4K quality and upgrades old saved choices", () => {
+    expect(sanitizePrefs({ quality: "142p" }).quality).toBe("142p");
+    expect(sanitizePrefs({ quality: "hd" }).quality).toBe("1080p");
+    expect(sanitizePrefs({ quality: "saver" }).quality).toBe("360p");
+    expect(effectsFor("142p")).toBe("saver");
+    expect(effectsFor("720p")).toBe("reduced");
+    expect(effectsFor("4k")).toBe("full");
+  });
+  it("supports light, dark, and system theme", () => {
+    expect(sanitizePrefs({ theme: "system" }).theme).toBe("system");
+    expect(sanitizePrefs({ theme: "blue" }).theme).toBe("light");
   });
   it("only allows English as the language for now", () => {
     expect(sanitizePrefs({ language: "hi" }).language).toBe("en");

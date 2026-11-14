@@ -19,6 +19,7 @@ import { Route as LegalRouteImport } from './routes/legal'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
+import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const StayConnectedRoute = StayConnectedRouteImport.update({
   path: '/stay-connected',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVentrazeRoute = ApiVentrazeRouteImport.update({
+  id: '/api/ventraze',
+  path: '/api/ventraze',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/api/ventraze': typeof ApiVentrazeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/api/ventraze': typeof ApiVentrazeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/api/ventraze': typeof ApiVentrazeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/api/ventraze'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/api/ventraze'
   id:
     | '__root__'
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/api/ventraze'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
+  ApiVentrazeRoute: typeof ApiVentrazeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StayConnectedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ventraze': {
+      id: '/api/ventraze'
+      path: '/api/ventraze'
+      fullPath: '/api/ventraze'
+      preLoaderRoute: typeof ApiVentrazeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,
+  ApiVentrazeRoute: ApiVentrazeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

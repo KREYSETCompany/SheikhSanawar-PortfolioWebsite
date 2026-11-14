@@ -1,0 +1,170 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { History, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import mark from "@/assets/ventraze-mark.png";
+import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import { Shimmer } from "@/components/ai-elements/shimmer";
+import { loadThreads, newThread, saveThreads, withMessages, type Thread } from "@/lib/ventraze-store";
+
+const suggestions = ["Who Is Sheikh Sanawar?", "What Is KREYSET?", "What Does GamerOwlen Create?"];
+
+function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread) => void }) {
+  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/ventraze" }), []);
+  const [failure, setFailure] = useState("");
+  const { messages, sendMessage, status, stop } = useChat({
+    id: thread.id, messages: thread.messages, transport,
+    onError: (e) => {
+      let msg = e.message;
+      try { msg = (JSON.parse(e.message) as { error?: string }).error ?? msg; } catch { /* Plain Text */ }
+      setFailure(/credit|402/i.test(msg) ? "Ventraze - AI! Has Reached Its Usage Limit For Now. Please Try Again Later."
+        : /429|rate/i.test(msg) ? "Too Many Messages Right Now. Please Wait A Moment And Try Again."
+        : msg || "Ventraze - AI! Could Not Reply Right Now. Please Try Again.");
+    },
+  });
+  const busy = status === "submitted" || status === "streaming";
+  const latest = useRef(thread);
+  latest.current = thread;
+  useEffect(() => {
+    if (status === "ready" || status === "error") {
+      if (messages.length !== latest.current.messages.length || messages !== latest.current.messages) onChange(withMessages(latest.current, messages));
+    }
+  }, [messages, status, onChange]);
+
+  const send = (text: string) => {
+    const t = text.trim();
+    if (!t || busy) return;
+    setFailure("");
+    void sendMessage({ text: t });
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Conversation className="min-h-0 flex-1">
+        <ConversationContent className="gap-6 px-5 py-6">
+          {messages.length === 0 ? (
+            <ConversationEmptyState title="" description="">
+              <img src={mark} alt="" className="h-16 w-16 dark:invert" />
+              <p className="mt-4 font-serif text-2xl font-bold">Hello, I Am Ventraze - AI!</p>
+              <p className="mt-2 max-w-xs text-sm text-muted-foreground">Ask Me About Sheikh Sanawar, GamerOwlen, Or KREYSET.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="btn-3d rounded-full px-4 py-2 text-sm">{s}</button>)}
+              </div>
+            </ConversationEmptyState>
+          ) : messages.map((m) => (
+            <Message key={m.id} from={m.role}>
+              <MessageContent className="text-base group-[.is-user]:rounded-2xl group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
+                {m.parts.map((p, i) => p.type === "text"
+                  ? (m.role === "assistant" ? <MessageResponse key={i}>{p.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{p.text}</p>)
+                  : null)}
+              </MessageContent>
+            </Message>
+          ))}
+          {status === "submitted" && <Shimmer className="text-sm">Thinking...</Shimmer>}
+          {failure && <p role="alert" className="rounded-2xl border-[1.5px] border-destructive px-4 py-3 text-sm text-destructive">{failure}</p>}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+      <div className="border-t-2 border-ink bg-background p-3">
+        <PromptInput onSubmit={({ text }) => send(text)} className="field overflow-hidden">
+          <PromptInputTextarea placeholder="Message Ventraze - AI!" maxLength={4000} className="text-base" />
+          <PromptInputFooter className="justify-end">
+            <PromptInputSubmit status={status} onStop={stop} aria-label={busy ? "Stop" : "Send"} />
+          </PromptInputFooter>
+        </PromptInput>
+        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">Text Chat Preview · AI Can Make Mistakes · Chats Are Saved On This Device Only</p>
+      </div>
+    </div>
+  );
+}
+
+export default function VentrazePanel({ onClose }: { onClose: () => void }) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [activeId, setActiveId] = useState<string>("");
+  const [view, setView] = useState<"chat" | "history">("chat");
+  const [query, setQuery] = useState("");
+  const [renaming, setRenaming] = useState<{ id: string; value: string } | null>(null);
+
+  useEffect(() => {
+    const saved = loadThreads();
+    const first = saved[0] && saved[0].messages.length === 0 ? saved[0] : newThread();
+    const list = saved[0] === first ? saved : [first, ...saved];
+    setThreads(list); setActiveId(first.id);
+  }, []);
+  useEffect(() => { if (threads.length) saveThreads(threads.filter((t) => t.messages.length > 0)); }, [threads]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+
+  const active = threads.find((t) => t.id === activeId);
+  const update = useMemo(() => (t: Thread) => setThreads((all) => [t, ...all.filter((x) => x.id !== t.id)]), []);
+  const startNew = () => {
+    const empty = threads.find((t) => t.messages.length === 0);
+    const t = empty ?? newThread();
+    if (!empty) setThreads((all) => [t, ...all]);
+    setActiveId(t.id); setView("chat");
+  };
+  const remove = (id: string) => {
+    if (!window.confirm("Delete This Chat? This Cannot Be Undone.")) return;
+    const rest = threads.filter((t) => t.id !== id);
+    if (id === activeId) { const t = newThread(); setThreads([t, ...rest]); setActiveId(t.id); } else setThreads(rest);
+  };
+  const saveRename = () => {
+    if (!renaming) return;
+    const v = renaming.value.trim().slice(0, 60);
+    if (v) setThreads((all) => all.map((t) => (t.id === renaming.id ? { ...t, title: v, manualTitle: true } : t)));
+    setRenaming(null);
+  };
+  const history = threads.filter((t) => t.messages.length > 0 && t.title.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col bg-background sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(42rem,calc(100vh-2rem))] sm:w-[26rem] sm:rounded-3xl sm:card-ink sm:overflow-hidden"
+      role="dialog" aria-label="Ventraze - AI!">
+      <div className="header-bar flex h-[3.6rem] shrink-0 items-center gap-3 px-4">
+        <img src={mark} alt="" className="h-8 w-8 dark:invert" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-serif text-lg font-bold leading-tight">Ventraze - AI!</p>
+          <p className="truncate text-[0.7rem] text-muted-foreground">Beta · By KREYSET</p>
+        </div>
+        <button onClick={() => setView(view === "chat" ? "history" : "chat")} aria-label="Chat History" aria-pressed={view === "history"} className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><History className="h-4 w-4" /></button>
+        <button onClick={startNew} aria-label="New Chat" className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><Plus className="h-4 w-4" /></button>
+        <button onClick={onClose} aria-label="Close Ventraze - AI!" className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><X className="h-4 w-4" /></button>
+      </div>
+
+      {view === "history" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+          <label className="field flex items-center gap-2 px-4 py-2.5">
+            <Search className="h-4 w-4 shrink-0" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Chats" aria-label="Search Chats" className="w-full bg-transparent text-base outline-none" />
+          </label>
+          {history.length === 0 && <p className="mt-8 text-center text-sm text-muted-foreground">{query ? "No Chats Match Your Search." : "No Saved Chats Yet."}</p>}
+          <ul className="mt-4 space-y-2">
+            {history.map((t) => (
+              <li key={t.id} className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${t.id === activeId ? "bg-muted" : ""}`}>
+                {renaming?.id === t.id ? (
+                  <input autoFocus value={renaming.value} onChange={(e) => setRenaming({ id: t.id, value: e.target.value })}
+                    onBlur={saveRename} onKeyDown={(e) => { if (e.key === "Enter") saveRename(); if (e.key === "Escape") setRenaming(null); }}
+                    aria-label="Chat Name" maxLength={60} className="field min-w-0 flex-1 px-3 py-1.5 text-base" />
+                ) : (
+                  <button onClick={() => { setActiveId(t.id); setView("chat"); }} className="min-w-0 flex-1 text-left">
+                    <span className="block truncate text-base">{t.title}</span>
+                    <span className="block text-xs text-muted-foreground">{new Date(t.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  </button>
+                )}
+                <button onClick={() => setRenaming({ id: t.id, value: t.title })} aria-label={`Rename ${t.title}`} className="grid h-8 w-8 place-items-center rounded-lg"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => remove(t.id)} aria-label={`Delete ${t.title}`} className="grid h-8 w-8 place-items-center rounded-lg text-destructive"><Trash2 className="h-4 w-4" /></button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-xs text-muted-foreground">Chats Are Kept In This Browser Only. They Are Not Uploaded Or Synced, And Clearing Your Browser Data Removes Them.</p>
+        </div>
+      ) : active ? (
+        <ChatWindow key={active.id} thread={active} onChange={update} />
+      ) : null}
+    </div>
+  );
+}

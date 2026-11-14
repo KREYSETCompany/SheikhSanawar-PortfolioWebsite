@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, type ReactNode } from "react";
-import { Accessibility, Box, Check, ChevronDown, Layers, Moon, Music, Pause, Play, RotateCcw, SlidersHorizontal, Sun, Type, Volume2, VolumeX } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Upload, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
-import { FONT_IDS, FONT_LABELS, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
+import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -81,6 +81,7 @@ function SettingsPage() {
       <div className="flex flex-wrap gap-4">
         <Choice on={s.theme === "light"} onClick={() => s.set({ theme: "light" })} icon={<Sun className="h-5 w-5" />}>Light</Choice>
         <Choice on={s.theme === "dark"} onClick={() => s.set({ theme: "dark" })} icon={<Moon className="h-5 w-5" />}>Dark</Choice>
+        <Choice on={s.theme === "system"} onClick={() => s.set({ theme: "system" })} icon={<Monitor className="h-5 w-5" />}>System</Choice>
       </div>
       <Label>Website Visuals</Label>
       <div className="flex flex-wrap gap-4">
@@ -89,7 +90,7 @@ function SettingsPage() {
       </div>
       <Label>Quality & Effects</Label>
       <Select<Quality> label="Quality & Effects" value={s.quality} options={QUALITY} onChange={(v) => s.set({ quality: v })} />
-      <p className="mt-2 text-sm text-muted-foreground">4K Shows Every Effect. HD Removes Blur Effects. Battery Saver Removes Shadows And Animations.</p>
+      <p className="mt-2 text-sm text-muted-foreground">2K And 4K Show Every Effect. 480P To 1080P Remove Blur Effects. 142P To 360P Also Remove Shadows And Animations To Save Battery. Photos Always Load In Their Original Quality.</p>
       <Label>Slideshow Motion</Label>
       <Select<Motion> label="Slideshow Motion" value={s.motion} options={MOTION} onChange={(v) => s.set({ motion: v })} />
 
@@ -106,11 +107,7 @@ function SettingsPage() {
         ))}
       </div>
       <Label>Preferred Language</Label>
-      <Select label="Preferred Language" value="en" onChange={() => s.set({ language: "en" })} options={[
-        { id: "en", label: "English" },
-        { id: "hi", label: "Hindi — Coming Soon", disabled: true },
-        { id: "te", label: "Telugu — Coming Soon", disabled: true },
-      ]} />
+      <Select label="Preferred Language" value="en" onChange={() => s.set({ language: "en" })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.id === "en" ? l.label : `${l.label} — Coming Soon`, disabled: l.id !== "en" }))} />
       <p className="mt-3 text-base">Full Website Translations Need Reviewed Language Content. Legal Documents Remain In English.</p>
 
       <hr className="mt-14 border-t-2 border-ink" />
@@ -129,24 +126,8 @@ function SettingsPage() {
       <hr className="mt-10 border-t-2 border-ink" />
       <Heading icon={<Music className="h-8 w-8" />}>Background Music</Heading>
       <Toggle label="Background Music" checked={m.enabled} onChange={m.setEnabled} />
-      <p className="mb-3 mt-6 text-sm tracking-[0.08em]">Audios By KREYSET</p>
-      <div className="card-line flex items-center gap-4 rounded-2xl p-4">
-        <button onClick={m.toggle} disabled={!m.enabled} aria-label={m.playing ? "Pause Velvet Love" : "Play Velvet Love"}
-          className="btn-solid grid h-12 w-12 shrink-0 place-items-center rounded-2xl disabled:opacity-40">
-          {m.playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
-        <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-lg">Velvet Love <span className="rounded-md border-[1.5px] border-ink px-2 py-0.5 text-xs">KREYSET AI</span></p>
-          <p className="text-sm text-muted-foreground">Velvet Love By KREYSET (AI)</p>
-        </div>
-      </div>
-      <div className="mt-5 flex items-center gap-3">
-        <button onClick={() => m.setMuted(!m.muted)} aria-label={m.muted ? "Unmute" : "Mute"} className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-          {m.muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
-        <input type="range" min={0} max={1} step={0.05} value={m.volume} aria-label="Volume" onChange={(e) => m.setVolume(Number(e.target.value))}
-          className="range-ink w-full" style={{ ["--fill" as string]: `${m.volume * 100}%` }} />
-      </div>
-      {m.error && <p className="mt-3 text-sm text-destructive">The Music Could Not Play Right Now. Please Try Again.</p>}
-      <p className="mt-5 text-base text-muted-foreground">More Musics — Coming Soon</p>
+      <MusicLibrary />
+
 
       <hr className="mt-10 border-t-2 border-ink" />
       <button onClick={() => { s.reset(); m.setEnabled(true); m.setMuted(false); m.setVolume(0.5); }}
@@ -155,5 +136,69 @@ function SettingsPage() {
       </button>
       <p className="mt-6 text-sm text-muted-foreground">Settings Are Saved On This Device Only And Do Not Sync To Other Devices.</p>
     </div>
+  );
+}
+
+function TrackRow({ id }: { id: string }) {
+  const m = useMusic();
+  const t = m.tracks.find((x) => x.id === id);
+  if (!t) return null;
+  const on = m.current.id === t.id && m.playing;
+  return (
+    <div className="card-line flex items-center gap-4 rounded-2xl p-4">
+      <button onClick={() => m.play(t.id)} disabled={!m.enabled} aria-label={on ? `Pause ${t.name}` : `Play ${t.name}`}
+        className="btn-solid grid h-12 w-12 shrink-0 place-items-center rounded-2xl disabled:opacity-40">
+        {on ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2 text-lg"><span className="truncate">{t.name}</span>
+          {t.label && <span className="rounded-md border-[1.5px] border-ink px-2 py-0.5 text-xs">{t.label}</span>}</p>
+        <p className="truncate text-sm text-muted-foreground">{t.description}{t.size ? ` · ${(t.size / 1048576).toFixed(1)} MB` : ""}</p>
+      </div>
+      <button onClick={() => m.setDefault(t.id)} aria-label={`Make ${t.name} The Default Track`} aria-pressed={m.defaultId === t.id}
+        title="Default Track" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl">
+        <Star className={`h-5 w-5 ${m.defaultId === t.id ? "fill-current" : ""}`} /></button>
+      {t.local && <button onClick={() => { if (window.confirm(`Remove ${t.name} From This Device?`)) void m.removeLocal(t.id); }}
+        aria-label={`Remove ${t.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-destructive"><Trash2 className="h-5 w-5" /></button>}
+    </div>
+  );
+}
+
+function MusicLibrary() {
+  const m = useMusic();
+  const file = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true); setMsg(null);
+    const err = await m.addLocal(f);
+    setBusy(false);
+    setMsg(err ? { ok: false, text: err } : { ok: true, text: `${f.name} Was Added To This Device.` });
+    if (file.current) file.current.value = "";
+  };
+  const local = m.tracks.filter((t) => t.local);
+  return (
+    <>
+      <p className="mb-3 mt-6 text-sm tracking-[0.08em]">Now Playing · {m.current.name}</p>
+      <div className="flex items-center gap-3">
+        <button onClick={m.prev} disabled={!m.enabled || m.tracks.length < 2} aria-label="Previous Track" className="btn-3d grid h-11 w-11 place-items-center rounded-xl disabled:opacity-40"><SkipBack className="h-5 w-5" /></button>
+        <button onClick={m.toggle} disabled={!m.enabled} aria-label={m.playing ? "Pause" : "Play"} className="btn-solid grid h-12 w-12 place-items-center rounded-2xl disabled:opacity-40">
+          {m.playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
+        <button onClick={m.next} disabled={!m.enabled || m.tracks.length < 2} aria-label="Next Track" className="btn-3d grid h-11 w-11 place-items-center rounded-xl disabled:opacity-40"><SkipForward className="h-5 w-5" /></button>
+      </div>
+
+      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Audios By KREYSET</p>
+      <TrackRow id="velvet-love" />
+      <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
+
+      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Your Music · This Device Only</p>
+      <div className="space-y-3">{local.map((t) => <TrackRow key={t.id} id={t.id} />)}</div>
+      {local.length === 0 && <p className="text-base text-muted-foreground">No Uploaded Music Yet.</p>}
+      <input ref={file} type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+      <button onClick={() => file.current?.click()} disabled={busy} className="btn-3d mt-4 inline-flex items-center gap-3 rounded-2xl px-5 py-3 text-lg disabled:opacity-50">
+        <Upload className="h-5 w-5" /> {busy ? "Adding..." : "Upload Music"}</button>
+      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
+      <p className="mt-3 text-sm text-muted-foreground">MP3, WAV, Or OGG Up To 20 MB. Uploaded Music Stays Private In This Browser — It Is Not Sent To Any Server And Does Not Sync To Other Devices.</p>
+    </>
   );
 }
