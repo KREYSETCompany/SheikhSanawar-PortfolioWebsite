@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Supabase reads/writes go through server functions in src/lib/portfolio.functions.ts using the publishable key over REST; keeps RLS in charge and avoids browser-only client during SSR.
+- Music player and settings live in the root shell so playback persists across pages.
