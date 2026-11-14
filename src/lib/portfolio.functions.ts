@@ -12,11 +12,11 @@ function cfg() {
   return { url, key };
 }
 
-export type GalleryItem = { id: string; title: string; category: string; image_url: string };
+export type GalleryItem = { id: string; title: string; caption: string | null; category: string; image_url: string };
 
 export const getGallery = createServerFn({ method: "GET" }).handler(async (): Promise<GalleryItem[]> => {
   const { url, key } = cfg();
-  const res = await fetch(`${url}/rest/v1/gallery_items?select=id,title,category,image_url&order=sort_order`, {
+  const res = await fetch(`${url}/rest/v1/gallery_items?select=id,title,caption,category,image_url&order=sort_order`, {
     headers: { apikey: key },
   });
   if (!res.ok) throw new Error("The Gallery Is Temporarily Unavailable");

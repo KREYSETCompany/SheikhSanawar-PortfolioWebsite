@@ -1,15 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Instagram, Youtube } from "lucide-react";
+import { Instagram, Send, Youtube } from "lucide-react";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
 export const Route = createFileRoute("/stay-connected")({
   head: () => ({
     meta: [
       { title: "Stay Connected — Sheikh Sanawar" },
-      { name: "description", content: "Follow GamerOwlen On Instagram And YouTube, Or Send Sheikh Sanawar A Message." },
+      { name: "description", content: "Follow Sheikh Sanawar On Instagram And YouTube, Or Send A Message." },
       { property: "og:title", content: "Stay Connected — Sheikh Sanawar" },
-      { property: "og:description", content: "Follow GamerOwlen Or Send A Message." },
+      { property: "og:description", content: "Follow Sheikh Sanawar Or Send A Message." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StayConnected,
@@ -33,33 +35,35 @@ function StayConnected() {
       else setStatus("error");
     } catch { setStatus("error"); }
   };
-  const input = "w-full rounded-md border border-input bg-card px-3 py-2.5 outline-none focus:border-brand";
+  const input = "field w-full px-5 py-3 text-lg";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 md:py-20">
-      <h1 className="text-4xl font-bold md:text-6xl">Stay Connected</h1>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        <a href="https://www.instagram.com/sheikhsanawar60" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-brand">
-          <Instagram className="text-brand" /><div><p className="font-semibold">Instagram</p><p className="text-sm text-muted-foreground">@sheikhsanawar60</p></div></a>
-        <a href="https://www.youtube.com/@GamerOwlen" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-brand">
-          <Youtube className="text-brand" /><div><p className="font-semibold">YouTube</p><p className="text-sm text-muted-foreground">/GamerOwlen</p></div></a>
+    <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
+      <h1 className="font-serif text-6xl font-bold tracking-tight">Stay Connected</h1>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <a href="https://www.instagram.com/sheikhsanawar60" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4">
+          <Instagram className="h-6 w-6 shrink-0" /><span><span className="block text-lg">Instagram</span><span className="block text-sm text-muted-foreground">@sheikhsanawar60</span></span></a>
+        <a href="https://www.youtube.com/@GamerOwlen" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4">
+          <Youtube className="h-6 w-6 shrink-0" /><span><span className="block text-lg">YouTube</span><span className="block text-sm text-muted-foreground">/GamerOwlen</span></span></a>
       </div>
-      <h2 className="mt-14 text-2xl font-semibold">Send A Message</h2>
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <div className="flex flex-wrap gap-2">
+
+      <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
+      <form onSubmit={submit} className="mt-8 space-y-5">
+        <p className="text-lg">Category</p>
+        <div className="flex flex-wrap gap-3">
           {cats.map((c) => (
-            <button type="button" key={c} onClick={() => setForm({ ...form, category: c })}
-              className={`rounded-full border px-4 py-1.5 text-sm ${form.category === c ? "border-brand bg-brand text-brand-foreground" : "border-border"}`}>{c}</button>
+            <button type="button" key={c} onClick={() => setForm({ ...form, category: c })} aria-pressed={form.category === c}
+              className={`rounded-2xl px-4 py-2 text-base ${form.category === c ? "btn-solid" : "btn-3d"}`}>{c}</button>
           ))}
         </div>
         <input className={input} placeholder="Your Name" maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="Your Name" />
         <input className={input} type="email" placeholder="Your Email" maxLength={255} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} aria-label="Your Email" />
-        <textarea className={`${input} min-h-36`} placeholder="Your Message" maxLength={2000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} aria-label="Your Message" />
-        {err && <p className="text-sm text-destructive">{err}</p>}
-        {status === "sent" && <p className="text-sm text-brand">Your Message Was Received. Thank You!</p>}
-        {status === "error" && <p className="text-sm text-destructive">Messages Are Temporarily Unavailable. Your Message Was Not Sent — Please Try Again Later.</p>}
-        <button disabled={status === "sending"} className="rounded-md bg-brand px-6 py-3 text-brand-foreground disabled:opacity-50">
-          {status === "sending" ? "Sending..." : "Send Message"}</button>
+        <textarea className={`${input} min-h-40`} placeholder="Your Message" maxLength={2000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} aria-label="Your Message" />
+        {err && <p className="text-base text-destructive">{err}</p>}
+        {status === "sent" && <p className="text-base text-success">Your Message Was Received. Thank You!</p>}
+        {status === "error" && <p className="text-base text-destructive">Messages Are Temporarily Unavailable. Your Message Was Not Sent — Please Try Again Later.</p>}
+        <button disabled={status === "sending"} className="btn-solid inline-flex items-center gap-3 rounded-2xl px-7 py-3 text-lg disabled:opacity-50">
+          <Send className="h-5 w-5" /> {status === "sending" ? "Sending..." : "Send Message"}</button>
       </form>
     </div>
   );

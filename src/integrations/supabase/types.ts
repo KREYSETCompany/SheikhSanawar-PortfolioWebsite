@@ -43,6 +43,7 @@ export type Database = {
       }
       gallery_items: {
         Row: {
+          caption: string | null
           category: string
           created_at: string
           id: string
@@ -51,6 +52,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          caption?: string | null
           category: string
           created_at?: string
           id?: string
@@ -59,6 +61,7 @@ export type Database = {
           title: string
         }
         Update: {
+          caption?: string | null
           category?: string
           created_at?: string
           id?: string
