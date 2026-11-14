@@ -38,7 +38,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 function About() {
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
-      <h1 className="font-serif text-6xl font-bold tracking-tight">About Me</h1>
+      <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">About Me</h1>
 
       <article className="mt-10 bg-gradient-to-b from-muted to-card pb-8 shadow-[0_14px_30px_-12px_oklch(0_0_0/0.45)]">
         <p className="text-[1.3rem] leading-[1.75]">

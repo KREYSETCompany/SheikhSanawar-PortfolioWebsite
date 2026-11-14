@@ -25,7 +25,7 @@ function GalleryError() {
   const router = useRouter();
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
-      <h1 className="font-serif text-6xl font-bold tracking-tight">Gallery</h1>
+      <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Gallery</h1>
       <p className="mt-8 text-lg">The Gallery Is Temporarily Unavailable.</p>
       <button onClick={() => router.invalidate()} className="btn-solid mt-6 rounded-2xl px-6 py-3">Try Again</button>
     </div>
@@ -44,7 +44,7 @@ function Gallery() {
 
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
-      <h1 className="font-serif text-6xl font-bold tracking-tight">Gallery</h1>
+      <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Gallery</h1>
       <div className="mt-8 flex flex-wrap gap-3">
         {cats.map((c) => (
           <button key={c} onClick={() => { setCat(c); setIdx(0); }} aria-pressed={cat === c}

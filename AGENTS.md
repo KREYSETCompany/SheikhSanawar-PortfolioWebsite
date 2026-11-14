@@ -30,4 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Supabase reads/writes go through server functions in src/lib/portfolio.functions.ts using the publishable key over REST; keeps RLS in charge and avoids browser-only client during SSR.
-- Music player and settings live in the root shell so playback persists across pages.
+- Website Settings live in src/lib/prefs.ts (pure defaults + sanitize, unit-tested) and src/lib/settings.tsx (applies html classes/data-font); visual modes are CSS classes in styles.css so every page reacts without per-component logic.
+- Background music state lives in src/lib/music.tsx (single audio element in root) so the floating button and Settings page control the same player.

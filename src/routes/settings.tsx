@@ -74,7 +74,7 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
-      <h1 className="font-serif text-[3.4rem] font-bold leading-[1.05] tracking-tight">Website Settings</h1>
+      <h1 className="font-serif text-[2.45rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">Website Settings</h1>
 
       <Heading icon={<SlidersHorizontal className="h-8 w-8" />}>Appearance</Heading>
       <Label>Theme</Label>

@@ -39,7 +39,7 @@ function StayConnected() {
 
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
-      <h1 className="font-serif text-6xl font-bold tracking-tight">Stay Connected</h1>
+      <h1 className="font-serif text-[2.45rem] font-bold tracking-tight sm:text-6xl">Stay Connected</h1>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <a href="https://www.instagram.com/sheikhsanawar60" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4">
           <Instagram className="h-6 w-6 shrink-0" /><span><span className="block text-lg">Instagram</span><span className="block text-sm text-muted-foreground">@sheikhsanawar60</span></span></a>
