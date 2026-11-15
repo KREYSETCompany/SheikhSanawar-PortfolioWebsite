@@ -1,0 +1,70 @@
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { blogPostQuery } from "@/lib/queries";
+import { fullDate } from "@/lib/dates";
+
+export const Route = createFileRoute("/blog/$slug")({
+  loader: async ({ context, params }) => {
+    if (!/^[a-z0-9-]{1,120}$/.test(params.slug)) throw notFound();
+    const post = await context.queryClient.ensureQueryData(blogPostQuery(params.slug));
+    if (!post) throw notFound();
+    return post;
+  },
+  head: ({ loaderData }) => {
+    const title = loaderData ? `${loaderData.seo_title || loaderData.title} — Sheikh Sanawar` : "Blog Post — Sheikh Sanawar";
+    const desc = loaderData ? loaderData.seo_description || loaderData.excerpt : "A Post From Sheikh Sanawar.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary" },
+        ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
+      ],
+    };
+  },
+  component: Post,
+  errorComponent: PostError,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
+      <h1 className="font-serif text-4xl font-bold">Post Not Found</h1>
+      <p className="mt-4 text-lg">This Post Does Not Exist Or Is Not Published Yet.</p>
+      <Link to="/blog" className="btn-3d mt-8 inline-flex items-center gap-2 rounded-2xl px-5 py-3"><ArrowLeft className="h-5 w-5" /> Back To Blog</Link>
+    </div>
+  ),
+});
+
+function PostError() {
+  const router = useRouter();
+  return (
+    <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
+      <p className="text-lg">This Post Is Temporarily Unavailable.</p>
+      <button onClick={() => router.invalidate()} className="btn-solid mt-6 rounded-2xl px-6 py-3">Try Again</button>
+    </div>
+  );
+}
+
+function Post() {
+  const { slug } = Route.useParams();
+  const { data: post } = useSuspenseQuery(blogPostQuery(slug));
+  if (!post) return null;
+  return (
+    <article className="mx-auto max-w-3xl px-[1.15rem] pt-10">
+      <Link to="/blog" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Blog</Link>
+      <p className="mt-8 text-sm">{fullDate(post.published_at)} · {post.category}</p>
+      <h1 className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
+      <div className="mt-8 space-y-5 text-lg leading-relaxed">
+        {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
+      </div>
+      {post.tags.length > 0 && (
+        <div className="mt-10 flex flex-wrap gap-2">
+          {post.tags.map((t) => <span key={t} className="btn-soft rounded-full px-3 py-1 text-sm">#{t}</span>)}
+        </div>
+      )}
+      <p className="mt-10 border-t-2 border-ink pt-6 text-base">By Sheikh Sanawar</p>
+    </article>
+  );
+}

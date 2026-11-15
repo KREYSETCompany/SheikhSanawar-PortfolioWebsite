@@ -11,15 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HelpRouteImport } from './routes/help'
-import { Route as LegalRouteImport } from './routes/legal'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
 import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,11 +29,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -49,11 +44,6 @@ const GalleryRoute = GalleryRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalRoute = LegalRouteImport.update({
-  id: '/legal',
-  path: '/legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -76,101 +66,111 @@ const ApiVentrazeRoute = ApiVentrazeRouteImport.update({
   path: '/api/ventraze',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
-  '/legal': typeof LegalRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
-  '/legal': typeof LegalRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
-  '/legal': typeof LegalRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
-    | '/blog'
     | '/community'
     | '/gallery'
     | '/help'
-    | '/legal'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
+    | '/blog/$slug'
+    | '/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/blog'
     | '/community'
     | '/gallery'
     | '/help'
-    | '/legal'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
+    | '/blog/$slug'
+    | '/blog'
   id:
     | '__root__'
     | '/'
     | '/about'
-    | '/blog'
     | '/community'
     | '/gallery'
     | '/help'
-    | '/legal'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
+    | '/blog/$slug'
+    | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  BlogRoute: typeof BlogRoute
   CommunityRoute: typeof CommunityRoute
   GalleryRoute: typeof GalleryRoute
   HelpRoute: typeof HelpRoute
-  LegalRoute: typeof LegalRoute
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
   ApiVentrazeRoute: typeof ApiVentrazeRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -187,13 +187,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -215,13 +208,6 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal': {
-      id: '/legal'
-      path: '/legal'
-      fullPath: '/legal'
-      preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -252,21 +238,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVentrazeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  BlogRoute: BlogRoute,
   CommunityRoute: CommunityRoute,
   GalleryRoute: GalleryRoute,
   HelpRoute: HelpRoute,
-  LegalRoute: LegalRoute,
   NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,
   ApiVentrazeRoute: ApiVentrazeRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

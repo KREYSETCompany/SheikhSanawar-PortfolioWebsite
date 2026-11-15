@@ -48,6 +48,18 @@
   --color-icon-sky: var(--icon-sky);
   --color-icon-gold: var(--icon-gold);
   --color-icon-red: var(--icon-red);
+  /* Official Platform Logo Colours (Brand Marks, Same In Light And Dark) */
+  --color-brand-youtube: #ff0033;
+  --color-brand-instagram: #e1306c;
+  --color-brand-facebook: #1877f2;
+  --color-brand-reddit: #ff4500;
+  --color-brand-twitch: #9146ff;
+  --color-brand-kick: #53fc18;
+  --color-brand-discord: #5865f2;
+  --color-brand-pinterest: #e60023;
+  --color-brand-linkedin: #0a66c2;
+  --color-brand-telegram: #26a5e4;
+  --color-brand-substack: #ff6719;
   --font-sans: var(--font-body);
   --font-serif: var(--font-body);
   --color-sidebar: var(--sidebar);

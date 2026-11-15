@@ -12,11 +12,11 @@ function cfg() {
   return { url, key };
 }
 
-export type GalleryItem = { id: string; title: string; caption: string | null; category: string; image_url: string };
+export type GalleryItem = { id: string; title: string; caption: string | null; category: string; image_url: string; tags: string[]; sort_order: number; created_at: string };
 
 export const getGallery = createServerFn({ method: "GET" }).handler(async (): Promise<GalleryItem[]> => {
   const { url, key } = cfg();
-  const res = await fetch(`${url}/rest/v1/gallery_items?select=id,title,caption,category,image_url&order=sort_order`, {
+  const res = await fetch(`${url}/rest/v1/gallery_items?select=id,title,caption,category,image_url,tags,sort_order,created_at&order=sort_order`, {
     headers: { apikey: key },
   });
   if (!res.ok) throw new Error("The Gallery Is Temporarily Unavailable");
@@ -41,4 +41,28 @@ export const sendMessage = createServerFn({ method: "POST" })
     });
     if (!res.ok) return { ok: false as const };
     return { ok: true as const };
+  });
+
+export type BlogPost = {
+  id: string; slug: string; title: string; excerpt: string; body: string; category: string; tags: string[];
+  published_at: string; seo_title: string | null; seo_description: string | null;
+};
+const BLOG_FIELDS = "id,slug,title,excerpt,body,category,tags,published_at,seo_title,seo_description";
+
+/** Published Posts Only — RLS Hides Drafts, Scheduled, And Archived Posts. */
+export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): Promise<BlogPost[]> => {
+  const { url, key } = cfg();
+  const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&order=published_at.desc`, { headers: { apikey: key } });
+  if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
+  return (await res.json()) as BlogPost[];
+});
+
+export const getBlogPost = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ slug: z.string().regex(/^[a-z0-9-]{1,120}$/) }).parse(d))
+  .handler(async ({ data }): Promise<BlogPost | null> => {
+    const { url, key } = cfg();
+    const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&slug=eq.${data.slug}&limit=1`, { headers: { apikey: key } });
+    if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
+    const rows = (await res.json()) as BlogPost[];
+    return rows[0] ?? null;
   });

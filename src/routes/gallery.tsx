@@ -1,17 +1,18 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
-import { Download } from "lucide-react";
-import { Slideshow } from "@/components/Slideshow";
+import { useCallback, useMemo, useState } from "react";
+import { GalleryVertical, LayoutGrid, Search } from "lucide-react";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { galleryQuery } from "@/lib/queries";
+import { filterGallery, SORTS, type GallerySort } from "@/lib/gallery-filter";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
     meta: [
       { title: "Gallery — Sheikh Sanawar" },
-      { name: "description", content: "Photos Of Sheikh Sanawar Also Known As GamerOwlen, With A Swipeable Slideshow And Downloads." },
+      { name: "description", content: "Photos, Behind The Scenes And Selected Moments Of Sheikh Sanawar Also Known As GamerOwlen." },
       { property: "og:title", content: "Gallery — Sheikh Sanawar" },
-      { property: "og:description", content: "Photos Of Sheikh Sanawar Also Known As GamerOwlen." },
+      { property: "og:description", content: "Photos, Behind The Scenes And Selected Moments." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/gallery")({
   loader: ({ context }) => context.queryClient.ensureQueryData(galleryQuery),
   component: Gallery,
   errorComponent: GalleryError,
+  notFoundComponent: () => <p className="mx-auto max-w-3xl px-[1.15rem] pt-12 text-lg">No Photos Found.</p>,
 });
 
 function GalleryError() {
@@ -35,45 +37,71 @@ function GalleryError() {
 function Gallery() {
   const { data } = useSuspenseQuery(galleryQuery);
   const cats = ["All", ...Array.from(new Set(data.map((d) => d.category)))];
+  const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const [idx, setIdx] = useState(0);
-  const onIndex = useCallback((i: number) => setIdx(i), []);
-  const top = useRef<HTMLDivElement>(null);
-  const items = cat === "All" ? data : data.filter((d) => d.category === cat);
-  const cur = items[Math.min(idx, items.length - 1)];
+  const [sort, setSort] = useState<GallerySort>("newest");
+  const [view, setView] = useState<"grid" | "swipe">("grid");
+  const [open, setOpen] = useState<number | null>(null);
+  const items = useMemo(() => filterGallery(data, { q, cat, sort }), [data, q, cat, sort]);
+  const close = useCallback(() => setOpen(null), []);
+  const onIndex = useCallback((i: number) => setOpen(i), []);
 
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Gallery</h1>
-      <div className="mt-8 flex flex-wrap gap-3">
-        {cats.map((c) => (
-          <button key={c} onClick={() => { setCat(c); setIdx(0); }} aria-pressed={cat === c}
-            className={`rounded-2xl px-5 py-2 text-base ${cat === c ? "btn-solid" : "btn-3d"}`}>{c}</button>
-        ))}
-        <span className="rounded-2xl border-[1.5px] border-dashed border-ink px-5 py-2 text-base text-muted-foreground" title="Videos Are Not Available Yet">Videos · Coming Soon</span>
+      <p className="mt-3 text-xl">Photos, Behind The Scenes And Selected Moments.</p>
+
+      <div className="mt-8 flex gap-3">
+        <label className="field flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-2.5">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Photos Or Tags" aria-label="Search Photos Or Tags"
+            maxLength={60} className="w-full min-w-0 bg-transparent text-base outline-none" />
+        </label>
+        <select value={sort} onChange={(e) => setSort(e.target.value as GallerySort)} aria-label="Sort Photos"
+          className="field shrink-0 rounded-full px-4 py-2.5 text-base">
+          {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+        </select>
       </div>
 
-      <div ref={top} className="mt-10 scroll-mt-24">
-        <Slideshow items={items} index={idx} onIndex={onIndex} />
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="btn-3d inline-flex rounded-full p-1" role="group" aria-label="Photo View">
+          <button onClick={() => setView("grid")} aria-pressed={view === "grid"} aria-label="Grid View"
+            className={`grid h-9 w-9 place-items-center rounded-full ${view === "grid" ? "bg-muted" : ""}`}><LayoutGrid className="h-4 w-4" /></button>
+          <button onClick={() => setView("swipe")} aria-pressed={view === "swipe"} aria-label="Swipe View"
+            className={`grid h-9 w-9 place-items-center rounded-full ${view === "swipe" ? "bg-muted" : ""}`}><GalleryVertical className="h-4 w-4" /></button>
+        </div>
+        {cats.map((c) => (
+          <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+            className={`rounded-full px-4 py-2 text-base ${cat === c ? "btn-solid" : "btn-soft"}`}>{c}</button>
+        ))}
+        <span className="rounded-full border-[1.5px] border-dashed border-ink px-4 py-2 text-base text-muted-foreground">Videos · Coming Soon</span>
       </div>
-      {cur && (
-        <a href={cur.image_url} download className="btn-3d mt-8 inline-flex items-center gap-3 rounded-2xl px-5 py-3 text-lg">
-          <Download className="h-5 w-5" /> Download This Photo
-        </a>
+
+      {items.length === 0 ? (
+        <p className="card-line mt-10 rounded-3xl p-8 text-center text-lg">No Photos Match {q ? `"${q}"` : "This Filter"}.</p>
+      ) : view === "grid" ? (
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {items.map((it, i) => (
+            <button key={it.id} onClick={() => setOpen(i)} aria-label={`Open ${it.title}`}
+              className="group overflow-hidden rounded-2xl bg-muted shadow-[0_10px_22px_-12px_oklch(0_0_0/0.5)]">
+              <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="-mx-[1.15rem] mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[12%] pb-4 [scrollbar-width:none]" aria-label="Swipe Through Photos">
+          {items.map((it, i) => (
+            <button key={it.id} onClick={() => setOpen(i)} aria-label={`Open ${it.title}`}
+              className="w-[76%] shrink-0 snap-center overflow-hidden rounded-[1.6rem] bg-muted shadow-[0_10px_22px_-12px_oklch(0_0_0/0.5)]">
+              <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[3/4] w-full object-cover" draggable={false} />
+              <span className="block truncate bg-card px-4 py-3 text-left text-base">{it.title}</span>
+            </button>
+          ))}
+        </div>
       )}
 
-      <h2 className="mt-14 font-serif text-3xl font-bold">All Photos · {items.length}</h2>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {items.map((it, i) => (
-          <button key={it.id} onClick={() => { setIdx(i); top.current?.scrollIntoView({ behavior: "smooth" }); }}
-            aria-label={`Show ${it.title}`}
-            className={`overflow-hidden rounded-2xl text-left ${i === idx ? "card-ink" : "card-line"}`}>
-            <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[4/5] w-full bg-muted object-cover" />
-            <p className="truncate border-t-[1.5px] border-ink px-3 py-2 text-sm">{it.title}</p>
-          </button>
-        ))}
-      </div>
-      <p className="mt-8 text-sm text-muted-foreground">All Photos Belong To Sheikh Sanawar. Downloads Are For Personal Viewing Only.</p>
+      <p className="mt-8 text-sm text-muted-foreground">{items.length} Of {data.length} Photos · Tap A Photo To View Full Screen Or Download It. All Photos Belong To Sheikh Sanawar And Are For Personal Viewing Only.</p>
+      {open !== null && items[open] && <PhotoViewer items={items} index={open} onIndex={onIndex} onClose={close} />}
     </div>
   );
 }
