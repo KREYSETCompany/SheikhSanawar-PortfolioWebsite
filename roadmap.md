@@ -1,5 +1,13 @@
 # Roadmap — Sheikh Sanawar Portfolio Website
 
+## November 19 Request
+- [ ] Full Uncropped Footer Photos, Updated Emails And Homepage Social Logos
+- [ ] Named Local Audios And Private Account Audio Storage
+- [ ] Accounts, Public Profiles, Multimedia Posts, Follows, Likes And Comments
+- [ ] Trusted Verification For The Three Owner-Confirmed Account Emails
+- [ ] 4K White Highlight Glow With Honest Display Limitations
+- [ ] Tests And Browser Verification
+
 ## Now (Matching The Reference Video)
 - [ ] Ventraze - AI! Floating Button And Real AI Chat (New Chat, History, Rename, Delete, Auto Title)
 - [ ] Menu As Two-Column Drop-Down Panel With Active Highlight
