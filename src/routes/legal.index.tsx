@@ -1,9 +1,2 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/legal/')({
-  component: RouteComponent,
-})
-
-function RouteComponent() {
-  return <div>Hello "/legal/"!</div>
-}
+import { createFileRoute } from '@tanstack/react-router';
+export const Route=createFileRoute('/legal/')({head:()=>({meta:[{title:'Legal — Sheikh Sanawar'},{name:'description',content:'Legal Information For The Sheikh Sanawar Portfolio Website.'},{property:'og:title',content:'Legal — Sheikh Sanawar'},{property:'og:description',content:'Legal Information For This Website.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <div className="mx-auto max-w-3xl px-[1.15rem] pt-12"><h1 className="text-5xl font-bold">Legal</h1><p className="mt-6 text-lg">Legal Documents Are Being Prepared.</p></div>});

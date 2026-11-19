@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Gamepad2, Instagram, Send, Video, Youtube } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, Gamepad2, Send, Video } from "lucide-react";
 import photo from "@/assets/gallery/photo-7.jpg.asset.json";
 import { Slideshow } from "@/components/Slideshow";
+import { SocialLinks } from "@/components/SocialLinks";
 import { galleryQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/")({
@@ -81,14 +82,7 @@ function Index() {
 
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
         <SectionHead title="Stay Connected" n="03" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <a href="https://www.instagram.com/sheikhsanawar60" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4">
-            <Instagram className="h-6 w-6 shrink-0" /><span className="min-w-0"><span className="block text-lg">Instagram</span><span className="block text-sm text-muted-foreground">@sheikhsanawar60</span></span>
-          </a>
-          <a href="https://www.youtube.com/@GamerOwlen" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4">
-            <Youtube className="h-6 w-6 shrink-0" /><span className="min-w-0"><span className="block text-lg">YouTube</span><span className="block text-sm text-muted-foreground">/GamerOwlen</span></span>
-          </a>
-        </div>
+        <div className="mt-8"><SocialLinks /></div>
         <Link to="/stay-connected" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
           <Send className="h-5 w-5" /> Send A Message
         </Link>

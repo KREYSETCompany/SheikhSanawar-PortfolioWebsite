@@ -1,0 +1,12 @@
+REVOKE EXECUTE ON FUNCTION public.confirm_owner_badge() FROM PUBLIC,anon,authenticated;
+ALTER FUNCTION public.profile_badge(uuid) SECURITY INVOKER;
+GRANT SELECT ON public.user_roles TO anon;
+CREATE POLICY roles_public_verified ON public.user_roles FOR SELECT TO anon,authenticated USING(role='verified');
+CREATE INDEX blog_author_idx ON public.blog_posts(author_id);
+CREATE INDEX comments_post_idx ON public.post_comments(post_id);
+CREATE INDEX comments_user_idx ON public.post_comments(user_id);
+CREATE INDEX follows_target_idx ON public.profile_follows(following_id);
+CREATE FUNCTION public.ensure_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN INSERT INTO public.profiles(id,name,username) VALUES(NEW.id,'','user_'||replace(NEW.id::text,'-','')) ON CONFLICT(id) DO NOTHING; RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.ensure_profile() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER create_user_profile AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.ensure_profile();
+INSERT INTO public.profiles(id,name,username) SELECT id,'','user_'||replace(id::text,'-','') FROM auth.users ON CONFLICT(id) DO NOTHING;

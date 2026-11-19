@@ -237,3 +237,11 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
   }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
+
+/* Bright Highlight Glow: Uses Wide-Gamut Display Colours When Supported. */
+.social-logo svg { filter: saturate(1.7) contrast(1.08); }
+@media (dynamic-range: high) and (color-gamut: p3) {
+  html:not(.q-saver):not(.q-hd) { --background: color(display-p3 1 1 1); --card: color(display-p3 1 1 1); --on-photo: color(display-p3 1 1 1); }
+  html:not(.q-saver):not(.q-hd):not(.dark) .card-ink, html:not(.q-saver):not(.q-hd):not(.dark) .btn-3d { box-shadow: 0 5px 0 var(--ink), 0 0 28px color(display-p3 1 1 1 / .9), var(--soft-shadow); }
+  html:not(.q-saver):not(.q-hd) .text-on-photo { text-shadow: 0 0 18px color(display-p3 1 1 1 / .85); }
+}

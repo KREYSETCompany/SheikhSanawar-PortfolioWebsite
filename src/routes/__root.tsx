@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { SettingsProvider } from "@/lib/settings";
 import { MusicProvider } from "@/lib/music";
+import { AccountProvider } from "@/lib/account";
 import { SiteShell } from "@/components/SiteShell";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -131,11 +132,13 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SettingsProvider>
+        <AccountProvider>
         <MusicProvider>
           <SiteShell>
             <Outlet />
           </SiteShell>
         </MusicProvider>
+        </AccountProvider>
         <Toaster />
       </SettingsProvider>
     </QueryClientProvider>

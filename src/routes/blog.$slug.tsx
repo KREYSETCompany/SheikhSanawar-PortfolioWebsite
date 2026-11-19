@@ -3,6 +3,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { blogPostQuery } from "@/lib/queries";
 import { fullDate } from "@/lib/dates";
+import { ProfileIdentity } from "@/components/ProfileIdentity";
+import { PostMedia } from "@/components/PostMedia";
+import { PostSocial } from "@/components/PostSocial";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context, params }) => {
@@ -54,17 +57,20 @@ function Post() {
   return (
     <article className="mx-auto max-w-3xl px-[1.15rem] pt-10">
       <Link to="/blog" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Blog</Link>
-      <p className="mt-8 text-sm">{fullDate(post.published_at)} · {post.category}</p>
+      <div className="mt-8"><ProfileIdentity profile={post.author} /></div>
+      <p className="mt-6 text-sm">{fullDate(post.published_at)} · {post.category}</p>
       <h1 className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
       <div className="mt-8 space-y-5 text-lg leading-relaxed">
         {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
       </div>
+      <PostMedia postId={post.id} />
+      {post.code && <pre className="mt-8 overflow-x-auto rounded-2xl bg-muted p-5"><code>{post.code}</code></pre>}
       {post.tags.length > 0 && (
         <div className="mt-10 flex flex-wrap gap-2">
           {post.tags.map((t) => <span key={t} className="btn-soft rounded-full px-3 py-1 text-sm">#{t}</span>)}
         </div>
       )}
-      <p className="mt-10 border-t-2 border-ink pt-6 text-base">By Sheikh Sanawar</p>
+      <PostSocial postId={post.id} authorId={post.author_id} />
     </article>
   );
 }

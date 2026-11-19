@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { blogQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
+import { PostComposer } from "@/components/PostComposer";
+import { ProfileIdentity } from "@/components/ProfileIdentity";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
@@ -48,6 +50,7 @@ function Blog() {
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Blog</h1>
       <p className="mt-3 text-xl">Thoughts On Gaming, Creating And Building.</p>
+      <PostComposer />
 
       {data.length > 1 && (
         <>
@@ -66,7 +69,7 @@ function Blog() {
       <div className="mt-10 space-y-8">
         {posts.map((p) => (
           <Link key={p.id} to="/blog/$slug" params={{ slug: p.slug }} className="card-ink block rounded-[1.6rem] px-7 py-7 transition-transform active:translate-y-1">
-            <p className="text-sm">{monthYear(p.published_at)}</p>
+            <ProfileIdentity profile={p.author} /><p className="mt-3 text-sm">{monthYear(p.published_at)}</p>
             <h2 className="mt-3 font-serif text-[2rem] font-bold leading-tight tracking-tight">{p.title}</h2>
             <p className="mt-4 text-lg leading-relaxed">{p.excerpt}</p>
           </Link>

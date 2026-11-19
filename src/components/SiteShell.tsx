@@ -56,10 +56,10 @@ function FooterPhotos() {
   if (!data || n === 0) return null;
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pb-24">
-    <Link to="/gallery" aria-label="Open The Gallery" className="card-line relative block aspect-[4/3] overflow-hidden rounded-[1.6rem]">
+    <Link to="/gallery" aria-label="Open The Gallery" className="card-line relative block aspect-[4/5] overflow-hidden bg-muted rounded-[1.6rem]">
       {data.map((it, k) => (
         <img key={it.id} src={it.image_url} alt={k === i % n ? it.title : ""} aria-hidden={k !== i % n} loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${k === i % n ? "opacity-100" : "opacity-0"}`} />
+          className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-1000 ${k === i % n ? "opacity-100" : "opacity-0"}`} />
       ))}
     </Link>
     </div>

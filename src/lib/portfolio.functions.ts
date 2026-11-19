@@ -45,16 +45,17 @@ export const sendMessage = createServerFn({ method: "POST" })
 
 export type BlogPost = {
   id: string; slug: string; title: string; excerpt: string; body: string; category: string; tags: string[];
-  published_at: string; seo_title: string | null; seo_description: string | null;
+  published_at: string; author_id: string | null; code: string; author?: import("./community.functions").Profile | null; seo_title: string | null; seo_description: string | null;
 };
-const BLOG_FIELDS = "id,slug,title,excerpt,body,category,tags,published_at,seo_title,seo_description";
+const BLOG_FIELDS = "id,slug,title,excerpt,body,category,tags,published_at,author_id,code,seo_title,seo_description";
+async function withAuthors(rows: BlogPost[]) { const { publicProfile } = await import("./community.functions"); return Promise.all(rows.map(async (p) => ({ ...p, author: p.author_id ? await publicProfile(p.author_id) : null }))); }
 
 /** Published Posts Only — RLS Hides Drafts, Scheduled, And Archived Posts. */
 export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): Promise<BlogPost[]> => {
   const { url, key } = cfg();
   const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&order=published_at.desc`, { headers: { apikey: key } });
   if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
-  return (await res.json()) as BlogPost[];
+  return withAuthors((await res.json()) as BlogPost[]);
 });
 
 export const getBlogPost = createServerFn({ method: "GET" })
@@ -64,5 +65,5 @@ export const getBlogPost = createServerFn({ method: "GET" })
     const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&slug=eq.${data.slug}&limit=1`, { headers: { apikey: key } });
     if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
     const rows = (await res.json()) as BlogPost[];
-    return rows[0] ?? null;
+    return rows[0] ? (await withAuthors([rows[0]]))[0] ?? null : null;
   });

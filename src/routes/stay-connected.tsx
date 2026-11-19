@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Radio, Send } from "lucide-react";
-import { FaDiscord, FaFacebook, FaInstagram, FaLinkedin, FaMedium, FaPinterest, FaReddit, FaTelegram, FaTwitch, FaXTwitter, FaYoutube } from "react-icons/fa6";
-import { SiKick, SiSubstack } from "react-icons/si";
-import type { IconType } from "react-icons";
-import { toast } from "sonner";
+import { Mail, Send } from "lucide-react";
+import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
 export const Route = createFileRoute("/stay-connected")({
@@ -23,30 +20,9 @@ export const Route = createFileRoute("/stay-connected")({
 
 const cats = ["WorkWithKREYSET", "WorkWithOwlen", "Inquiries"] as const;
 
-/** Only Confirmed Links Are Linked. Others Wait For Sheikh Sanawar To Share The Exact URL. */
-const platforms: { name: string; icon: IconType | typeof Radio; color: string; url?: string }[] = [
-  { name: "YouTube", icon: FaYoutube, color: "text-brand-youtube", url: "https://www.youtube.com/@GamerOwlen" },
-  { name: "Instagram", icon: FaInstagram, color: "text-brand-instagram", url: "https://www.instagram.com/sheikhsanawar60" },
-  { name: "X", icon: FaXTwitter, color: "text-foreground" },
-  { name: "Facebook", icon: FaFacebook, color: "text-brand-facebook" },
-  { name: "Reddit", icon: FaReddit, color: "text-brand-reddit" },
-  { name: "Twitch", icon: FaTwitch, color: "text-brand-twitch" },
-  { name: "Kick", icon: SiKick, color: "text-brand-kick" },
-  { name: "Discord", icon: FaDiscord, color: "text-brand-discord" },
-  { name: "Pinterest", icon: FaPinterest, color: "text-brand-pinterest" },
-  { name: "LinkedIn", icon: FaLinkedin, color: "text-brand-linkedin" },
-  { name: "Telegram", icon: FaTelegram, color: "text-brand-telegram" },
-  { name: "Medium", icon: FaMedium, color: "text-foreground" },
-  { name: "Substack", icon: SiSubstack, color: "text-brand-substack" },
-  { name: "Rooter", icon: Radio, color: "text-foreground" },
-];
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
-const emails: { label: string; address?: string; error?: boolean }[] = [
-  { label: "WorkWithKREYSET@Gmail.Com", address: "workwithkreyset@gmail.com" },
-  { label: "WorkWithOwlen@Gmail.Com", address: "workwithowlen@gmail.com" },
-  { label: "Inquires@KREYSET.Com", error: true },
-];
+const emails = ["WorkWithKREYSET@Gmail.com", "WorkWithOwlen@Gmail.com", "Inquires@KREYSET.com", "Help@KREYSET.com", "Support@KREYSET.com"].map((label) => ({ label, address: label.toLowerCase(), error: false }));
 
 function StayConnected() {
   const [form, setForm] = useState({ category: "Inquiries" as (typeof cats)[number], name: "", email: "", message: "" });
@@ -71,17 +47,7 @@ function StayConnected() {
       <h1 className="font-serif text-[2.45rem] font-bold tracking-tight sm:text-6xl">Stay Connected</h1>
       <p className="mt-3 text-xl">Follow Along Or Reach Out.</p>
 
-      <div className="mt-10 flex flex-wrap gap-3" aria-label="Social Platforms">
-        {platforms.map(({ name, icon: I, color, url }) => url ? (
-          <a key={name} href={url} target="_blank" rel="noreferrer" aria-label={`${name} (Opens In A New Tab)`} title={name}
-            className="btn-3d grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`} /></a>
-        ) : (
-          <button key={name} type="button" aria-label={`${name} · Link Coming Soon`} title={`${name} · Link Coming Soon`}
-            onClick={() => toast(`${name} Link Coming Soon`, { description: "This Profile Link Will Be Added Once It Is Confirmed." })}
-            className="btn-3d grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`} /></button>
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">YouTube /GamerOwlen And Instagram @sheikhsanawar60 Are Live. Other Profile Links Are Coming Soon.</p>
+      <div className="mt-10"><SocialLinks /></div>
 
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
       <ul className="mt-5 space-y-3 text-lg">
