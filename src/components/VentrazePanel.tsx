@@ -9,7 +9,7 @@ import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea 
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { loadThreads, newThread, saveThreads, withMessages, type Thread } from "@/lib/ventraze-store";
 
-const suggestions = ["Who Is Sheikh Sanawar?", "What Is KREYSET?", "What Does GamerOwlen Create?"];
+const suggestions = ["Who Is Sheikh Sanawar?", "Create An Image Of A Gaming Setup", "Write A Hello World Code In Python"];
 
 function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread) => void }) {
   const transport = useMemo(() => new DefaultChatTransport({ api: "/api/ventraze" }), []);
@@ -48,7 +48,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
             <ConversationEmptyState title="" description="">
               <img src={mark} alt="" className="h-16 w-16 dark:invert" />
               <p className="mt-4 font-serif text-2xl font-bold">Hello, I Am Ventraze - AI!</p>
-              <p className="mt-2 max-w-xs text-sm text-muted-foreground">Ask Me About Sheikh Sanawar, GamerOwlen, Or KREYSET.</p>
+              <p className="mt-2 max-w-xs text-sm text-muted-foreground">Ask Me Anything, Or Ask For Images, Codes, And Links.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="btn-3d rounded-full px-4 py-2 text-sm">{s}</button>)}
               </div>
@@ -58,7 +58,12 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
               <MessageContent className="text-base group-[.is-user]:rounded-2xl group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
                 {m.parts.map((p, i) => p.type === "text"
                   ? (m.role === "assistant" ? <MessageResponse key={i}>{p.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{p.text}</p>)
-                  : null)}
+                  : p.type === "tool-create_image"
+                    ? (p.state === "output-available" && p.output && typeof p.output === "object" && "image" in p.output
+                      ? <a key={i} href={String(p.output.image)} download="ventraze-image.png"><img src={String(p.output.image)} alt="Image Created By Ventraze - AI!" className="mt-2 w-full rounded-2xl" /></a>
+                      : p.state === "output-available" || p.state === "output-error" ? <p key={i} className="text-sm text-destructive">The Image Could Not Be Created.</p>
+                      : <Shimmer key={i} className="text-sm">Creating Image...</Shimmer>)
+                    : null)}
               </MessageContent>
             </Message>
           ))}

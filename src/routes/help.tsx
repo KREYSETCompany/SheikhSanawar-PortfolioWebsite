@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown, Send } from "lucide-react";
 import { Page } from "@/components/PageIntro";
+import { EMAILS } from "@/lib/contact";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -38,6 +39,8 @@ function Help() {
           </details>
         ))}
       </div>
+      <h2 className="mt-12 text-2xl">Emails</h2>
+      <div className="mt-4 space-y-3">{EMAILS.map((e) => <a key={e} href={`mailto:${e.toLowerCase()}`} className="btn-3d block rounded-2xl px-5 py-3 text-lg break-all">{e}</a>)}</div>
       <p className="mt-10 text-lg">Still Need Help?</p>
       <Link to="/stay-connected" className="btn-solid mt-4 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg"><Send className="h-5 w-5" /> Send A Message</Link>
     </Page>

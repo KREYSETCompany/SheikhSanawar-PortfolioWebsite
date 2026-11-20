@@ -43,6 +43,7 @@
   --color-success: var(--success);
   --color-icon-pink: var(--icon-pink);
   --color-icon-blue: var(--icon-blue);
+  --color-gold: oklch(0.78 0.15 85);
   --color-icon-purple: var(--icon-purple);
   --color-icon-orange: var(--icon-orange);
   --color-icon-sky: var(--icon-sky);

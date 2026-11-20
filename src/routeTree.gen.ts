@@ -22,6 +22,9 @@ import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as LegalIndexRouteImport } from './routes/legal.index'
+import { Route as LegalCommunityGuidelinesRouteImport } from './routes/legal.community-guidelines'
+import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +91,22 @@ const LegalIndexRoute = LegalIndexRouteImport.update({
   path: '/legal/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalCommunityGuidelinesRoute =
+  LegalCommunityGuidelinesRouteImport.update({
+    id: '/legal/community-guidelines',
+    path: '/legal/community-guidelines',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,6 +120,9 @@ export interface FileRoutesByFullPath {
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -116,6 +138,9 @@ export interface FileRoutesByTo {
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/blog': typeof BlogIndexRoute
   '/legal': typeof LegalIndexRoute
 }
@@ -132,6 +157,9 @@ export interface FileRoutesById {
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -149,6 +177,9 @@ export interface FileRouteTypes {
     | '/stay-connected'
     | '/api/ventraze'
     | '/blog/$slug'
+    | '/legal/community-guidelines'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/blog/'
     | '/legal/'
   fileRoutesByTo: FileRoutesByTo
@@ -164,6 +195,9 @@ export interface FileRouteTypes {
     | '/stay-connected'
     | '/api/ventraze'
     | '/blog/$slug'
+    | '/legal/community-guidelines'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/blog'
     | '/legal'
   id:
@@ -179,6 +213,9 @@ export interface FileRouteTypes {
     | '/stay-connected'
     | '/api/ventraze'
     | '/blog/$slug'
+    | '/legal/community-guidelines'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/blog/'
     | '/legal/'
   fileRoutesById: FileRoutesById
@@ -195,6 +232,9 @@ export interface RootRouteChildren {
   StayConnectedRoute: typeof StayConnectedRoute
   ApiVentrazeRoute: typeof ApiVentrazeRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  LegalCommunityGuidelinesRoute: typeof LegalCommunityGuidelinesRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalTermsRoute: typeof LegalTermsRoute
   BlogIndexRoute: typeof BlogIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
 }
@@ -292,6 +332,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/community-guidelines': {
+      id: '/legal/community-guidelines'
+      path: '/legal/community-guidelines'
+      fullPath: '/legal/community-guidelines'
+      preLoaderRoute: typeof LegalCommunityGuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -307,6 +368,9 @@ const rootRouteChildren: RootRouteChildren = {
   StayConnectedRoute: StayConnectedRoute,
   ApiVentrazeRoute: ApiVentrazeRoute,
   BlogSlugRoute: BlogSlugRoute,
+  LegalCommunityGuidelinesRoute: LegalCommunityGuidelinesRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalTermsRoute: LegalTermsRoute,
   BlogIndexRoute: BlogIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
 }

@@ -1,4 +1,5 @@
-import { convertToModelMessages, type UIMessage } from "ai";
+import { convertToModelMessages, tool, type UIMessage } from "ai";
+import { z } from "zod";
 import { createResponsesCall } from "./ai/responses.server";
 
 const MODEL = "openai/gpt-6-astra";
@@ -21,7 +22,9 @@ Facts You May Share:
 Rules:
 - Keep Sheikh Sanawar, GamerOwlen, And KREYSET Distinct.
 - Never Invent Achievements, Awards, Follower Counts, Partnerships, Links, Emails, Phone Numbers, Or Private Details. Never Share Parents' Names Or An Address. If You Do Not Know, Say So.
-- In This Preview You Can Only Chat In Text. You Cannot Create Images Or Videos, Run Code, Browse The Web, Read Files, Or Send Messages. Say So Honestly If Asked.
+- You Can Write Text, Write Code In Markdown Code Blocks, And Share URLs (Only Real, Known Links Like Those Above — Never Invent A Link).
+- You Can Create Images With The create_image Tool When The User Asks For A Picture. After It Runs, Say Briefly What You Made; The Image Is Shown Automatically.
+- Video Creation Is Coming Soon. You Cannot Run Code, Browse The Web, Read Files, Or Send Messages. Say So Honestly If Asked.
 - Do Not Claim To Be A Human.`;
 
 function json(status: number, error: string) {
@@ -48,8 +51,29 @@ export async function handleVentrazeChat(request: Request) {
   }
   const clean = messages.map((m) => ({ ...m, parts: m.parts.filter((p) => p.type === "text") }));
 
+  const tools = {
+    create_image: tool({
+      description: "Create An Image From A Detailed Description.",
+      inputSchema: z.object({ prompt: z.string() }),
+      execute: async ({ prompt }) => {
+        const r = await fetch(`${GATEWAY}/images/generations`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
+          body: JSON.stringify({ model: "openai/gpt-image-2.5-sunburst", prompt: prompt.slice(0, 2000), size: "1024x1024" }),
+          signal: request.signal,
+        });
+        if (!r.ok) { console.error("Ventraze Image Failed", r.status, await r.text().catch(() => "")); return { error: r.status === 402 ? "Out Of AI Credits." : "The Image Could Not Be Created." }; }
+        const j = (await r.json()) as { data?: { b64_json?: string; url?: string }[] };
+        const d = j.data?.[0];
+        const image = d?.b64_json ? `data:image/png;base64,${d.b64_json}` : d?.url;
+        return image ? { image } : { error: "The Image Could Not Be Created." };
+      },
+      toModelOutput: ({ output }) => ({ type: "text", value: "error" in output ? `Failed: ${output.error}` : "Image Created And Shown To The User." }),
+    }),
+  };
+
   try {
-    const call = createResponsesCall(request, { baseURL: GATEWAY, apiKey, model: MODEL }, await convertToModelMessages(clean), INSTRUCTIONS);
+    const call = createResponsesCall(request, { baseURL: GATEWAY, apiKey, model: MODEL }, await convertToModelMessages(clean), INSTRUCTIONS, tools);
     return await call.response();
   } catch (e) {
     console.error("Ventraze Chat Failed", e);

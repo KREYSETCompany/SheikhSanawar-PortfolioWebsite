@@ -4,7 +4,12 @@ import { ArrowUpRight, BriefcaseBusiness, Gamepad2, Send, Video } from "lucide-r
 import photo from "@/assets/gallery/photo-7.jpg.asset.json";
 import { Slideshow } from "@/components/Slideshow";
 import { SocialLinks } from "@/components/SocialLinks";
-import { galleryQuery } from "@/lib/queries";
+import { blogQuery, galleryQuery } from "@/lib/queries";
+import { monthYear } from "@/lib/dates";
+import { EMAILS } from "@/lib/contact";
+import { LEGAL } from "@/lib/legal";
+import { PinnedProfiles } from "@/components/PinnedProfiles";
+import { ProfileIdentity } from "@/components/ProfileIdentity";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +22,13 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(galleryQuery).catch(() => null),
+  loader: async ({ context }) => {
+    const [gallery, blog] = await Promise.all([
+      context.queryClient.ensureQueryData(galleryQuery).catch(() => null),
+      context.queryClient.ensureQueryData(blogQuery).catch(() => null),
+    ]);
+    return { gallery, blog };
+  },
   component: Index,
 });
 
@@ -37,7 +48,7 @@ function SectionHead({ title, n }: { title: string; n: string }) {
 }
 
 function Index() {
-  const gallery = Route.useLoaderData();
+  const { gallery, blog } = Route.useLoaderData();
   const [idx, setIdx] = useState(0);
   const onIndex = useCallback((i: number) => setIdx(i), []);
 
@@ -86,6 +97,51 @@ function Index() {
         <Link to="/stay-connected" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
           <Send className="h-5 w-5" /> Send A Message
         </Link>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
+        <SectionHead title="Blog" n="04" />
+        <div className="mt-8 space-y-4">
+          {blog?.length ? blog.slice(0, 8).map((p) => (
+            <Link key={p.id} to="/blog/$slug" params={{ slug: p.slug }} className="card-ink block rounded-[1.6rem] px-6 py-5">
+              <ProfileIdentity profile={p.author} />
+              <p className="mt-3 text-sm">{monthYear(p.published_at)}</p>
+              <p className="mt-1 font-serif text-2xl font-bold leading-tight">{p.title}</p>
+            </Link>
+          )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
+        </div>
+        <Link to="/blog" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
+          Read And Write Blog Posts <ArrowUpRight className="h-5 w-5" />
+        </Link>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
+        <SectionHead title="Community" n="05" />
+        <div className="mt-8"><PinnedProfiles /></div>
+        <Link to="/community" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
+          View Community <ArrowUpRight className="h-5 w-5" />
+        </Link>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
+        <SectionHead title="Help & Support" n="06" />
+        <div className="mt-8 space-y-3">
+          {EMAILS.map((e) => <a key={e} href={`mailto:${e.toLowerCase()}`} className="btn-3d block break-all rounded-2xl px-5 py-3 text-lg">{e}</a>)}
+        </div>
+        <Link to="/help" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
+          Get Help <ArrowUpRight className="h-5 w-5" />
+        </Link>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
+        <SectionHead title="Legal Documentations" n="07" />
+        <div className="mt-8 space-y-3">
+          {LEGAL.map((l) => (
+            <Link key={l.to} to={l.to} className="card-line flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-lg">
+              {l.title} <ArrowUpRight className="h-5 w-5 shrink-0" />
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

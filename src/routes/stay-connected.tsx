@@ -22,7 +22,8 @@ const cats = ["WorkWithKREYSET", "WorkWithOwlen", "Inquiries"] as const;
 
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
-const emails = ["WorkWithKREYSET@Gmail.com", "WorkWithOwlen@Gmail.com", "Inquires@KREYSET.com", "Help@KREYSET.com", "Support@KREYSET.com"].map((label) => ({ label, address: label.toLowerCase(), error: false }));
+import { EMAILS } from "@/lib/contact";
+const emails = EMAILS.map((label) => ({ label, address: label.toLowerCase(), error: false }));
 
 function StayConnected() {
   const [form, setForm] = useState({ category: "Inquiries" as (typeof cats)[number], name: "", email: "", message: "" });
