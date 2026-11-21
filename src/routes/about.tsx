@@ -6,9 +6,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Me — Sheikh Sanawar" },
-      { name: "description", content: "About Sheikh Sanawar Also Known As GamerOwlen: Content Creator, Gamer, Entrepreneur, And Founder Of KREYSET." },
+      { name: "description", content: "Know More About Sheikh Sanawar (GamerOwlen). Explore His World Beyond The Imaginations With Some Endless Stories." },
       { property: "og:title", content: "About Me — Sheikh Sanawar" },
-      { property: "og:description", content: "Content Creator, Gamer, Entrepreneur, And Founder Of KREYSET." },
+      { property: "og:description", content: "Know More About Sheikh Sanawar (GamerOwlen). Explore His World Beyond The Imaginations With Some Endless Stories." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },
     ],

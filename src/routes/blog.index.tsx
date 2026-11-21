@@ -11,9 +11,9 @@ export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Blog — Sheikh Sanawar" },
-      { name: "description", content: "Thoughts On Gaming, Creating And Building — Posts From Sheikh Sanawar Also Known As GamerOwlen." },
+      { name: "description", content: "Read And Write Blog Posts To Other Know Your Thoughts About The Portfolio Website Of Sheikh Sanawar." },
       { property: "og:title", content: "Blog — Sheikh Sanawar" },
-      { property: "og:description", content: "Thoughts On Gaming, Creating And Building." },
+      { property: "og:description", content: "Read And Write Blog Posts To Other Know Your Thoughts About The Portfolio Website Of Sheikh Sanawar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

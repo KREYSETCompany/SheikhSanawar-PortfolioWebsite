@@ -10,9 +10,9 @@ export const Route = createFileRoute("/gallery")({
   head: () => ({
     meta: [
       { title: "Gallery — Sheikh Sanawar" },
-      { name: "description", content: "Photos, Behind The Scenes And Selected Moments Of Sheikh Sanawar Also Known As GamerOwlen." },
+      { name: "description", content: "Photos, Videos, BTS - Behind-The-Scenes From Sheikh Sanawar. You Can Find And Download." },
       { property: "og:title", content: "Gallery — Sheikh Sanawar" },
-      { property: "og:description", content: "Photos, Behind The Scenes And Selected Moments." },
+      { property: "og:description", content: "Photos, Videos, BTS - Behind-The-Scenes From Sheikh Sanawar. You Can Find And Download." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Upload, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
+import { AccountAudios } from "@/components/AccountAudios";
 import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
 
 export const Route = createFileRoute("/settings")({
@@ -199,6 +200,8 @@ function MusicLibrary() {
         <Upload className="h-5 w-5" /> {busy ? "Adding..." : "Upload Music"}</button>
       {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
       <p className="mt-3 text-sm text-muted-foreground">MP3, WAV, Or OGG Up To 20 MB. Uploaded Music Stays Private In This Browser — It Is Not Sent To Any Server And Does Not Sync To Other Devices.</p>
+      <p className="mb-1 mt-8 text-sm tracking-[0.08em]">Your Audios · Saved In Account</p>
+      <AccountAudios />
     </>
   );
 }

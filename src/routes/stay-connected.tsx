@@ -8,9 +8,9 @@ export const Route = createFileRoute("/stay-connected")({
   head: () => ({
     meta: [
       { title: "Stay Connected — Sheikh Sanawar" },
-      { name: "description", content: "Follow Sheikh Sanawar On Instagram And YouTube, Or Send A Message." },
+      { name: "description", content: "Being Connected With Sheikh Sanawar On Other Social Media Platforms Across The Internet, Will Help You To Find Much More From Sheikh Sanawar." },
       { property: "og:title", content: "Stay Connected — Sheikh Sanawar" },
-      { property: "og:description", content: "Follow Sheikh Sanawar Or Send A Message." },
+      { property: "og:description", content: "Being Connected With Sheikh Sanawar On Other Social Media Platforms Across The Internet, Will Help You To Find Much More From Sheikh Sanawar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -7,9 +7,9 @@ export const Route = createFileRoute("/help")({
   head: () => ({
     meta: [
       { title: "Help & Support — Sheikh Sanawar" },
-      { name: "description", content: "Answers To Common Questions About The Sheikh Sanawar Portfolio Website." },
+      { name: "description", content: "If You Have Any Issues, Complaint, Request, Or Doubts. We Are Here For Helping And Supporting You Through Mobile Number, And Emails." },
       { property: "og:title", content: "Help & Support — Sheikh Sanawar" },
-      { property: "og:description", content: "Common Questions About This Website." },
+      { property: "og:description", content: "If You Have Any Issues, Complaint, Request, Or Doubts. We Are Here For Helping And Supporting You Through Mobile Number, And Emails." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

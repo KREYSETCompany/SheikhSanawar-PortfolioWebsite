@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Sheikh Sanawar - Portfolio Website" },
-      { name: "description", content: "Sheikh Sanawar Also Known As GamerOwlen — Content Creator, Gamer, And Entrepreneur From Hyderabad, India." },
+      { name: "description", content: "Sheikh Sanawar Also Known As GamerOwlen. A Content Creator, Gamer, And The Founder/CEO Of KREYSET. The Official Portfolio Website To Get Everything From Sheikh Sanawar." },
       { property: "og:title", content: "Sheikh Sanawar - Portfolio Website" },
-      { property: "og:description", content: "Sheikh Sanawar Also Known As GamerOwlen — Content Creator, Gamer, And Entrepreneur." },
+      { property: "og:description", content: "Sheikh Sanawar Also Known As GamerOwlen. A Content Creator, Gamer, And The Founder/CEO Of KREYSET. The Official Portfolio Website To Get Everything From Sheikh Sanawar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

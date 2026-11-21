@@ -4,8 +4,8 @@ import { Page } from "@/components/PageIntro";
 import { LEGAL } from "@/lib/legal";
 export const Route = createFileRoute("/legal/")({
   head: () => ({ meta: [
-    { title: "Legal — Sheikh Sanawar" }, { name: "description", content: "Terms & Conditions, Privacy Policies, And Community Guidelines For The Sheikh Sanawar Portfolio Website." },
-    { property: "og:title", content: "Legal — Sheikh Sanawar" }, { property: "og:description", content: "Legal Documentations For This Website." },
+    { title: "Legal — Sheikh Sanawar" }, { name: "description", content: "Before Using The Website Of Sheikh Sanawar, Read Terms & Conditions, Privacy Policies, And Community Guidelines." },
+    { property: "og:title", content: "Legal — Sheikh Sanawar" }, { property: "og:description", content: "Before Using The Website Of Sheikh Sanawar, Read Terms & Conditions, Privacy Policies, And Community Guidelines." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   component: () => (
     <Page title="Legal Documentations">
