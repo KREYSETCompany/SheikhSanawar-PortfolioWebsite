@@ -47,13 +47,15 @@ function FooterPhotos() {
   const { data } = useQuery(galleryQuery);
   const s = useSettings();
   const [i, setI] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const n = data?.length ?? 0;
   useEffect(() => {
     if (n < 2 || s.reduceMotion) return;
     const t = setInterval(() => setI((x) => (x + 1) % n), 4000);
     return () => clearInterval(t);
   }, [n, s.reduceMotion]);
-  if (!data || n === 0) return null;
+  if (!mounted || !data || n === 0) return null;
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pb-24">
     <Link to="/gallery" aria-label="Open The Gallery" className="card-line relative block aspect-[4/5] overflow-hidden bg-muted rounded-[1.6rem]">
