@@ -61,7 +61,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
                   : p.type === "tool-create_image"
                     ? (p.state === "output-available" && p.output && typeof p.output === "object" && "image" in p.output
                       ? <a key={i} href={String(p.output.image)} download="ventraze-image.png"><img src={String(p.output.image)} alt="Image Created By Ventraze - AI!" className="mt-2 w-full rounded-2xl" /></a>
-                      : p.state === "output-available" || p.state === "output-error" ? <p key={i} className="text-sm text-destructive">The Image Could Not Be Created.</p>
+                      : p.state === "output-available" || p.state === "output-error" ? <p key={i} className="text-sm text-destructive">{p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Safety/.test(String(p.output.error)) ? "This Image Was Blocked By The Safety Filter. Try A Different Description." : p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Credits|Busy/.test(String(p.output.error)) ? String(p.output.error) : "The Image Could Not Be Created."}</p>
                       : <Shimmer key={i} className="text-sm">Creating Image...</Shimmer>)
                     : null)}
               </MessageContent>

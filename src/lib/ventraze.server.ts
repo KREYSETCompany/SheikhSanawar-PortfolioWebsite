@@ -62,7 +62,7 @@ export async function handleVentrazeChat(request: Request) {
           body: JSON.stringify({ model: "openai/gpt-image-2.5-sunburst", prompt: prompt.slice(0, 2000), size: "1024x1024" }),
           signal: request.signal,
         });
-        if (!r.ok) { console.error("Ventraze Image Failed", r.status); const t = await r.text().catch(() => ""); return { error: r.status === 402 ? "Out Of AI Credits." : /moderation|safety/i.test(t) ? "Blocked By The Image Safety Filter. Ask The User To Describe A Different Image." : "The Image Could Not Be Created." }; }
+        if (!r.ok) { console.error("Ventraze Image Failed", r.status); const t = await r.text().catch(() => ""); return { error: r.status === 402 ? "Out Of AI Credits." : r.status === 429 ? "Image Creation Is Busy Right Now. Please Try Again In A Moment." : /moderation|safety/i.test(t) ? "Blocked By The Image Safety Filter. Ask The User To Describe A Different Image." : "The Image Could Not Be Created." }; }
         const j = (await r.json()) as { data?: { b64_json?: string; url?: string }[] };
         const d = j.data?.[0];
         const image = d?.b64_json ? `data:image/png;base64,${d.b64_json}` : d?.url;
