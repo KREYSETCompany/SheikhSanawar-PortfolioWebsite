@@ -31,4 +31,6 @@ use the editor.
 
 - Supabase reads/writes go through server functions in src/lib/portfolio.functions.ts using the publishable key over REST; keeps RLS in charge and avoids browser-only client during SSR.
 - Website Settings live in src/lib/prefs.ts (pure defaults + sanitize, unit-tested) and src/lib/settings.tsx (applies html classes/data-font); visual modes are CSS classes in styles.css so every page reacts without per-component logic.
-- Background music state lives in src/lib/music.tsx (single audio element in root) so the floating button and Settings page control the same player.
+- Background music, including private account uploads, uses one persistent audio element in the root MusicProvider; settings and saved-track controls never create route-local players, so navigation does not interrupt playback.
+- Pinned profiles are fetched from registered public profiles with verified roles, never fabricated static identity cards; reserved owner usernames require confirmed email ownership in database triggers.
+- Google verification and the single Tag Manager script are rendered in RootShell's server HTML head, shared by all pages without per-route duplicate tags.

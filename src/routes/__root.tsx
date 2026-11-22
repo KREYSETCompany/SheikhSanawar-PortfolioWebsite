@@ -86,6 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "wa-sNE3eTXUF0rbtePzFXVS8W2EIpJ9UbmCiqqlSG-U" },
       { title: "Sheikh Sanawar - Portfolio Website" },
       { name: "description", content: "Sheikh Sanawar Also Known As GamerOwlen. A Content Creator, Gamer, And The Founder/CEO Of KREYSET. The Official Portfolio Website To Get Everything From Sheikh Sanawar." },
       { name: "author", content: "Sheikh Sanawar" },
@@ -115,6 +116,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MJL9VG6Z" />
+        <script dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});" }} />
         <HeadContent />
       </head>
       <body>

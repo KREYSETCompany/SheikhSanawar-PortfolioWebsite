@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, CircleUserRound, Menu, Pause, Play, Settings, X } from "lucide-react";
-import { useMusic } from "@/lib/music";
+import { Bell, CircleUserRound, Menu, Settings, X } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { galleryQuery } from "@/lib/queries";
 import { Intro } from "./Intro";
@@ -30,17 +29,6 @@ const footerLinks = [
   { to: "/help", label: "Help & Support" },
   { to: "/legal", label: "Legal" },
 ] as const;
-
-function MusicButton() {
-  const m = useMusic();
-  if (!m.enabled) return null;
-  return (
-    <button onClick={m.toggle} aria-label={m.playing ? "Pause Background Music" : "Play Background Music"}
-      className="btn-3d fixed bottom-[5.4rem] right-4 z-50 grid h-12 w-12 place-items-center rounded-2xl">
-      {m.playing ? <Pause className="h-5 w-5" strokeWidth={2.2} /> : <Play className="h-5 w-5" strokeWidth={2.2} />}
-    </button>
-  );
-}
 
 /** Rotating Photo Strip At The Very Bottom Of Every Page, Like The Reference. */
 function FooterPhotos() {
@@ -146,7 +134,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <FooterPhotos />
         </div>
       </footer>
-      <MusicButton />
       <Ventraze />
     </div>
   );

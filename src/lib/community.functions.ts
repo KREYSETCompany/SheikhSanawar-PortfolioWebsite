@@ -28,6 +28,17 @@ export async function publicProfile(id: string): Promise<Profile | null> {
  return {...p,badge:roles.length ? 'Verified':'User',avatar_url:p.avatar_path ? await signed(p.avatar_path).catch(()=>undefined) : undefined};
 }
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
+export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
+ const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?username=in.(SheikhSanawar,GamerOwlen,KREYSETCompany)&select=id,username');
+ const order=['SheikhSanawar','GamerOwlen','KREYSETCompany'];
+ const profiles=await Promise.all(rows.map(async row=>{
+  const profile=await publicProfile(row.id);
+  if(!profile || profile.badge!=='Verified') return null;
+  const followers: {follower_id:string}[]=await api(`/rest/v1/profile_follows?following_id=eq.${row.id}&select=follower_id`);
+  return {...profile,followers:followers.map(f=>f.follower_id)};
+ }));
+ return profiles.filter(p=>p!==null).sort((a,b)=>order.indexOf(a.username)-order.indexOf(b.username));
+});
 export const saveProfile = createServerFn({method:'POST'}).inputValidator((v:unknown)=>profileSchema.parse(v)).handler(async({data})=>{
  const u=await auth(); if(data.avatar_path && !ownedPath(data.avatar_path,u.id)) throw new Error('Invalid Profile Photo.');
  await api(`/rest/v1/profiles?id=eq.${u.id}`,'PATCH',data,u.token); return {ok:true};

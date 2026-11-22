@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
-import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Upload, Volume2, VolumeX } from "lucide-react";
+import { useRef, type ReactNode } from "react";
+import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
 import { AccountAudios } from "@/components/AccountAudios";
@@ -166,17 +166,6 @@ function TrackRow({ id }: { id: string }) {
 
 function MusicLibrary() {
   const m = useMusic();
-  const file = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    setBusy(true); setMsg(null);
-    const err = await m.addLocal(f);
-    setBusy(false);
-    setMsg(err ? { ok: false, text: err } : { ok: true, text: `${f.name} Was Added To This Device.` });
-    if (file.current) file.current.value = "";
-  };
   const local = m.tracks.filter((t) => t.local);
   return (
     <>
@@ -192,15 +181,8 @@ function MusicLibrary() {
       <TrackRow id="velvet-love" />
       <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
 
-      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Your Music · This Device Only</p>
+      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Your Music</p>
       <div className="space-y-3">{local.map((t) => <TrackRow key={t.id} id={t.id} />)}</div>
-      {local.length === 0 && <p className="text-base text-muted-foreground">No Uploaded Music Yet.</p>}
-      <input ref={file} type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
-      <button onClick={() => file.current?.click()} disabled={busy} className="btn-3d mt-4 inline-flex items-center gap-3 rounded-2xl px-5 py-3 text-lg disabled:opacity-50">
-        <Upload className="h-5 w-5" /> {busy ? "Adding..." : "Upload Music"}</button>
-      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-success" : "text-destructive"}`}>{msg.text}</p>}
-      <p className="mt-3 text-sm text-muted-foreground">MP3, WAV, Or OGG Up To 20 MB. Uploaded Music Stays Private In This Browser — It Is Not Sent To Any Server And Does Not Sync To Other Devices.</p>
-      <p className="mb-1 mt-8 text-sm tracking-[0.08em]">Your Audios · Saved In Account</p>
       <AccountAudios />
     </>
   );

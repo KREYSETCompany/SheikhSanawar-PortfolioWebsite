@@ -1,8 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import velvet from "@/assets/velvet-love.mp3.asset.json";
 import { checkAudioFile, deleteLocal, listLocal, putLocal } from "./music-library";
+import { useServerFn } from "@tanstack/react-start";
+import { getAccountAudios } from "./community.functions";
+import { audioNameSchema } from "./community-schemas";
+import { useAccount } from "./account";
 
-export type Track = { id: string; name: string; description: string; label?: string; src: string; local: boolean; size?: number };
+export type Track = { id: string; name: string; description: string; label?: string; src: string; local: boolean; account?: boolean; size?: number };
 export const VELVET: Track = { id: "velvet-love", name: "Velvet Love", description: "Velvet Love By KREYSET (AI)", label: "KREYSET AI", src: velvet.url, local: false };
 
 type Music = {
@@ -10,13 +14,27 @@ type Music = {
   tracks: Track[]; current: Track; defaultId: string;
   toggle: () => void; play: (id: string) => void; next: () => void; prev: () => void;
   setEnabled: (v: boolean) => void; setMuted: (v: boolean) => void; setVolume: (v: number) => void; setDefault: (id: string) => void;
-  addLocal: (f: File) => Promise<string | null>; removeLocal: (id: string) => Promise<void>;
+  addLocal: (f: File, name: string) => Promise<string | null>; removeLocal: (id: string) => Promise<void>;
+  refreshSaved: () => Promise<void>;
 };
 const MusicCtx = createContext<Music | null>(null);
 const KEY = "ss-portfolio-music";
 
 export function MusicProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
+  const {user}=useAccount();
+  const listSaved=useServerFn(getAccountAudios);
+  const [saved,setSaved]=useState<Track[]>([]);
+  const savedOwner=useRef<string|undefined>(undefined);
+  savedOwner.current=user?.id;
+  const refreshSaved=useCallback(async()=>{
+    const owner=user?.id;
+    if(!owner){setSaved([]);return;}
+    const rows=await listSaved();
+    if(savedOwner.current!==owner)return;
+    setSaved(previous=>rows.map((row:{id:string;name:string;url:string})=>({id:row.id,name:row.name,description:'Saved In Your Account',src:previous.find(t=>t.id===row.id)?.src??row.url,local:false,account:true})));
+  },[user?.id,listSaved]);
+  useEffect(()=>{setSaved([]);void refreshSaved().catch(()=>undefined);},[refreshSaved]);
   const [enabled, setEnabledState] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -51,7 +69,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     if (ready) localStorage.setItem(KEY, JSON.stringify({ enabled, muted, volume, defaultId }));
   }, [volume, muted, enabled, ready, defaultId]);
 
-  const tracks = [VELVET, ...local];
+  const tracks = [VELVET, ...local, ...saved];
   const current = tracks.find((t) => t.id === currentId) ?? VELVET;
 
   const start = useCallback(async () => {
@@ -82,14 +100,16 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   };
   const setEnabled = (v: boolean) => { setEnabledState(v); if (!v) audio.current?.pause(); };
 
-  const addLocal = async (f: File) => {
+  const addLocal = async (f: File, name: string) => {
+    const named=audioNameSchema.safeParse(name);
+    if(!named.success)return "Please Enter An Audio Name.";
     const bad = checkAudioFile(f);
     if (bad) return bad;
     const id = crypto.randomUUID();
-    try { await putLocal({ id, name: f.name.replace(/\.[^.]+$/, "").slice(0, 80), type: f.type, size: f.size, blob: f }); }
+    try { await putLocal({ id, name: named.data, type: f.type, size: f.size, blob: f }); }
     catch { return "This Browser Could Not Save The File. Storage May Be Full Or Blocked."; }
     const src = URL.createObjectURL(f); urls.current.push(src);
-    setLocal((l) => [...l, { id, name: f.name.replace(/\.[^.]+$/, "").slice(0, 80), description: "Your Upload · On This Device Only", src, local: true, size: f.size }]);
+    setLocal((l) => [...l, { id, name: named.data, description: "Your Upload · On This Device Only", src, local: true, size: f.size }]);
     return null;
   };
   const removeLocal = async (id: string) => {
@@ -100,7 +120,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <MusicCtx.Provider value={{ enabled, playing, muted, volume, error, tracks, current, defaultId, toggle, play, next: () => step(1), prev: () => step(-1), setEnabled, setMuted, setVolume, setDefault: setDefaultId, addLocal, removeLocal }}>
+    <MusicCtx.Provider value={{ enabled, playing, muted, volume, error, tracks, current, defaultId, toggle, play, next: () => step(1), prev: () => step(-1), setEnabled, setMuted, setVolume, setDefault: setDefaultId, addLocal, removeLocal, refreshSaved }}>
       <audio ref={audio} src={current.src} loop={tracks.length === 1} preload="none"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => step(1)} onError={() => { if (playing) setError(true); }} />
       {children}
