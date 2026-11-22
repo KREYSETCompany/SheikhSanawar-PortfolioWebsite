@@ -1,5 +1,11 @@
 # Roadmap — Sheikh Sanawar Portfolio Website
 
+## November 22 Request
+- [ ] Real Owner Profiles And Safe Automatic Verification; Remove Pinned Taglines
+- [ ] Merge Named Music Uploads And Account Audios; Continuous Playback; Remove Floating Audio Button
+- [ ] Add Google Verification And One Shared Google Tag
+- [ ] Explain GitHub Repository Sync And Confirm Existing Supabase Connection
+
 ## November 19 Request
 - [x] Full Uncropped Footer Photos, Updated Emails And Homepage Social Logos
 - [x] Named Local Audios And Private Account Audio Storage
