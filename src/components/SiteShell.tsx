@@ -7,8 +7,6 @@ import { galleryQuery } from "@/lib/queries";
 import { Intro } from "./Intro";
 import { Ventraze } from "./Ventraze";
 
-export const ACCOUNT_URL = "https://kreyset.lovable.app";
-
 const menuLinks = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Me" },
@@ -59,10 +57,10 @@ function FooterPhotos() {
 export function AccountBar() {
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pb-8 pt-10">
-      <a href={ACCOUNT_URL} target="_blank" rel="noreferrer"
+      <Link to="/auth"
         className="btn-3d flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-3.5 text-xl">
         <CircleUserRound className="h-6 w-6 shrink-0" /> Manage Your Account
-      </a>
+      </Link>
       <div className="mt-6 flex items-center justify-between gap-3">
         <Link to="/settings" className="flex min-w-0 items-center gap-3 px-3 text-lg">
           <Settings className="h-5 w-5 shrink-0" /> <span className="truncate">Website Settings</span>
