@@ -71,6 +71,15 @@ function localResponse(request: Request, messages: UIMessage[]) {
   });
 }
 
+export function getTrustedChatHistory(messages: UIMessage[]): UIMessage[] {
+  return messages
+    .filter((message) => message.role === "user")
+    .map((message) => ({
+      ...message,
+      parts: message.parts.filter((part) => part.type === "text"),
+    }));
+}
+
 export async function handleVentrazeChat(request: Request) {
   const openRouterKey = process.env["OPENROUTER_API_KEY"]?.trim();
   const lovableKey = process.env["LOVABLE_API_KEY"]?.trim();
@@ -93,10 +102,8 @@ export async function handleVentrazeChat(request: Request) {
     if (text.length > MAX_CHARS) return json(400, "A Message Is Too Long. Please Keep It Under 4000 Characters.");
   }
 
-  const clean = messages.map((message) => ({
-    ...message,
-    parts: message.parts.filter((part) => part.type === "text"),
-  }));
+  const clean = getTrustedChatHistory(messages);
+  if (clean.length === 0) return json(400, "No User Message Was Sent.");
 
   if (!openRouterKey && !lovableKey) return localResponse(request, messages);
 
