@@ -19,6 +19,7 @@ export const Route = createFileRoute("/stay-connected")({
 });
 
 const cats = ["WorkWithKREYSET", "WorkWithOwlen", "Inquiries"] as const;
+const catEmail: Record<(typeof cats)[number], string> = { WorkWithKREYSET: "WorkWithKREYSET@Gmail.com", WorkWithOwlen: "WorkWithOwlen@Gmail.com", Inquiries: "Inquires@KREYSET.com" };
 
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
@@ -63,11 +64,11 @@ function StayConnected() {
 
       <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
       <form onSubmit={submit} className="mt-8 space-y-5">
-        <p className="text-lg">Category</p>
+        <p className="text-lg">Send To</p>
         <div className="flex flex-wrap gap-3">
           {cats.map((c) => (
             <button type="button" key={c} onClick={() => setForm({ ...form, category: c })} aria-pressed={form.category === c}
-              className={`rounded-2xl px-4 py-2 text-base ${form.category === c ? "btn-solid" : "btn-3d"}`}>{c}</button>
+              className={`break-all rounded-2xl px-4 py-2 text-base ${form.category === c ? "btn-solid" : "btn-3d"}`}>{catEmail[c]}</button>
           ))}
         </div>
         <input className={input} placeholder="Your Name" maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-label="Your Name" />

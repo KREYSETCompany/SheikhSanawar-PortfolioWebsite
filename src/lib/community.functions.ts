@@ -72,3 +72,15 @@ export type Notice = { id: string; kind: 'like'|'comment'|'follow'; read: boolea
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const rows=await api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token);
  return Promise.all(rows.map(async(n:{id:string;kind:Notice['kind'];read:boolean;created_at:string;post_id:string|null;actor_id:string})=>{const post=n.post_id?(await api(`/rest/v1/blog_posts?id=eq.${n.post_id}&select=slug,title`,'GET',undefined,u.token))[0]:null;return {id:n.id,kind:n.kind,read:n.read,created_at:n.created_at,post_slug:post?.slug??null,post_title:post?.title??null,actor:await publicProfile(n.actor_id)};}));});
 export const markNotificationsRead=createServerFn({method:'POST'}).handler(async()=>{const u=await auth();await api(`/rest/v1/notifications?user_id=eq.${u.id}&read=eq.false`,'PATCH',{read:true},u.token);return {ok:true};});
+export type FullProfile = Profile & { followers: string[]; following: number; posts: { id: string; slug: string; title: string; published_at: string }[] };
+export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({username:z.string().min(1).max(40).regex(/^[A-Za-z0-9_]+$/)}).parse(v)).handler(async({data}):Promise<FullProfile|null>=>{
+ const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`);const row=rows[0];if(!row)return null;
+ const profile=await publicProfile(row.id);if(!profile)return null;
+ const [followers,following,posts]=await Promise.all([
+  api(`/rest/v1/profile_follows?following_id=eq.${row.id}&select=follower_id`) as Promise<{follower_id:string}[]>,
+  api(`/rest/v1/profile_follows?follower_id=eq.${row.id}&select=following_id`) as Promise<{following_id:string}[]>,
+  api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,published_at&order=published_at.desc`) as Promise<FullProfile['posts']>,
+ ]);
+ return {...profile,followers:followers.map(f=>f.follower_id),following:following.length,posts};
+});
+export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string}[]=await api('/rest/v1/profiles?select=id&order=created_at.desc&limit=60');const all=await Promise.all(rows.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Instagram, Users, Youtube } from "lucide-react";
+import { Users } from "lucide-react";
 import { Page } from "@/components/PageIntro";
 import { PinnedProfiles } from "@/components/PinnedProfiles";
+import { CommunityMembers } from "@/components/CommunityMembers";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -20,12 +21,10 @@ export const Route = createFileRoute("/community")({
       <div className="card-line mt-8 rounded-[1.6rem] px-7 py-10 text-center">
         <Users className="mx-auto h-8 w-8" />
         <p className="mt-4 text-2xl">Join The Community</p>
-        <p className="mt-2 text-base text-muted-foreground">Create An Account To Post On The Blog, Follow Others, Like And Comment. You Can Also Join In On Instagram And YouTube.</p>
+        <p className="mt-2 text-base text-muted-foreground">Create An Account To Post On The Blog, Follow Others, Like And Comment.</p>
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <a href="https://www.instagram.com/sheikhsanawar60" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4 text-lg"><Instagram className="h-6 w-6" /> Instagram</a>
-        <a href="https://www.youtube.com/@GamerOwlen" target="_blank" rel="noreferrer" className="btn-3d flex items-center gap-3 rounded-2xl px-5 py-4 text-lg"><Youtube className="h-6 w-6" /> YouTube</a>
-      </div>
+      <h2 className="mt-12 font-serif text-4xl font-bold tracking-tight">Members</h2>
+      <div className="mt-6"><CommunityMembers /></div>
     </Page>
   ),
 });

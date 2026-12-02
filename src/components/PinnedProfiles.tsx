@@ -17,7 +17,7 @@ export function PinnedProfiles() {
     <div className="space-y-3">
       {profiles.map((p) => (
         <div key={p.id} className="card-line flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-          <ProfileIdentity profile={p}/>
+          <Link to="/profile/$username" params={{username:p.username}} className="min-w-0"><ProfileIdentity profile={p}/></Link>
           {user && user.id!==p.id ? <Button variant="outline" disabled={busy===p.id} onClick={async()=>{
             setBusy(p.id);setMessage('');try{await follow({data:{kind:'follow',id:p.id,remove:p.followers.includes(user.id)}});await refetch();}catch(e){setMessage(e instanceof Error?e.message:'Could Not Follow.');}finally{setBusy(null);}
           }}>{p.followers.includes(user.id)?<UserCheck/>:<UserPlus/>}{p.followers.includes(user.id)?'Following':'Follow'}</Button> : !user ? <Button asChild variant="outline"><Link to="/auth"><UserPlus/>Follow</Link></Button> : null}

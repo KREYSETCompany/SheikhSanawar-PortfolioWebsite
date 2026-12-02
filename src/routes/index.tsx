@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { ArrowUpRight, BriefcaseBusiness, Gamepad2, Send, Video } from "lucide-react";
 import photo from "@/assets/gallery/photo-7.jpg.asset.json";
 import { Slideshow } from "@/components/Slideshow";
+import { HeroSlides } from "@/components/HeroSlides";
 import { SocialLinks } from "@/components/SocialLinks";
 import { blogQuery, galleryQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
@@ -55,9 +56,9 @@ function Index() {
   return (
     <div>
       <section className="relative h-[calc(100svh-3.6rem-5px)] min-h-[30rem] overflow-hidden">
-        <img src={photo.url} alt="Sheikh Sanawar In His Signature Look" className="absolute inset-0 h-full w-full object-cover" />
+        <HeroSlides photos={gallery?.length ? gallery.map((g) => ({ id: g.id, url: g.image_url, title: g.title })) : [{ id: "hero", url: photo.url, title: "Sheikh Sanawar In His Signature Look" }]} />
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-photo-glass via-photo-glass/40 to-transparent" />
-        <div className="relative flex h-full flex-col items-center justify-end px-[1.15rem] pb-14 text-center text-on-photo">
+        <div className="pointer-events-none relative flex h-full flex-col items-center justify-end px-[1.15rem] pb-14 text-center text-on-photo">
           <h1 className="rise-in whitespace-nowrap font-serif text-[2.55rem] font-bold leading-none tracking-tight sm:text-7xl">Sheikh Sanawar</h1>
           <p className="rise-in mt-5 text-2xl sm:text-3xl" style={{ animationDelay: "120ms" }}>GamerOwlen</p>
           <div className="rise-in mt-8 grid w-full max-w-xl grid-cols-[1.3fr_0.9fr_1.15fr] gap-1.5" style={{ animationDelay: "240ms" }}>

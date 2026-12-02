@@ -108,7 +108,8 @@ export async function handleVentrazeChat(request: Request) {
   if (!openRouterKey && !lovableKey) return localResponse(request, messages);
 
   try {
-    const useOpenRouter = Boolean(openRouterKey);
+    // Prefer The Lovable AI Gateway; OpenRouter Is Only A Fallback (Its Account Has No Credits).
+    const useOpenRouter = !lovableKey && Boolean(openRouterKey);
     const provider = createOpenAI({
       baseURL: useOpenRouter ? OPENROUTER_URL : LOVABLE_URL,
       apiKey: useOpenRouter ? openRouterKey! : lovableKey!,

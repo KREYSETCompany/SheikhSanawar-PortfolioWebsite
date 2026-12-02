@@ -177,13 +177,15 @@ function MusicLibrary() {
         <button onClick={m.next} disabled={!m.enabled || m.tracks.length < 2} aria-label="Next Track" className="btn-3d grid h-11 w-11 place-items-center rounded-xl disabled:opacity-40"><SkipForward className="h-5 w-5" /></button>
       </div>
 
-      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Audios By KREYSET</p>
-      <TrackRow id="velvet-love" />
-      <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
+      <AccountAudios part="upload" />
 
-      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Your Music</p>
-      <div className="space-y-3">{local.map((t) => <TrackRow key={t.id} id={t.id} />)}</div>
-      <AccountAudios />
+      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">All Music</p>
+      <div className="space-y-3">
+        <TrackRow id="velvet-love" />
+        {local.map((t) => <TrackRow key={t.id} id={t.id} />)}
+      </div>
+      <AccountAudios part="list" />
+      <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
     </>
   );
 }

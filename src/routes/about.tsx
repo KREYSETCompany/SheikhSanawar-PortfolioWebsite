@@ -17,7 +17,7 @@ export const Route = createFileRoute("/about")({
 });
 
 const facts: { icon: LucideIcon; color: string; label: string; value: string }[] = [
-  { icon: Heart, color: "text-icon-pink", label: "Relationship", value: "In Relationship · Ayesha Farzana" },
+  { icon: Heart, color: "text-icon-pink", label: "", value: "Sidra Parmin" },
   { icon: User, color: "text-icon-blue", label: "Name", value: "Sheikh Sanawar" },
   { icon: AtSign, color: "text-icon-purple", label: "Also Known As", value: "GamerOwlen" },
   { icon: Cake, color: "text-icon-orange", label: "Date Of Birth", value: "14/12/2010" },
@@ -76,10 +76,10 @@ function About() {
 
       <div className="mt-12 grid gap-4 sm:grid-cols-2">
         {facts.map(({ icon: I, color, label, value }) => (
-          <div key={label} className="card-line rounded-[1.6rem] px-7 py-6">
+          <div key={value} className="card-line rounded-[1.6rem] px-7 py-6">
             <I className={`h-7 w-7 ${color}`} strokeWidth={2} />
-            <p className="mt-4 text-sm tracking-[0.08em]">{label}</p>
-            <p className="mt-2 text-xl">{value}</p>
+            {label && <p className="mt-4 text-sm tracking-[0.08em]">{label}</p>}
+            <p className={`${label ? "mt-2" : "mt-4"} text-xl`}>{value}</p>
           </div>
         ))}
       </div>
