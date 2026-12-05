@@ -1,5 +1,12 @@
 # Roadmap — Sheikh Sanawar Portfolio Website
 
+## December 5 Redesign Request
+- [ ] Rewrite About Me In First Person While Preserving The Supplied Headings And Lists
+- [ ] Replace The Home Photo Slideshow With A Continuous 3D Typing Title
+- [ ] Hide Photo Captions And Categories, And Add Zoom And Direct Downloads
+- [ ] Apply The Requested Liquid-Glass Visual Direction
+- [ ] Confirm The Existing Direct Supabase Connection
+
 ## November 22 Request
 - [ ] Real Owner Profiles And Safe Automatic Verification; Remove Pinned Taglines
 - [ ] Merge Named Music Uploads And Account Audios; Continuous Playback; Remove Floating Audio Button

@@ -34,3 +34,5 @@ use the editor.
 - Background music, including private account uploads, uses one persistent audio element in the root MusicProvider; settings and saved-track controls never create route-local players, so navigation does not interrupt playback.
 - Pinned profiles are fetched from registered public profiles with verified roles, never fabricated static identity cards; reserved owner usernames require confirmed email ownership in database triggers.
 - Google verification and the single Tag Manager script are rendered in RootShell's server HTML head, shared by all pages without per-route duplicate tags.
+- Keep the home typing animation in a focused client component so reduced-motion users still receive the complete accessible title.
+- Use react-zoom-pan-pinch in PhotoViewer so touch and wheel zoom share maintained gesture handling instead of custom gesture math.
