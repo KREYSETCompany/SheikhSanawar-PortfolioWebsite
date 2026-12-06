@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import { SettingsProvider } from "@/lib/settings";
 import { MusicProvider } from "@/lib/music";
@@ -144,6 +145,7 @@ function RootComponent() {
         </AccountProvider>
         <Toaster />
       </SettingsProvider>
+      <Analytics />
     </QueryClientProvider>
   );
 }
