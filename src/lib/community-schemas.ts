@@ -5,3 +5,6 @@ export const postSchema = z.object({ title: z.string().trim().min(1).max(180), b
 export const audioNameSchema = z.string().trim().min(1, 'Please Enter An Audio Name.').max(80);
 export function ownedPath(path: string, userId: string) { return path.startsWith(`${userId}/`) && !path.includes('..') && /^[a-zA-Z0-9_./-]+$/.test(path); }
 export function badgeForRoles(roles: string[]) { return roles.includes('verified') ? 'Verified' : 'User'; }
+export function publicProfileName(name: string, username: string) {
+  return username.toLowerCase() === 'shaikhsarafat' && name.toLowerCase() === 'shaikhsarafat' ? 'Shaikh Sarafat' : name;
+}

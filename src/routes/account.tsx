@@ -1,0 +1,249 @@
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { useEffect, useState } from 'react';
+import { KeyRound, LogOut, Mail, Music2, UserRound } from 'lucide-react';
+import { z } from 'zod';
+import { AccountAudios } from '@/components/AccountAudios';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { supabase } from '@/integrations/supabase/client';
+import { useAccount } from '@/lib/account';
+import { getProfile, saveProfile } from '@/lib/community.functions';
+import { profileSchema } from '@/lib/community-schemas';
+
+export const Route = createFileRoute('/account')({
+  head: () => ({ meta: [
+    { title: 'Manage Your Account — Sheikh Sanawar' },
+    { name: 'description', content: 'Manage Your Profile, Sign-In Details, And Saved Audio On The Sheikh Sanawar Community.' },
+    { property: 'og:title', content: 'Manage Your Account — Sheikh Sanawar' },
+    { property: 'og:description', content: 'Manage Your Profile, Sign-In Details, And Saved Audio.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary' },
+  ] }),
+  component: AccountPage,
+});
+
+function AccountPage() {
+  const { user, ready } = useAccount();
+  const loadProfile = useServerFn(getProfile);
+  const cache = useQueryClient();
+  const navigate = useNavigate();
+  const profileQuery = useQuery({
+    queryKey: ['account-profile', user?.id],
+    queryFn: () => user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null),
+    enabled: !!user,
+  });
+
+  async function signOut() {
+    await cache.cancelQueries();
+    cache.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: '/auth', replace: true });
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-[1.15rem] pb-10 pt-12">
+      <p className="mb-3 text-sm text-metal">ACCOUNT / PERSONAL SPACE</p>
+      <h1 className="font-sans text-4xl font-bold leading-tight sm:text-5xl">Manage Your Account</h1>
+      <p className="mt-3 text-base text-muted-foreground">Profile, Sign-In, And Your Audio.</p>
+      {!ready ? (
+        <p className="mt-10" role="status">Loading Your Account...</p>
+      ) : !user ? (
+        <section className="glass-panel mt-9 rounded-2xl p-6 text-center sm:p-9">
+          <UserRound className="mx-auto h-9 w-9" aria-hidden="true" />
+          <p className="mt-4 text-xl">Sign In To Manage Your Account</p>
+          <Button asChild className="mt-6"><Link to="/auth">Sign In</Link></Button>
+        </section>
+      ) : (
+        <>
+          <div className="glass-panel mt-8 flex min-w-0 items-center gap-4 rounded-2xl p-4 sm:p-5">
+            {profileQuery.data?.avatar_url ? (
+              <img src={profileQuery.data.avatar_url} alt="Your Profile Picture" className="h-14 w-14 shrink-0 rounded-full border border-glass-edge object-cover" />
+            ) : (
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-glass-edge bg-muted" aria-hidden="true"><UserRound className="h-7 w-7" /></span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
+              <p className="break-all text-sm text-muted-foreground">{user.email}</p>
+            </div>
+            <Button className="ml-auto shrink-0" size="icon" variant="ghost" aria-label="Sign Out" onClick={() => void signOut()}><LogOut /></Button>
+          </div>
+
+          <Tabs defaultValue="profile" className="mt-7">
+            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl p-1">
+              <TabsTrigger value="profile" className="min-h-11 gap-2 px-2"><UserRound className="h-4 w-4" /><span>Profile</span></TabsTrigger>
+              <TabsTrigger value="security" className="min-h-11 gap-2 px-2"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
+              <TabsTrigger value="audio" className="min-h-11 gap-2 px-2"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
+            </TabsList>
+            <TabsContent value="profile" className="mt-5">
+              <ProfileEditor
+                userId={user.id}
+                profile={profileQuery.data ?? null}
+                onSaved={async () => { await profileQuery.refetch(); await cache.invalidateQueries({ queryKey: ['members'] }); await cache.invalidateQueries({ queryKey: ['pinned-profiles'] }); }}
+              />
+            </TabsContent>
+            <TabsContent value="security" className="mt-5 space-y-5">
+              <EmailEditor email={user.email ?? ''} />
+              <PasswordEditor />
+            </TabsContent>
+            <TabsContent value="audio" className="mt-5 space-y-5">
+              <section className="glass-panel rounded-2xl p-5 sm:p-7">
+                <h2 className="flex items-center gap-3 text-xl font-semibold"><Music2 className="h-5 w-5" />Your Audio</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Set Cover Art, Rename, Play, Or Remove Saved Tracks.</p>
+                <AccountAudios part="upload" />
+                <AccountAudios part="list" />
+              </section>
+            </TabsContent>
+          </Tabs>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: Awaited<ReturnType<typeof getProfile>>; onSaved: () => Promise<void> }) {
+  const save = useServerFn(saveProfile);
+  const [name, setName] = useState(profile?.name ?? '');
+  const [username, setUsername] = useState(profile?.username ?? '');
+  const [avatarPath, setAvatarPath] = useState<string | null>(profile?.avatar_path ?? null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setName(profile?.name ?? '');
+    setUsername(profile?.username ?? '');
+    setAvatarPath(profile?.avatar_path ?? null);
+  }, [profile]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  async function upload(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      setMessage('Choose A Picture Up To 5 MB.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    const path = `${userId}/avatar-${crypto.randomUUID()}`;
+    try {
+      const { error } = await supabase.storage.from('blog-media').upload(path, file, { upsert: false });
+      if (error) throw error;
+      setAvatarPath(path);
+      setPreview(URL.createObjectURL(file));
+      setMessage('Picture Ready. Save Your Profile To Publish It.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Picture Could Not Be Uploaded.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = profileSchema.safeParse({ name, username, avatar_path: avatarPath });
+    if (!parsed.success) {
+      setMessage(parsed.error.issues[0]?.message ?? 'Check Your Profile Details.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      await save({ data: parsed.data });
+      if (profile?.avatar_path && profile.avatar_path !== parsed.data.avatar_path) {
+        await supabase.storage.from('blog-media').remove([profile.avatar_path]);
+      }
+      await onSaved();
+      setPreview(null);
+      setMessage('Profile Saved. Your Picture Is Now Available Across The Community.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Profile Could Not Be Saved.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="glass-panel space-y-5 rounded-2xl p-5 sm:p-7" onSubmit={(event) => void submit(event)}>
+      <h2 className="text-xl font-semibold">Personal Information</h2>
+      <div className="flex flex-wrap items-center gap-4">
+        {preview || profile?.avatar_url ? (
+          <img src={preview ?? profile?.avatar_url ?? ''} alt="Profile Picture Preview" className="h-20 w-20 rounded-full border border-glass-edge object-cover" />
+        ) : (
+          <span className="grid h-20 w-20 place-items-center rounded-full border border-glass-edge bg-muted" aria-hidden="true"><UserRound className="h-9 w-9" /></span>
+        )}
+        <label className="min-w-0 flex-1 space-y-2">
+          <span className="block text-sm font-medium">Profile Picture</span>
+          <input aria-label="Profile Picture" type="file" accept="image/*" disabled={busy} onChange={(event) => void upload(event.target.files?.[0])} className="block w-full text-sm" />
+        </label>
+      </div>
+      <label className="block space-y-2"><span className="text-sm font-medium">Name</span><input aria-label="Name" autoComplete="name" className="field w-full px-4 py-3" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Username</span><input aria-label="Username" autoComplete="username" className="field w-full px-4 py-3" value={username} onChange={(event) => setUsername(event.target.value)} maxLength={40} required /></label>
+      <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save Profile'}</Button>
+      {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
+    </form>
+  );
+}
+
+function EmailEditor({ email }: { email: string }) {
+  const [nextEmail, setNextEmail] = useState(email);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => setNextEmail(email), [email]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = z.string().trim().email().max(255).safeParse(nextEmail);
+    if (!parsed.success) { setMessage('Enter A Valid Email Address.'); return; }
+    if (parsed.data.toLowerCase() === email.toLowerCase()) { setMessage('That Is Already Your Email Address.'); return; }
+    setBusy(true);
+    setMessage('');
+    const { error } = await supabase.auth.updateUser({ email: parsed.data.toLowerCase() }, { emailRedirectTo: `${window.location.origin}/account` });
+    setMessage(error ? error.message : 'Check Your Email To Confirm The Change.');
+    setBusy(false);
+  }
+
+  return (
+    <form className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7" onSubmit={(event) => void submit(event)}>
+      <h2 className="flex items-center gap-3 text-xl font-semibold"><Mail className="h-5 w-5" />Email Address</h2>
+      <p className="break-all text-sm text-muted-foreground">Current: {email}</p>
+      <label className="block space-y-2"><span className="text-sm font-medium">New Email</span><input aria-label="New Email" type="email" autoComplete="email" className="field w-full px-4 py-3" value={nextEmail} onChange={(event) => setNextEmail(event.target.value)} maxLength={255} required /></label>
+      <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Update Email'}</Button>
+      {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
+    </form>
+  );
+}
+
+function PasswordEditor() {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = z.object({ current: z.string().min(1), next: z.string().min(8).max(72), confirm: z.string().min(1) }).safeParse({ current: currentPassword, next: newPassword, confirm: confirmPassword });
+    if (!parsed.success) { setMessage('Use A New Password With At Least 8 Characters.'); return; }
+    if (parsed.data.next !== parsed.data.confirm) { setMessage('The New Passwords Do Not Match.'); return; }
+    setBusy(true);
+    setMessage('');
+    const { error } = await supabase.auth.updateUser({ password: parsed.data.next, current_password: parsed.data.current });
+    setMessage(error ? error.message : 'Password Updated.');
+    if (!error) { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); }
+    setBusy(false);
+  }
+
+  return (
+    <form className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7" onSubmit={(event) => void submit(event)}>
+      <h2 className="flex items-center gap-3 text-xl font-semibold"><KeyRound className="h-5 w-5" />Password</h2>
+      <label className="block space-y-2"><span className="text-sm font-medium">Current Password</span><input aria-label="Current Password" type="password" autoComplete="current-password" className="field w-full px-4 py-3" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">New Password</span><input aria-label="New Password" type="password" autoComplete="new-password" className="field w-full px-4 py-3" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={72} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Confirm New Password</span><input aria-label="Confirm New Password" type="password" autoComplete="new-password" className="field w-full px-4 py-3" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} maxLength={72} required /></label>
+      <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Update Password'}</Button>
+      {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
+    </form>
+  );
+}

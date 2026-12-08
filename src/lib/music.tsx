@@ -6,7 +6,7 @@ import { getAccountAudios } from "./community.functions";
 import { audioNameSchema } from "./community-schemas";
 import { useAccount } from "./account";
 
-export type Track = { id: string; name: string; description: string; label?: string; src: string; local: boolean; account?: boolean; size?: number };
+export type Track = { id: string; name: string; description: string; label?: string; src: string; local: boolean; account?: boolean; size?: number; coverUrl?: string };
 export const VELVET: Track = { id: "velvet-love", name: "Velvet Love", description: "Velvet Love By KREYSET (AI)", label: "KREYSET AI", src: velvet.url, local: false };
 
 type Music = {
@@ -32,7 +32,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     if(!owner){setSaved([]);return;}
     const rows=await listSaved();
     if(savedOwner.current!==owner)return;
-    setSaved(previous=>rows.map((row:{id:string;name:string;url:string})=>({id:row.id,name:row.name,description:'Saved In Your Account',src:previous.find(t=>t.id===row.id)?.src??row.url,local:false,account:true})));
+    setSaved(previous=>rows.map((row:{id:string;name:string;url:string;cover_url?:string})=>({id:row.id,name:row.name,description:'Saved In Your Account',src:previous.find(t=>t.id===row.id)?.src??row.url,local:false,account:true,...(row.cover_url?{coverUrl:row.cover_url}:{})}))); 
   },[user?.id,listSaved]);
   useEffect(()=>{setSaved([]);void refreshSaved().catch(()=>undefined);},[refreshSaved]);
   const [enabled, setEnabledState] = useState(true);

@@ -41,8 +41,10 @@
   --color-on-photo: var(--on-photo);
   --color-photo-glass: var(--photo-glass);
   --color-success: var(--success);
+  --color-metal: var(--metal);
+  --color-chrome: var(--chrome);
+  --color-glass-edge: var(--glass-edge);
   --color-icon-pink: var(--icon-pink);
-  --color-icon-blue: var(--icon-blue);
   --color-gold: oklch(0.78 0.15 85);
   --color-icon-purple: var(--icon-purple);
   --color-icon-orange: var(--icon-orange);
@@ -74,7 +76,7 @@
 }
 
 :root {
-  --font-body: "Playfair Display", Georgia, serif;
+  --font-body: Verdana, Geneva, sans-serif;
   --radius: 0.75rem;
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.15 0 0);
@@ -101,34 +103,39 @@
   --photo-glass: oklch(0.1 0 0 / 55%);
   --soft-shadow: 0 12px 22px -10px oklch(0 0 0 / 0.45);
   --icon-pink: oklch(0.62 0.22 355);
-  --icon-blue: oklch(0.58 0.2 260);
   --icon-purple: oklch(0.58 0.24 300);
   --icon-orange: oklch(0.68 0.2 45);
   --icon-sky: oklch(0.68 0.14 235);
   --icon-gold: oklch(0.75 0.12 85);
   --icon-red: oklch(0.6 0.22 35);
+  --metal: oklch(0.56 0 0);
+  --chrome: oklch(0.91 0.005 250);
+  --glass-edge: oklch(0.48 0.005 250 / 38%);
 }
 
 .dark {
-  --background: oklch(0.12 0 0);
+  --background: oklch(0.08 0 0);
   --foreground: oklch(0.97 0 0);
-  --card: oklch(0.17 0 0);
+  --card: oklch(0.15 0 0);
   --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.17 0 0);
+  --popover: oklch(0.15 0 0);
   --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.12 0 0);
-  --secondary: oklch(0.22 0 0);
+  --primary: oklch(0.88 0 0);
+  --primary-foreground: oklch(0.1 0 0);
+  --secondary: oklch(0.2 0 0);
   --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.22 0 0);
+  --muted: oklch(0.19 0 0);
+  --muted-foreground: oklch(0.74 0 0);
+  --accent: oklch(0.2 0 0);
   --accent-foreground: oklch(0.97 0 0);
   --border: oklch(1 0 0 / 14%);
-  --input: oklch(0.85 0 0);
-  --ring: oklch(0.85 0 0);
-  --ink: oklch(0.85 0 0);
-  --soft-shadow: 0 12px 22px -10px oklch(0 0 0 / 0.8);
+  --input: oklch(0.78 0 0);
+  --ring: oklch(0.82 0 0);
+  --ink: oklch(0.82 0 0);
+  --glass-edge: oklch(0.78 0 0 / 42%);
+  --metal: oklch(0.82 0 0);
+  --chrome: oklch(0.94 0 0);
+  --soft-shadow: 0 18px 34px -16px oklch(0 0 0 / 0.9);
 }
 
 .hc { --muted-foreground: var(--foreground); --border: var(--ink); --ink: oklch(0 0 0); --background: oklch(1 0 0); --foreground: oklch(0 0 0); }
@@ -143,12 +150,13 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
 
 /* Raised Buttons And Cards */
 @utility btn-3d {
-  background: var(--card);
+  background: linear-gradient(145deg, color-mix(in oklab, var(--card) 90%, var(--chrome) 10%), var(--card));
   color: var(--foreground);
-  border: 1.5px solid var(--ink);
-  box-shadow: 0 5px 0 var(--ink), var(--soft-shadow);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
-  &:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink), var(--soft-shadow); }
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 58%, transparent), 0 7px 0 color-mix(in oklab, var(--ink) 70%, var(--background)), var(--soft-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+  &:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 68%, transparent), 0 9px 0 color-mix(in oklab, var(--ink) 70%, var(--background)), var(--soft-shadow); }
+  &:active { transform: translateY(4px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 50%, transparent), 0 3px 0 color-mix(in oklab, var(--ink) 70%, var(--background)); }
 }
 @utility btn-solid {
   background: var(--ink);
@@ -165,31 +173,37 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
   box-shadow: 0 6px 14px -8px oklch(0 0 0 / 0.4);
 }
 @utility card-ink {
-  background: var(--card);
-  border: 2px solid var(--ink);
-  box-shadow: 0 8px 0 var(--ink), var(--soft-shadow);
+  background: linear-gradient(145deg, color-mix(in oklab, var(--card) 86%, var(--metal) 14%), var(--card) 62%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 38%, transparent), 0 14px 28px -16px var(--metal), var(--soft-shadow);
 }
 @utility card-line {
-  background: var(--card);
-  border: 1.5px solid var(--ink);
+  background: color-mix(in oklab, var(--card) 76%, transparent);
+  border: 1px solid var(--glass-edge);
 }
 @utility header-bar {
-  border-bottom: 5px solid var(--ink);
-  box-shadow: 0 12px 18px -6px oklch(0 0 0 / 0.45);
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: 0 12px 28px -16px var(--metal);
+  backdrop-filter: blur(26px) saturate(1.5);
 }
 @utility field {
   background: var(--card);
   color: var(--foreground);
-  border: 2px solid var(--ink);
-  border-radius: 1.25rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 0.9rem;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 24%, transparent);
   outline: none;
   &:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent); }
 }
 
-/* 2D Visuals: Flat, No Raised Depth */
-.flat .btn-3d, .flat .card-ink { box-shadow: none; }
-.flat .header-bar { box-shadow: none; }
-.flat .btn-solid, .flat .btn-soft { box-shadow: none; }
+/* 2D Visuals: Flat, No Glass, Depth, Or Scroll Motion */
+.flat .btn-3d, .flat .card-ink, .flat .card-line, .flat .glass-panel, .flat .btn-solid, .flat .btn-soft, .flat .header-bar, .flat .field {
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.flat .btn-3d, .flat .card-ink, .flat .card-line, .flat .field { background: var(--card); border: 1px solid var(--border); }
+.flat .typing-hero h1, .flat .typing-hero p { animation: none; transform: none; }
+.flat .typing-line { text-shadow: none; animation: type-loop 6s steps(18) infinite, caret 0.8s step-end infinite; }
 
 /* Quality And Effects */
 .q-hd *, .q-saver * { backdrop-filter: none !important; }
@@ -248,16 +262,34 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
 }
 
 /* Liquid Glass + 3D Typing Hero */
-.typing-hero { background: var(--background); perspective: 900px; }
-.typing-hero h1, .typing-hero p { transform: rotateX(14deg); transform-style: preserve-3d; }
+.typing-hero { background: var(--background); perspective: 1000px; isolation: isolate; }
+.typing-hero h1, .typing-hero p { transform-style: preserve-3d; will-change: transform; }
+.typing-hero h1 { animation: hero-float 6s ease-in-out infinite; }
+.typing-hero p { animation: hero-float 7s ease-in-out 0.7s infinite reverse; }
 .typing-line { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 3px solid currentColor; max-width: 0;
-  text-shadow: 0 1px 0 oklch(0.6 0 0), 0 2px 0 oklch(0.5 0 0), 0 3px 0 oklch(0.4 0 0), 0 8px 14px oklch(0 0 0 / 0.35);
-  animation: type-loop 6s steps(18) infinite, caret 0.8s step-end infinite; }
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--chrome) 50%, var(--foreground)), 0 3px 0 color-mix(in oklab, var(--foreground) 70%, var(--background)), 0 12px 22px color-mix(in oklab, var(--metal) 35%, transparent);
+  animation: type-loop 6s steps(18) infinite, caret 0.8s step-end infinite, hero-shiver 4.8s steps(2) infinite; }
 .typing-subtitle { animation-delay: 1.2s, 0s; }
 @keyframes type-loop { 0% { max-width: 0 } 40%, 80% { max-width: 100% } 100% { max-width: 0 } }
 @keyframes caret { 50% { border-color: transparent } }
-@media (prefers-reduced-motion: reduce) { .typing-line { animation: none; max-width: 100%; border-right: 0; } }
-html.reduce-motion .typing-line { animation: none; max-width: 100%; border-right: 0; }
-.glass-panel { background: color-mix(in oklab, var(--card) 55%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
-  backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 12px 30px -14px oklch(0 0 0 / 0.5); }
-.card-line { backdrop-filter: blur(14px) saturate(1.4); }
+@keyframes hero-float { 0%, 100% { transform: perspective(1000px) rotateX(10deg) rotateY(-1deg) translateY(0); } 50% { transform: perspective(1000px) rotateX(14deg) rotateY(1deg) translateY(-8px); } }
+@keyframes hero-shiver { 0%, 88%, 100% { transform: translateX(0); } 90% { transform: translateX(1px); } 92% { transform: translateX(-1px); } 94% { transform: translateX(0.5px); } }
+.glass-panel { background: linear-gradient(145deg, color-mix(in oklab, var(--card) 64%, transparent), color-mix(in oklab, var(--background) 38%, transparent)); border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(28px) saturate(1.65); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 52%, transparent), 0 18px 36px -22px var(--metal); }
+.dark .glass-panel { background: linear-gradient(145deg, color-mix(in oklab, var(--card) 72%, var(--metal) 8%), color-mix(in oklab, var(--background) 66%, transparent)); }
+.card-line { backdrop-filter: blur(18px) saturate(1.45); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 25%, transparent), 0 8px 18px -14px var(--metal); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
+.card-line:hover { transform: perspective(1000px) translateY(-2px) rotateX(0.6deg); border-color: color-mix(in oklab, var(--metal) 72%, var(--glass-edge)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 32%, transparent), 0 12px 25px -14px var(--metal); }
+.card-ink { transform-style: preserve-3d; transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease; }
+.card-ink:hover { transform: perspective(1000px) translateY(-3px) rotateX(1deg); border-color: color-mix(in oklab, var(--metal) 72%, var(--glass-edge)); }
+.flat .btn-3d:hover, .flat .card-line:hover, .flat .card-ink:hover { transform: none; }
+@supports (animation-timeline: view()) {
+  html:not(.flat):not(.rm) main :is(.card-ink, .card-line, .glass-panel) { animation: scroll-depth linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  @keyframes scroll-depth { from { opacity: 0.82; transform: perspective(1100px) translateY(26px) rotateX(4deg); } to { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing-hero h1, .typing-hero p { animation: none; }
+  .typing-line { animation: none; max-width: 100%; border-right: 0; transform: none; }
+}
+html.reduce-motion .typing-hero h1, html.reduce-motion .typing-hero p { animation: none; }
+html.reduce-motion .typing-line { animation: none; max-width: 100%; border-right: 0; transform: none; }
+html.rm main :is(.card-ink, .card-line, .glass-panel) { animation: none !important; }

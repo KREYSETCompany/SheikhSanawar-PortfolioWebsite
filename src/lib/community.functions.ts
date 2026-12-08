@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { audioNameSchema, ownedPath, postSchema, profileSchema } from './community-schemas';
+import { audioNameSchema, ownedPath, postSchema, profileSchema, publicProfileName } from './community-schemas';
 export type Profile = { id: string; name: string; username: string; avatar_path: string | null; avatar_url?: string; badge?: string };
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
 function config() {
@@ -13,9 +13,9 @@ async function api(path: string, method = 'GET', body?: unknown, token?: string)
  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Sign In To Continue Or Check Your Permissions.' : 'This Action Could Not Be Saved. Please Try Again.');
  return r.status === 204 ? null : r.json();
 }
-async function auth() {
+async function auth(): Promise<{ id: string; token: string; user: { user_metadata?: Record<string, unknown> } }> {
  const h=getRequest().headers.get('authorization'); if (!h?.startsWith('Bearer ')) throw new Error('Please Sign In To Continue.');
- const token=h.slice(7); const user=await api('/auth/v1/user','GET',undefined,token); if(!user.id) throw new Error('Please Sign In To Continue.'); return {id:user.id as string,token};
+ const token=h.slice(7); const user=await api('/auth/v1/user','GET',undefined,token); if(!user.id) throw new Error('Please Sign In To Continue.'); return {id:user.id as string,token,user};
 }
 async function signed(path: string, bucket = 'blog-media', token?: string) {
  const result=await api(`/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,'POST',{expiresIn:3600},token);
@@ -25,7 +25,7 @@ async function signed(path: string, bucket = 'blog-media', token?: string) {
 export async function publicProfile(id: string): Promise<Profile | null> {
  const rows=await api(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,name,username,avatar_path`); const p=rows[0]; if(!p) return null;
  const roles=await api(`/rest/v1/user_roles?user_id=eq.${encodeURIComponent(id)}&role=eq.verified&select=role`);
- return {...p,badge:roles.length ? 'Verified':'User',avatar_url:p.avatar_path ? await signed(p.avatar_path).catch(()=>undefined) : undefined};
+ return {...p,name:publicProfileName(p.name,p.username),badge:roles.length ? 'Verified':'User',avatar_url:p.avatar_path ? await signed(p.avatar_path).catch(()=>undefined) : undefined};
 }
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
 export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
@@ -63,7 +63,7 @@ export const addComment = createServerFn({method:'POST'}).inputValidator((v:unkn
  const u=await auth();await api('/rest/v1/post_comments','POST',{post_id:data.postId,user_id:u.id,body:data.body},u.token);return {ok:true};
 });
 export const deleteComment = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth(); await api(`/rest/v1/post_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};});
-export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{const u=await auth();const rows=await api('/rest/v1/account_audios?select=*&order=created_at', 'GET',undefined,u.token);return Promise.all(rows.map(async(r:{id:string;name:string;path:string})=>({...r,url:await signed(r.path,'account-audio',u.token)})));});
+export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{const u=await auth();const rows=await api('/rest/v1/account_audios?select=*&order=created_at', 'GET',undefined,u.token);const raw=u.user.user_metadata?.['audio_cover_paths'];const covers=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:{};return Promise.all(rows.map(async(r:{id:string;name:string;path:string})=>{const coverPath=covers[r.id];const cover_url=typeof coverPath==='string'&&ownedPath(coverPath,u.id)?await signed(coverPath,'blog-media',u.token).catch(()=>undefined):undefined;return {...r,url:await signed(r.path,'account-audio',u.token),cover_url};}));});
 export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({name:audioNameSchema,path:z.string().max(300)}).parse(v)).handler(async({data})=>{const u=await auth();if(!ownedPath(data.path,u.id))throw new Error('Invalid Audio File.');await api('/rest/v1/account_audios','POST',{...data,user_id:u.id},u.token);return {ok:true};});
 export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});

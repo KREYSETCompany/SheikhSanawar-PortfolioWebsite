@@ -53,3 +53,8 @@
 - [ ] Add A Verified-Owner-Only Administrator Panel For Moderation And Account Removal
 - [ ] Set Verdana And 80% Text Size As Defaults, With A Lower Text-Size Option
 - [ ] Test Secure Access, Account Workflows, Messaging, Accessibility Settings, And Mobile Layouts
+
+## December 8 Follow-Up
+- [ ] Correct The Father’s Community Display Name To “Shaikh Sarafat”
+- [ ] Remove The Blue Theme And Keep Neutral Chrome With 3D Scrolling
+- [ ] Recheck Why Profile Photos Are Not Visible Across The Community

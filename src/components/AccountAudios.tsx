@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Pause, Pencil, Play, Trash2, Upload } from "lucide-react";
+import { Check, ImagePlus, Music2, Pause, Pencil, Play, Trash2, Upload } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { supabase } from "@/integrations/supabase/client";
 import { removeAccountAudio, renameAccountAudio, saveAccountAudio } from "@/lib/community.functions";
 import { useMusic } from "@/lib/music";
 import { audioNameSchema } from "@/lib/community-schemas";
 import { checkAudioFile } from "@/lib/music-library";
+import { ownedPath } from "@/lib/community-schemas";
 import { Button } from "@/components/ui/button";
 
 export function AccountAudios({ part }: { part: "upload" | "list" }) {
@@ -79,7 +80,8 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   return (
     <div className="mt-3 space-y-3">
       {rows.map((r) => (
-        <div key={r.id} className="field space-y-2 px-4 py-3">
+        <div key={r.id} className="glass-panel space-y-3 rounded-xl p-4">
+          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />
           <div className="flex items-center gap-2">
             {edit?.id === r.id
               ? <input aria-label="Audio Name" value={edit.name} maxLength={80} onChange={(e) => setEdit({ id: r.id, name: e.target.value })} className="field min-w-0 flex-1 px-3 py-1.5 text-base" />
@@ -94,7 +96,76 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
           </Button>
         </div>
       ))}
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">No Saved Account Audio Yet.</p>}
       {msg && <p role="status" className="text-sm">{msg}</p>}
+    </div>
+  );
+}
+
+function AudioCoverEditor({ trackId, trackName, coverUrl, onSaved }: { trackId: string; trackName: string; coverUrl?: string; onSaved: () => Promise<void> }) {
+  const { user } = useAccount();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const raw = user?.user_metadata['audio_cover_paths'];
+  const coverMap = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+  const oldPath = coverMap[trackId];
+
+  async function upload(file?: File) {
+    if (!file || !user) return;
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      setMessage('Choose An Image Cover Up To 5 MB.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    const path = `${user.id}/audio-cover-${crypto.randomUUID()}`;
+    try {
+      const { error } = await supabase.storage.from('blog-media').upload(path, file, { upsert: false });
+      if (error) throw error;
+      const next = { ...coverMap, [trackId]: path };
+      const { error: saveError } = await supabase.auth.updateUser({ data: { ...user.user_metadata, audio_cover_paths: next } });
+      if (saveError) {
+        await supabase.storage.from('blog-media').remove([path]);
+        throw saveError;
+      }
+      if (typeof oldPath === 'string' && ownedPath(oldPath, user.id) && oldPath !== path) await supabase.storage.from('blog-media').remove([oldPath]);
+      await onSaved();
+      setMessage('Album Cover Saved.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Album Cover Could Not Be Saved.');
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  }
+
+  async function removeCover() {
+    if (!user || typeof oldPath !== 'string' || !ownedPath(oldPath, user.id)) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const next = { ...coverMap };
+      delete next[trackId];
+      const { error } = await supabase.auth.updateUser({ data: { ...user.user_metadata, audio_cover_paths: next } });
+      if (error) throw error;
+      await supabase.storage.from('blog-media').remove([oldPath]);
+      await onSaved();
+      setMessage('Album Cover Removed.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Album Cover Could Not Be Removed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {coverUrl ? <img src={coverUrl} alt={`${trackName} Album Cover`} className="h-14 w-14 shrink-0 rounded-lg border border-glass-edge object-cover" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-glass-edge bg-muted" aria-hidden="true"><Music2 className="h-6 w-6" /></span>}
+      <input ref={inputRef} aria-label={`Album Cover For ${trackName}`} type="file" accept="image/*" disabled={busy} onChange={(event) => void upload(event.target.files?.[0])} className="sr-only" />
+      <Button type="button" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}><ImagePlus className="h-4 w-4" />{coverUrl ? 'Change Cover' : 'Add Cover'}</Button>
+      {coverUrl && <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${trackName} Cover`} disabled={busy} onClick={() => void removeCover()}><Trash2 className="h-4 w-4" /></Button>}
+      {message && <p role="status" className="basis-full text-sm">{message}</p>}
     </div>
   );
 }
