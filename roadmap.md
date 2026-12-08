@@ -3,10 +3,10 @@
 ## December 5 Redesign Request
 - [x] Rewrite About Me In First Person While Preserving The Supplied Headings And Lists
 - [x] Add The Requested “Know More” Facts And 2026 Information Notice
-- [ ] Replace The Home Photo Slideshow With A Continuous 3D Typing Title
-- [ ] Hide Photo Captions And Categories, And Add Zoom And Direct Downloads
+- [x] Replace The Home Photo Slideshow With A Continuous 3D Typing Title
+- [x] Hide Photo Captions And Categories, And Add Zoom And Direct Downloads
 - [x] Apply The Requested Liquid-Glass Visual Direction
-- [ ] Confirm The Existing Direct Supabase Connection
+- [x] Confirm The Existing Direct Supabase Connection
 
 ## November 22 Request
 - [ ] Real Owner Profiles And Safe Automatic Verification; Remove Pinned Taglines
@@ -43,3 +43,13 @@
 
 ## Next
 - [ ] Ventraze - AI! Video Creation
+
+## December 8 Account And Design Request
+- [ ] Rebuild The Site’s 2D And 3D Visual Modes To Match The Uploaded Glass References
+- [ ] Keep The Home Banner To The Animated Title And Subtitle Only
+- [ ] Add A Dedicated Account Page For Profile, Email, Password, Friends, And Audio Covers
+- [ ] Fix Profile Photos Across Community, Accounts, Comments, And Blog Authors
+- [ ] Add Friend Requests, Accepted-Friend Chat, Media Sharing, And One-To-One Calls
+- [ ] Add A Verified-Owner-Only Administrator Panel For Moderation And Account Removal
+- [ ] Set Verdana And 80% Text Size As Defaults, With A Lower Text-Size Option
+- [ ] Test Secure Access, Account Workflows, Messaging, Accessibility Settings, And Mobile Layouts
