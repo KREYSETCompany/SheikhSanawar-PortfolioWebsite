@@ -246,3 +246,18 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
   html:not(.q-saver):not(.q-hd):not(.dark) .card-ink, html:not(.q-saver):not(.q-hd):not(.dark) .btn-3d { box-shadow: 0 5px 0 var(--ink), 0 0 28px color(display-p3 1 1 1 / .9), var(--soft-shadow); }
   html:not(.q-saver):not(.q-hd) .text-on-photo { text-shadow: 0 0 18px color(display-p3 1 1 1 / .85); }
 }
+
+/* Liquid Glass + 3D Typing Hero */
+.typing-hero { background: var(--background); perspective: 900px; }
+.typing-hero h1, .typing-hero p { transform: rotateX(14deg); transform-style: preserve-3d; }
+.typing-line { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 3px solid currentColor; max-width: 0;
+  text-shadow: 0 1px 0 oklch(0.6 0 0), 0 2px 0 oklch(0.5 0 0), 0 3px 0 oklch(0.4 0 0), 0 8px 14px oklch(0 0 0 / 0.35);
+  animation: type-loop 6s steps(18) infinite, caret 0.8s step-end infinite; }
+.typing-subtitle { animation-delay: 1.2s, 0s; }
+@keyframes type-loop { 0% { max-width: 0 } 40%, 80% { max-width: 100% } 100% { max-width: 0 } }
+@keyframes caret { 50% { border-color: transparent } }
+@media (prefers-reduced-motion: reduce) { .typing-line { animation: none; max-width: 100%; border-right: 0; } }
+html.reduce-motion .typing-line { animation: none; max-width: 100%; border-right: 0; }
+.glass-panel { background: color-mix(in oklab, var(--card) 55%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.35), 0 12px 30px -14px oklch(0 0 0 / 0.5); }
+.card-line { backdrop-filter: blur(14px) saturate(1.4); }

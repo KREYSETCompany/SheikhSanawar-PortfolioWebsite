@@ -1,11 +1,11 @@
 # Roadmap — Sheikh Sanawar Portfolio Website
 
 ## December 5 Redesign Request
-- [ ] Rewrite About Me In First Person While Preserving The Supplied Headings And Lists
-- [ ] Add The Requested “Know More” Facts And 2026 Information Notice
+- [x] Rewrite About Me In First Person While Preserving The Supplied Headings And Lists
+- [x] Add The Requested “Know More” Facts And 2026 Information Notice
 - [ ] Replace The Home Photo Slideshow With A Continuous 3D Typing Title
 - [ ] Hide Photo Captions And Categories, And Add Zoom And Direct Downloads
-- [ ] Apply The Requested Liquid-Glass Visual Direction
+- [x] Apply The Requested Liquid-Glass Visual Direction
 - [ ] Confirm The Existing Direct Supabase Connection
 
 ## November 22 Request

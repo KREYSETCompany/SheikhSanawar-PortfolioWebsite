@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Gamepad2, Send, Video } from "lucide-react";
-import photo from "@/assets/gallery/photo-7.jpg.asset.json";
+import { ArrowUpRight, Send } from "lucide-react";
 import { Slideshow } from "@/components/Slideshow";
-import { HeroSlides } from "@/components/HeroSlides";
+import { TypingHero } from "@/components/TypingHero";
 import { SocialLinks } from "@/components/SocialLinks";
 import { blogQuery, galleryQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
@@ -33,11 +32,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const roles = [
-  { icon: Video, label: "Content Creator" },
-  { icon: Gamepad2, label: "Gamer" },
-  { icon: BriefcaseBusiness, label: "Entrepreneur" },
-];
 
 function SectionHead({ title, n }: { title: string; n: string }) {
   return (
@@ -55,21 +49,7 @@ function Index() {
 
   return (
     <div>
-      <section className="relative h-[calc(100svh-3.6rem-5px)] min-h-[30rem] overflow-hidden">
-        <HeroSlides photos={gallery?.length ? gallery.map((g) => ({ id: g.id, url: g.image_url, title: g.title })) : [{ id: "hero", url: photo.url, title: "Sheikh Sanawar In His Signature Look" }]} />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-photo-glass via-photo-glass/40 to-transparent" />
-        <div className="pointer-events-none relative flex h-full flex-col items-center justify-end px-[1.15rem] pb-14 text-center text-on-photo">
-          <h1 className="rise-in whitespace-nowrap font-serif text-[2.55rem] font-bold leading-none tracking-tight sm:text-7xl">Sheikh Sanawar</h1>
-          <p className="rise-in mt-5 text-2xl sm:text-3xl" style={{ animationDelay: "120ms" }}>GamerOwlen</p>
-          <div className="rise-in mt-8 grid w-full max-w-xl grid-cols-[1.3fr_0.9fr_1.15fr] gap-1.5" style={{ animationDelay: "240ms" }}>
-            {roles.map(({ icon: I, label }) => (
-              <span key={label} className="flex min-w-0 items-center justify-center gap-1 rounded-2xl border-2 border-photo-glass bg-photo-glass px-1 py-3 text-[0.74rem] shadow-[0_6px_0_var(--photo-glass)] backdrop-blur-md sm:text-base">
-                <I className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{label}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <TypingHero />
 
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-14">
         <SectionHead title="About Me" n="01" />

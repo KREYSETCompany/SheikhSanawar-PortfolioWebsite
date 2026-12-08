@@ -36,9 +36,8 @@ function GalleryError() {
 
 function Gallery() {
   const { data } = useSuspenseQuery(galleryQuery);
-  const cats = ["All", ...Array.from(new Set(data.map((d) => d.category)))];
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("All");
+  const cat = "All";
   const [sort, setSort] = useState<GallerySort>("newest");
   const [view, setView] = useState<"grid" | "swipe">("grid");
   const [open, setOpen] = useState<number | null>(null);
@@ -49,12 +48,12 @@ function Gallery() {
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Gallery</h1>
-      <p className="mt-3 text-xl">Photos, Behind The Scenes And Selected Moments.</p>
+      <p className="mt-3 text-xl">Tap Any Photo To Zoom In, Zoom Out, Or Download It.</p>
 
       <div className="mt-8 flex gap-3">
         <label className="field flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-2.5">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Photos Or Tags" aria-label="Search Photos Or Tags"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Photos" aria-label="Search Photos"
             maxLength={60} className="w-full min-w-0 bg-transparent text-base outline-none" />
         </label>
         <select value={sort} onChange={(e) => setSort(e.target.value as GallerySort)} aria-label="Sort Photos"
@@ -70,10 +69,6 @@ function Gallery() {
           <button onClick={() => setView("swipe")} aria-pressed={view === "swipe"} aria-label="Swipe View"
             className={`grid h-9 w-9 place-items-center rounded-full ${view === "swipe" ? "bg-muted" : ""}`}><GalleryVertical className="h-4 w-4" /></button>
         </div>
-        {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
-            className={`rounded-full px-4 py-2 text-base ${cat === c ? "btn-solid" : "btn-soft"}`}>{c}</button>
-        ))}
         <span className="rounded-full border-[1.5px] border-dashed border-ink px-4 py-2 text-base text-muted-foreground">Videos · Coming Soon</span>
       </div>
 
@@ -94,7 +89,6 @@ function Gallery() {
             <button key={it.id} onClick={() => setOpen(i)} aria-label={`Open ${it.title}`}
               className="w-[76%] shrink-0 snap-center overflow-hidden rounded-[1.6rem] bg-muted shadow-[0_10px_22px_-12px_oklch(0_0_0/0.5)]">
               <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[3/4] w-full object-cover" draggable={false} />
-              <span className="block truncate bg-card px-4 py-3 text-left text-base">{it.title}</span>
             </button>
           ))}
         </div>
