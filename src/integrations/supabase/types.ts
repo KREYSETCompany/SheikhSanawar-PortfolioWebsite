@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -50,7 +51,7 @@ export type Database = {
           created_at: string
           excerpt: string
           id: string
-          media: Json
+          media: NonNullable<Json>
           published_at: string | null
           seo_description: string | null
           seo_title: string | null
@@ -60,6 +61,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body?: string
@@ -68,7 +70,7 @@ export type Database = {
           created_at?: string
           excerpt?: string
           id?: string
-          media?: Json
+          media?: NonNullable<Json>
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
@@ -86,7 +88,7 @@ export type Database = {
           created_at?: string
           excerpt?: string
           id?: string
-          media?: Json
+          media?: NonNullable<Json>
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           message: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -144,6 +147,7 @@ export type Database = {
           tags: string[]
           title: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           category: string
@@ -176,6 +180,7 @@ export type Database = {
           read: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -205,6 +210,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -244,6 +250,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -270,6 +277,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -299,6 +307,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           created_at?: string
@@ -324,6 +333,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
