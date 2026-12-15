@@ -108,6 +108,166 @@ export type Database = {
           },
         ]
       }
+      call_sessions: {
+        Row: {
+          answer: Json | null
+          call_type: string
+          callee_id: string
+          caller_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          offer: NonNullable<Json>
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: Json | null
+          call_type: string
+          callee_id: string
+          caller_id: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          offer: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: Json | null
+          call_type?: string
+          callee_id?: string
+          caller_id?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          offer?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_sessions_callee_id_fkey"
+            columns: ["callee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_sessions_caller_id_fkey"
+            columns: ["caller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      call_signals: {
+        Row: {
+          call_id: string
+          created_at: string
+          id: string
+          payload: Json | null
+          recipient_id: string
+          sender_id: string
+          signal_type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_id: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recipient_id: string
+          sender_id: string
+          signal_type: string
+          updated_at?: string
+        }
+        Update: {
+          call_id?: string
+          created_at?: string
+          id?: string
+          payload?: Json | null
+          recipient_id?: string
+          sender_id?: string
+          signal_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_signals_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "call_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_signals_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_signals_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          attachment_path: string | null
+          attachment_type: string | null
+          content: string
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          attachment_type?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          updated_at?: string
+        }
+        Update: {
+          attachment_path?: string | null
+          attachment_type?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_messages: {
         Row: {
           category: string
@@ -135,6 +295,49 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      friend_requests: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_requests_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friend_requests_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       gallery_items: {
         Row: {
@@ -176,8 +379,10 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          message: string | null
           post_id: string | null
           read: boolean
+          related_user_id: string | null
           user_id: string
         }
         ComputedFields: never
@@ -186,8 +391,10 @@ export type Database = {
           created_at?: string
           id?: string
           kind: string
+          message?: string | null
           post_id?: string | null
           read?: boolean
+          related_user_id?: string | null
           user_id: string
         }
         Update: {
@@ -195,8 +402,10 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: string
+          message?: string | null
           post_id?: string | null
           read?: boolean
+          related_user_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -353,7 +562,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      are_friends_with: {
+        Args: { p_first: string; p_second: string }
+        Returns: boolean
+      }
       profile_badge: { Args: { profile_id: string }; Returns: string }
+      respond_to_call: {
+        Args: { p_action: string; p_answer?: Json; p_call_id: string }
+        Returns: undefined
+      }
+      respond_to_friend_request: {
+        Args: { p_accept: boolean; p_request_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
