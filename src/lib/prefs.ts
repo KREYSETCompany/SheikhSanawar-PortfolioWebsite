@@ -72,6 +72,6 @@ export function sanitizePrefs(raw: unknown): Prefs {
     highContrast: bool(s.highContrast, d.highContrast),
     customCursor: bool(s.customCursor, d.customCursor),
     optionalCookies: bool(s.optionalCookies, d.optionalCookies),
-    capitalised: bool(s.capitalised, d.capitalised),
+    capitalised: true,
   };
 }
