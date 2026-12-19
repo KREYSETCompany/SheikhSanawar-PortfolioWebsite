@@ -42,6 +42,36 @@ export type Database = {
         }
         Relationships: []
       }
+      account_contacts: {
+        Row: {
+          created_at: string
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          phone: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           author_id: string | null
@@ -566,6 +596,7 @@ export type Database = {
         Args: { p_first: string; p_second: string }
         Returns: boolean
       }
+      has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       profile_badge: { Args: { profile_id: string }; Returns: string }
       respond_to_call: {
         Args: { p_action: string; p_answer?: Json; p_call_id: string }
