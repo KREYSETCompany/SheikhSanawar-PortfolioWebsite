@@ -121,6 +121,7 @@ function SettingsPage() {
         <Toggle label="Reduce Motion" checked={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} />
         <Toggle label="High Contrast" checked={s.highContrast} onChange={(v) => s.set({ highContrast: v })} />
         <Toggle label="Custom Cursor" checked={s.customCursor} onChange={(v) => s.set({ customCursor: v })} note="Shows A Star Cursor On Devices With A Mouse." />
+        <Toggle label="Every-Word Capitalisation" checked={s.capitalised} onChange={(v) => s.set({ capitalised: v })} note="Starts Every Visible Word With A Capital Letter." />
         <Toggle label="Optional Cookies" checked={s.optionalCookies} onChange={(v) => s.set({ optionalCookies: v })} note="Saves Your Choice Only. This Website Uses No Optional Cookies Right Now." />
       </div>
 
