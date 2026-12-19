@@ -2,14 +2,18 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState } from 'react';
-import { KeyRound, LogOut, Mail, Music2, UserRound } from 'lucide-react';
+import { KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
+import { FriendsPanel } from '@/components/FriendsPanel';
+import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
 import { getProfile, saveProfile } from '@/lib/community.functions';
+import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
+import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
 
 export const Route = createFileRoute('/account')({
@@ -29,6 +33,9 @@ function AccountPage() {
   const loadProfile = useServerFn(getProfile);
   const cache = useQueryClient();
   const navigate = useNavigate();
+  const loadAdminAccess = useServerFn(getAdminAccess);
+  useAccountRealtime(user?.id);
+  const adminQuery = useQuery({ queryKey: ['admin-access', user?.id], queryFn: () => loadAdminAccess(), enabled: !!user });
   const profileQuery = useQuery({
     queryKey: ['account-profile', user?.id],
     queryFn: () => user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null),
@@ -71,10 +78,12 @@ function AccountPage() {
           </div>
 
           <Tabs defaultValue="profile" className="mt-7">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl p-1">
-              <TabsTrigger value="profile" className="min-h-11 gap-2 px-2"><UserRound className="h-4 w-4" /><span>Profile</span></TabsTrigger>
-              <TabsTrigger value="security" className="min-h-11 gap-2 px-2"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
-              <TabsTrigger value="audio" className="min-h-11 gap-2 px-2"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
+            <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-xl p-1">
+              <TabsTrigger value="profile" className="min-h-11 flex-1 gap-2 px-3"><UserRound className="h-4 w-4" /><span>Profile</span></TabsTrigger>
+              <TabsTrigger value="friends" className="min-h-11 flex-1 gap-2 px-3"><UsersRound className="h-4 w-4" /><span>Friends & Contacts</span></TabsTrigger>
+              <TabsTrigger value="security" className="min-h-11 flex-1 gap-2 px-3"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
+              <TabsTrigger value="audio" className="min-h-11 flex-1 gap-2 px-3"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
+              {adminQuery.data?.allowed && <TabsTrigger value="admin" className="min-h-11 flex-1 gap-2 px-3"><ShieldCheck className="h-4 w-4" /><span>Admin</span></TabsTrigger>}
             </TabsList>
             <TabsContent value="profile" className="mt-5">
               <ProfileEditor
@@ -82,6 +91,9 @@ function AccountPage() {
                 profile={profileQuery.data ?? null}
                 onSaved={async () => { await profileQuery.refetch(); await cache.invalidateQueries({ queryKey: ['members'] }); await cache.invalidateQueries({ queryKey: ['pinned-profiles'] }); }}
               />
+            </TabsContent>
+            <TabsContent value="friends" className="mt-5">
+              <FriendsPanel userId={user.id} />
             </TabsContent>
             <TabsContent value="security" className="mt-5 space-y-5">
               <EmailEditor email={user.email ?? ''} />
@@ -95,6 +107,7 @@ function AccountPage() {
                 <AccountAudios part="list" />
               </section>
             </TabsContent>
+            {adminQuery.data?.allowed && <TabsContent value="admin" className="mt-5"><AdminPanel /></TabsContent>}
           </Tabs>
         </>
       )}

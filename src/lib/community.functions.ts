@@ -1,32 +1,9 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { audioNameSchema, ownedPath, postSchema, profileSchema, publicProfileName } from './community-schemas';
-export type Profile = { id: string; name: string; username: string; avatar_path: string | null; avatar_url?: string; badge?: string };
+import { audioNameSchema, ownedPath, postSchema, profileSchema } from './community-schemas';
+import { api, auth, publicProfile, signed, type Profile } from './community.server';
+export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
-function config() {
- const url = process.env['SUPABASE_URL']; const key = process.env['SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_ANON_KEY'] || process.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
- if (!url || !key) throw new Error('Account Service Is Not Configured.'); return {url: url.replace(/\/$/,''), key};
-}
-async function api(path: string, method = 'GET', body?: unknown, token?: string) {
- const {url,key} = config(); const r = await fetch(`${url}${path}`, {method,headers:{apikey:key, ...(token ? {Authorization:`Bearer ${token}`} : {}), 'Content-Type':'application/json',Prefer:'return=representation'}, ...(body !== undefined ? {body:JSON.stringify(body)} : {})});
- if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Sign In To Continue Or Check Your Permissions.' : 'This Action Could Not Be Saved. Please Try Again.');
- return r.status === 204 ? null : r.json();
-}
-async function auth(): Promise<{ id: string; token: string; user: { user_metadata?: Record<string, unknown> } }> {
- const h=getRequest().headers.get('authorization'); if (!h?.startsWith('Bearer ')) throw new Error('Please Sign In To Continue.');
- const token=h.slice(7); const user=await api('/auth/v1/user','GET',undefined,token); if(!user.id) throw new Error('Please Sign In To Continue.'); return {id:user.id as string,token,user};
-}
-async function signed(path: string, bucket = 'blog-media', token?: string) {
- const result=await api(`/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,'POST',{expiresIn:3600},token);
- const publicUrl=process.env['VITE_SUPABASE_URL'] || config().url;
- return `${publicUrl}/storage/v1${result.signedURL}`;
-}
-export async function publicProfile(id: string): Promise<Profile | null> {
- const rows=await api(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,name,username,avatar_path`); const p=rows[0]; if(!p) return null;
- const roles=await api(`/rest/v1/user_roles?user_id=eq.${encodeURIComponent(id)}&role=eq.verified&select=role`);
- return {...p,name:publicProfileName(p.name,p.username),badge:roles.length ? 'Verified':'User',avatar_url:p.avatar_path ? await signed(p.avatar_path).catch(()=>undefined) : undefined};
-}
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
 export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
  const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?username=in.(SheikhSanawar,GamerOwlen,KREYSETCompany)&select=id,username');
@@ -68,9 +45,9 @@ export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:
 export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});
 export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media`);if(!rows[0])return [];return Promise.all((rows[0].media as Media[]).map(async m=>({...m,url:await signed(m.path)})));});
-export type Notice = { id: string; kind: 'like'|'comment'|'follow'; read: boolean; created_at: string; post_slug: string|null; post_title: string|null; actor: Profile|null };
+export type Notice = { id: string; kind: 'like'|'comment'|'follow'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const rows=await api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token);
- return Promise.all(rows.map(async(n:{id:string;kind:Notice['kind'];read:boolean;created_at:string;post_id:string|null;actor_id:string})=>{const post=n.post_id?(await api(`/rest/v1/blog_posts?id=eq.${n.post_id}&select=slug,title`,'GET',undefined,u.token))[0]:null;return {id:n.id,kind:n.kind,read:n.read,created_at:n.created_at,post_slug:post?.slug??null,post_title:post?.title??null,actor:await publicProfile(n.actor_id)};}));});
+ return Promise.all(rows.map(async(n:{id:string;kind:Notice['kind'];read:boolean;created_at:string;message:string|null;post_id:string|null;actor_id:string})=>{const post=n.post_id?(await api(`/rest/v1/blog_posts?id=eq.${n.post_id}&select=slug,title`,'GET',undefined,u.token))[0]:null;return {id:n.id,kind:n.kind,read:n.read,created_at:n.created_at,message:n.message,post_slug:post?.slug??null,post_title:post?.title??null,actor:await publicProfile(n.actor_id)};}));});
 export const markNotificationsRead=createServerFn({method:'POST'}).handler(async()=>{const u=await auth();await api(`/rest/v1/notifications?user_id=eq.${u.id}&read=eq.false`,'PATCH',{read:true},u.token);return {ok:true};});
 export type FullProfile = Profile & { followers: string[]; following: number; posts: { id: string; slug: string; title: string; published_at: string }[] };
 export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({username:z.string().min(1).max(40).regex(/^[A-Za-z0-9_]+$/)}).parse(v)).handler(async({data}):Promise<FullProfile|null>=>{
@@ -83,4 +60,4 @@ export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unk
  ]);
  return {...profile,followers:followers.map(f=>f.follower_id),following:following.length,posts};
 });
-export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string}[]=await api('/rest/v1/profiles?select=id&order=created_at.desc&limit=60');const all=await Promise.all(rows.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
+export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100');const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
