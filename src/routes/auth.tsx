@@ -1,7 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { LogOut, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  Eye,
+  EyeOff,
+  Globe2,
+  LockKeyhole,
+  LogOut,
+  Mail,
+  Phone,
+  Upload,
+  UserRound,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
@@ -18,10 +31,32 @@ export const Route = createFileRoute('/auth')({
 
 function AuthPage() {
   const { user, ready } = useAccount();
+  const [recovering, setRecovering] = useState(false);
+
+  useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(window.location.search);
+    setRecovering(hashParams.get('type') === 'recovery' || queryParams.get('type') === 'recovery');
+  }, []);
+
   return (
-    <div className="mx-auto max-w-xl px-[1.15rem] pt-12">
-      <h1 className="text-5xl font-bold">Account</h1>
-      {!ready ? <p className="mt-6">Loading...</p> : user ? <ProfileForm /> : <SignIn />}
+    <div className="mx-auto max-w-5xl px-[1.15rem] pb-10 pt-8 sm:pt-12">
+      {!ready ? (
+        <div className="card-line mx-auto max-w-xl rounded-[1.75rem] p-8 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-foreground" />
+          <p className="mt-4 text-muted-foreground">Loading Your Account...</p>
+        </div>
+      ) : recovering ? (
+        <RecoveryForm />
+      ) : user ? (
+        <div className="mx-auto max-w-xl">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Your Account</p>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Profile</h1>
+          <ProfileForm />
+        </div>
+      ) : (
+        <SignIn />
+      )}
     </div>
   );
 }
@@ -31,6 +66,8 @@ function SignIn() {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -43,6 +80,19 @@ function SignIn() {
   function switchMode() {
     setMode(mode === 'in' ? 'up' : 'in');
     setStep(1);
+    setResetMode(false);
+    setMsg('');
+    setPassword('');
+  }
+
+  function openReset() {
+    setResetMode(true);
+    setMsg('');
+    setPassword('');
+  }
+
+  function closeReset() {
+    setResetMode(false);
     setMsg('');
   }
 
@@ -65,15 +115,19 @@ function SignIn() {
   }
 
   async function submit(event: React.FormEvent) {
-    event.preventEvent?.();
     event.preventDefault();
     setBusy(true);
     setMsg('');
 
     try {
-      if (mode === 'in') {
+      if (resetMode) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth`,
+        });
+        setMsg(error ? error.message : 'Password Reset Link Sent. Check Your Email.');
+      } else if (mode === 'in') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        setMsg(error ? error.message : 'Signed In.');
+        setMsg(error ? error.message : 'Signed In Successfully.');
       } else {
         if (step !== 3) {
           setMsg('Please Complete Every Account Creation Step.');
@@ -139,68 +193,326 @@ function SignIn() {
     }
   }
 
+  const stepLabels = ['About You', 'Username', 'Account'];
+
   return (
-    <form className="mt-8 space-y-4" onSubmit={mode === 'up' && step < 3 ? nextStep : submit}>
-      {mode === 'up' && (
-        <div className="mb-6">
-          <p className="text-sm text-muted-foreground">Create Account · Step {step} of 3</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className={item <= step ? 'h-1 rounded bg-primary' : 'h-1 rounded bg-muted'} />
-            ))}
-          </div>
+    <div className="card-ink overflow-hidden rounded-[1.75rem] lg:grid lg:grid-cols-[0.82fr_1.18fr]">
+      <aside className="hidden border-r-2 border-ink bg-muted/45 p-8 lg:flex lg:flex-col lg:justify-between">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Sheikh Sanawar</p>
+          <h1 className="mt-4 max-w-sm text-5xl font-bold leading-[0.95]">
+            {resetMode ? 'Reset your password.' : mode === 'in' ? 'Welcome back.' : 'Join the community.'}
+          </h1>
+          <p className="mt-5 max-w-sm text-lg leading-relaxed text-muted-foreground">
+            {resetMode
+              ? 'Enter your email and we will send you a secure reset link.'
+              : mode === 'in'
+                ? 'Sign in to follow, comment, like posts, and save your favorite audio.'
+                : 'Create your profile and connect with the community.'}
+          </p>
         </div>
-      )}
+        <div className="mt-12 space-y-3 text-sm text-muted-foreground">
+          {['Post and join discussions', 'Follow creators', 'Save your favorite audio'].map((item) => (
+            <div key={item} className="flex items-center gap-3">
+              <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-card text-foreground">
+                <Check className="h-3.5 w-3.5" />
+              </span>
+              {item}
+            </div>
+          ))}
+        </div>
+      </aside>
 
-      {mode === 'up' ? (
-        <> 
-          {step === 1 && (
+      <div className="p-5 sm:p-8 lg:p-10">
+        <div className="lg:hidden">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Sheikh Sanawar</p>
+          <h1 className="mt-2 text-3xl font-bold">
+            {resetMode ? 'Reset password' : mode === 'in' ? 'Welcome back' : 'Create your account'}
+          </h1>
+        </div>
+
+        {mode === 'up' && !resetMode && (
+          <div className="mb-7 mt-6 lg:mt-0">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">Step {step} of 3</p>
+              <p className="text-sm text-muted-foreground">{stepLabels[step - 1]}</p>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2" aria-label={`Account creation step ${step} of 3`}>
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className={item <= step ? 'h-2 rounded-full bg-ink' : 'h-2 rounded-full bg-muted'}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {resetMode && (
+          <button type="button" onClick={closeReset} className="mb-6 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" /> Back To Sign In
+          </button>
+        )}
+
+        <form
+          className="mt-6 space-y-4 lg:mt-0"
+          onSubmit={resetMode ? submit : mode === 'up' && step < 3 ? nextStep : submit}
+        >
+          {resetMode ? (
+            <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
+              <input aria-label="Email Address" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+            </Field>
+          ) : mode === 'up' ? (
             <>
-              <input aria-label="Full Name" placeholder="Full Name" className="field w-full px-4 py-3" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} required />
-              <input aria-label="Mobile Number" type="tel" placeholder="Mobile Number" className="field w-full px-4 py-3" value={mobile} onChange={(e) => setMobile(e.target.value)} maxLength={30} required />
-              <input aria-label="Date of Birth" type="date" className="field w-full px-4 py-3" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} required />
-              <select aria-label="Gender" className="field w-full px-4 py-3" value={gender} onChange={(e) => setGender(e.target.value)} required>
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-                <option value="Prefer Not to Say">Prefer Not to Say</option>
-              </select>
-              <input aria-label="Country" placeholder="Country" className="field w-full px-4 py-3" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={100} required />
+              {step === 1 && (
+                <>
+                  <Field label="Full Name" icon={<UserRound className="h-5 w-5" />}>
+                    <input aria-label="Full Name" placeholder="Full Name" className="field min-h-14 w-full pl-12 pr-4" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} autoComplete="name" required />
+                  </Field>
+                  <Field label="Mobile Number" icon={<Phone className="h-5 w-5" />}>
+                    <input aria-label="Mobile Number" type="tel" placeholder="Mobile Number" className="field min-h-14 w-full pl-12 pr-4" value={mobile} onChange={(e) => setMobile(e.target.value)} maxLength={30} autoComplete="tel" required />
+                  </Field>
+                  <Field label="Date Of Birth" icon={<CalendarDays className="h-5 w-5" />}>
+                    <input aria-label="Date of Birth" type="date" className="field min-h-14 w-full pl-12 pr-4" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} autoComplete="bday" required />
+                  </Field>
+                  <Field label="Gender">
+                    <select aria-label="Gender" className="field min-h-14 w-full px-4" value={gender} onChange={(e) => setGender(e.target.value)} required>
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                      <option value="Prefer Not to Say">Prefer Not to Say</option>
+                    </select>
+                  </Field>
+                  <Field label="Country" icon={<Globe2 className="h-5 w-5" />}>
+                    <input aria-label="Country" placeholder="Country" className="field min-h-14 w-full pl-12 pr-4" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={100} autoComplete="country-name" required />
+                  </Field>
+                </>
+              )}
+
+              {step === 2 && (
+                <Field label="Preferred Username" icon={<UserRound className="h-5 w-5" />}>
+                  <input aria-label="Preferred Username" placeholder="your_username" className="field min-h-14 w-full pl-12 pr-4" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={40} autoComplete="username" required />
+                  <p className="mt-2 text-sm text-muted-foreground">Use 3–40 letters, numbers, or underscores.</p>
+                </Field>
+              )}
+
+              {step === 3 && (
+                <>
+                  <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
+                    <input aria-label="Email" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+                  </Field>
+                  <PasswordField
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((visible) => !visible)}
+                    autoComplete="new-password"
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Button type="button" variant="outline" size="lg" disabled={busy} onClick={googleSignIn} className="btn-soft h-14 w-full rounded-2xl text-base">
+                <span className="grid h-6 w-6 place-items-center rounded-full border border-ink text-sm font-bold">G</span>
+                Continue With Google
+              </Button>
+
+              <div className="flex items-center gap-3 py-1">
+                <div className="h-px flex-1 bg-border" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">or use email</span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+
+              <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
+                <input aria-label="Email" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+              </Field>
+              <PasswordField
+                value={password}
+                onChange={setPassword}
+                show={showPassword}
+                onToggle={() => setShowPassword((visible) => !visible)}
+                autoComplete="current-password"
+              />
+              <div className="flex justify-end">
+                <button type="button" onClick={openReset} className="text-sm font-semibold underline underline-offset-4 hover:text-primary">
+                  Forgot Password?
+                </button>
+              </div>
             </>
           )}
 
-          {step === 2 && (
-            <>
-              <input aria-label="Preferred Username" placeholder="Preferred Username" className="field w-full px-4 py-3" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={40} required />
-              <p className="text-sm text-muted-foreground">Use 3–40 letters, numbers, or underscores.</p>
-            </>
+          {mode === 'up' && step > 1 && !resetMode && (
+            <Button type="button" variant="outline" className="h-12 w-full rounded-2xl" onClick={() => { setMsg(''); setStep(step - 1); }} disabled={busy}>
+              <ArrowLeft className="h-4 w-4" /> Back
+            </Button>
           )}
 
-          {step === 3 && (
-            <>
-              <input aria-label="Email" type="email" placeholder="Email" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
-              <input aria-label="Password" type="password" placeholder="Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required />
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <Button type="button" variant="outline" disabled={busy} onClick={googleSignIn}>Continue With Google</Button>
-          <input aria-label="Email" type="email" placeholder="Email" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
-          <input aria-label="Password" type="password" placeholder="Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required />
-        </>
-      )}
+          <Button
+            size="lg"
+            disabled={busy}
+            className="btn-solid h-14 w-full rounded-2xl text-base"
+          >
+            {busy
+              ? 'Please Wait...'
+              : resetMode
+                ? 'Send Reset Link'
+                : mode === 'in'
+                  ? 'Sign In'
+                  : step < 3
+                    ? 'Continue'
+                    : 'Create Account'}
+          </Button>
 
-      {mode === 'up' && step > 1 && (
-        <Button type="button" variant="outline" onClick={() => { setMsg(''); setStep(step - 1); }} disabled={busy}>Back</Button>
-      )}
-      <Button disabled={busy}>{busy ? 'Please Wait...' : mode === 'in' ? 'Sign In' : step < 3 ? 'Continue' : 'Create Account'}</Button>
-      <button type="button" className="ml-4 underline" onClick={switchMode}>
-        {mode === 'in' ? 'Create An Account' : 'I Have An Account'}
+          {!resetMode && (
+            <p className="pt-2 text-center text-sm text-muted-foreground">
+              {mode === 'in' ? 'New to the community?' : 'Already have an account?'}{' '}
+              <button type="button" className="font-bold text-foreground underline underline-offset-4" onClick={switchMode}>
+                {mode === 'in' ? 'Create an account' : 'Sign in'}
+              </button>
+            </p>
+          )}
+
+          {msg && (
+            <p role="status" aria-live="polite" className="rounded-xl border-2 border-ink bg-muted px-4 py-3 text-sm">
+              {msg}
+            </p>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-semibold">{label}</label>
+      <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted-foreground">
+            {icon}
+          </span>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PasswordField({
+  value,
+  onChange,
+  show,
+  onToggle,
+  autoComplete = 'current-password',
+  label = 'Password',
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  show: boolean;
+  onToggle: () => void;
+  autoComplete?: 'current-password' | 'new-password';
+  label?: string;
+}) {
+  return (
+    <Field label={label} icon={<LockKeyhole className="h-5 w-5" />}>
+      <input
+        aria-label="Password"
+        type={show ? 'text' : 'password'}
+        placeholder="At least 8 characters"
+        className="field min-h-14 w-full pl-12 pr-12"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        minLength={8}
+        autoComplete={autoComplete}
+        required
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={show ? 'Hide Password' : 'Show Password'}
+        aria-pressed={show}
+        className="absolute right-4 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
       </button>
-      {msg && <p role="status">{msg}</p>}
-    </form>
+    </Field>
+  );
+}
+
+function RecoveryForm() {
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (password !== confirmation) {
+      setMsg('Passwords Do Not Match.');
+      return;
+    }
+
+    setBusy(true);
+    setMsg('');
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setMsg(error.message);
+      } else {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        await supabase.auth.signOut();
+        setMsg('Password Updated. Sign In With Your New Password.');
+      }
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Password Could Not Be Updated.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card-ink mx-auto max-w-xl rounded-[1.75rem] p-5 sm:p-8">
+      <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Account Recovery</p>
+      <h1 className="mt-2 text-4xl font-bold">Choose a new password</h1>
+      <p className="mt-3 text-muted-foreground">Use at least 8 characters for your new password.</p>
+      <form className="mt-7 space-y-4" onSubmit={submit}>
+        <PasswordField
+          value={password}
+          onChange={setPassword}
+          show={showPassword}
+          onToggle={() => setShowPassword((visible) => !visible)}
+          autoComplete="new-password"
+        />
+        <PasswordField
+          value={confirmation}
+          onChange={setConfirmation}
+          show={showPassword}
+          onToggle={() => setShowPassword((visible) => !visible)}
+          autoComplete="new-password"
+          label="Confirm Password"
+        />
+        {msg && (
+          <p role="status" aria-live="polite" className="rounded-xl border-2 border-ink bg-muted px-4 py-3 text-sm">
+            {msg}
+          </p>
+        )}
+        <Button size="lg" disabled={busy} className="btn-solid h-14 w-full rounded-2xl text-base">
+          {busy ? 'Updating...' : 'Update Password'}
+        </Button>
+      </form>
+    </div>
   );
 }
 
@@ -257,7 +569,7 @@ function ProfileForm() {
         setMsg(error instanceof Error ? error.message : 'Could Not Save.');
       }
     }}>
-      <p className="break-all text-muted-foreground">{user?.email}</p>
+      <p data-preserve-case className="break-all text-muted-foreground">{user?.email}</p>
       <input aria-label="Display Name" placeholder="Display Name" className="field w-full px-4 py-3" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
       <input aria-label="Username" placeholder="Username" className="field w-full px-4 py-3" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={40} />
       <label className="flex items-center gap-2">
