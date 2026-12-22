@@ -48,7 +48,7 @@ export type BlogPost = {
   published_at: string; author_id: string | null; code: string; author?: import("./community.functions").Profile | null; seo_title: string | null; seo_description: string | null;
 };
 const BLOG_FIELDS = "id,slug,title,excerpt,body,category,tags,published_at,author_id,code,seo_title,seo_description";
-async function withAuthors(rows: BlogPost[]) { const { publicProfile } = await import("./community.functions"); return Promise.all(rows.map(async (p) => ({ ...p, author: p.author_id ? await publicProfile(p.author_id) : null }))); }
+async function withAuthors(rows: BlogPost[]) { const { publicProfile } = await import("./community.server"); return Promise.all(rows.map(async (p) => ({ ...p, author: p.author_id ? await publicProfile(p.author_id) : null }))); }
 
 /** Published Posts Only — RLS Hides Drafts, Scheduled, And Archived Posts. */
 export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): Promise<BlogPost[]> => {

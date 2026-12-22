@@ -72,10 +72,11 @@ export const getMessages = createServerFn({ method: 'GET' })
     const user = await auth();
     const filter = encodeURIComponent(`(and(sender_id.eq.${user.id},recipient_id.eq.${data.otherId}),and(sender_id.eq.${data.otherId},recipient_id.eq.${user.id}))`);
     const rows = await api(`/rest/v1/chat_messages?select=id,sender_id,recipient_id,content,attachment_path,attachment_type,created_at&or=${filter}&order=created_at.asc&limit=300`, 'GET', undefined, user.token) as ChatMessage[];
-    return Promise.all(rows.map(async (message) => ({
-      ...message,
-      attachment_url: message.attachment_path ? await signed(message.attachment_path, 'friend-media', user.token).catch(() => undefined) : undefined,
-    })));
+    return Promise.all(rows.map(async (message): Promise<ChatMessage> => {
+      if (!message.attachment_path) return message;
+      const attachmentUrl = await signed(message.attachment_path, 'friend-media', user.token).catch(() => undefined);
+      return attachmentUrl ? { ...message, attachment_url: attachmentUrl } : message;
+    }));
   });
 
 export const sendChatMessage = createServerFn({ method: 'POST' })
@@ -231,10 +232,16 @@ export const adminAction = createServerFn({ method: 'POST' })
       if (error) throw new Error('The Account Could Not Be Deleted.');
       return { ok: true };
     }
-    const table = data.kind === 'delete_post' ? 'blog_posts' : 'post_comments';
-    const { data: target, error: readError } = await supabaseAdmin.from(table).select(data.kind === 'delete_post' ? 'id,author_id' : 'id,user_id').eq('id', data.id).maybeSingle();
-    if (readError || !target) throw new Error('That Item Is No Longer Available.');
-    const ownerId = 'author_id' in target ? target.author_id : target.user_id;
+    let ownerId: string | null;
+    if (data.kind === 'delete_post') {
+      const { data: target, error: readError } = await supabaseAdmin.from('blog_posts').select('id,author_id').eq('id', data.id).maybeSingle();
+      if (readError || !target) throw new Error('That Item Is No Longer Available.');
+      ownerId = target.author_id;
+    } else {
+      const { data: target, error: readError } = await supabaseAdmin.from('post_comments').select('id,user_id').eq('id', data.id).maybeSingle();
+      if (readError || !target) throw new Error('That Item Is No Longer Available.');
+      ownerId = target.user_id;
+    }
     if (ownerId) {
       await supabaseAdmin.from('notifications').insert({
         user_id: ownerId,
@@ -244,7 +251,9 @@ export const adminAction = createServerFn({ method: 'POST' })
         related_user_id: admin.id,
       });
     }
-    const { error } = await supabaseAdmin.from(table).delete().eq('id', data.id);
+    const { error } = data.kind === 'delete_post'
+      ? await supabaseAdmin.from('blog_posts').delete().eq('id', data.id)
+      : await supabaseAdmin.from('post_comments').delete().eq('id', data.id);
     if (error) throw new Error('The Item Could Not Be Deleted.');
     return { ok: true };
   });
