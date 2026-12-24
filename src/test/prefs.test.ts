@@ -2,19 +2,24 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, effectsFor, sanitizePrefs } from "@/lib/prefs";
 
 describe("Website Settings", () => {
-  it("starts in light theme with 3D visuals, 4K quality, and fade slideshow", () => {
-    expect(DEFAULT_PREFS.theme).toBe("light");
+  it("starts in dark theme with 3D visuals, 4K quality, and fade slideshow", () => {
+    expect(DEFAULT_PREFS.theme).toBe("dark");
     expect(DEFAULT_PREFS.visuals).toBe("3d");
     expect(DEFAULT_PREFS.quality).toBe("4k");
     expect(DEFAULT_PREFS.motion).toBe("fade");
   });
-  it("keeps text size between 80% and 130%", () => {
-    expect(sanitizePrefs({ textSize: 40 }).textSize).toBe(80);
+  it("starts with Verdana and 80% text size", () => {
+    expect(DEFAULT_PREFS.font).toBe("verdana");
+    expect(DEFAULT_PREFS.textSize).toBe(80);
+  });
+  it("keeps text size between 64% and 130%", () => {
+    expect(sanitizePrefs({ textSize: 40 }).textSize).toBe(64);
+    expect(sanitizePrefs({ textSize: 64 }).textSize).toBe(64);
     expect(sanitizePrefs({ textSize: 500 }).textSize).toBe(130);
     expect(sanitizePrefs({ textSize: 90 }).textSize).toBe(90);
   });
   it("falls back to the default font for unknown saved fonts", () => {
-    expect(sanitizePrefs({ font: "modern" }).font).toBe("default");
+    expect(sanitizePrefs({ font: "modern" }).font).toBe("verdana");
     expect(sanitizePrefs({ font: "pixel" }).font).toBe("pixel");
   });
   it("offers 142P to 4K quality and upgrades old saved choices", () => {
@@ -27,7 +32,7 @@ describe("Website Settings", () => {
   });
   it("supports light, dark, and system theme", () => {
     expect(sanitizePrefs({ theme: "system" }).theme).toBe("system");
-    expect(sanitizePrefs({ theme: "blue" }).theme).toBe("light");
+    expect(sanitizePrefs({ theme: "blue" }).theme).toBe("dark");
   });
   it("only allows English as the language for now", () => {
     expect(sanitizePrefs({ language: "hi" }).language).toBe("en");

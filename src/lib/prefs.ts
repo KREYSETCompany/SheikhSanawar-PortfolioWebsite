@@ -44,12 +44,12 @@ export type Prefs = {
   capitalised: boolean;
 };
 
-export const TEXT_MIN = 80;
+export const TEXT_MIN = 64;
 export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
-  theme: "light", visuals: "3d", quality: "4k", motion: "fade", font: "default", language: "en",
-  textSize: 100, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: true,
+  theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
+  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: true,
 };
 
 /** Cleans Saved Preferences So Old Or Broken Values Fall Back To Defaults. */

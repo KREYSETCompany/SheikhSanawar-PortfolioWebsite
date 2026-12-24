@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as GalleryRouteImport } from './routes/gallery'
@@ -25,6 +26,7 @@ import { Route as LegalIndexRouteImport } from './routes/legal.index'
 import { Route as LegalCommunityGuidelinesRouteImport } from './routes/legal.community-guidelines'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -107,10 +114,16 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
   path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
@@ -123,12 +136,14 @@ export interface FileRoutesByFullPath {
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
@@ -141,6 +156,7 @@ export interface FileRoutesByTo {
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/blog': typeof BlogIndexRoute
   '/legal': typeof LegalIndexRoute
 }
@@ -148,6 +164,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/gallery': typeof GalleryRoute
@@ -160,6 +177,7 @@ export interface FileRoutesById {
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -168,6 +186,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
     | '/auth'
     | '/community'
     | '/gallery'
@@ -180,12 +199,14 @@ export interface FileRouteTypes {
     | '/legal/community-guidelines'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/profile/$username'
     | '/blog/'
     | '/legal/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/account'
     | '/auth'
     | '/community'
     | '/gallery'
@@ -198,12 +219,14 @@ export interface FileRouteTypes {
     | '/legal/community-guidelines'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/profile/$username'
     | '/blog'
     | '/legal'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
     | '/auth'
     | '/community'
     | '/gallery'
@@ -216,6 +239,7 @@ export interface FileRouteTypes {
     | '/legal/community-guidelines'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/profile/$username'
     | '/blog/'
     | '/legal/'
   fileRoutesById: FileRoutesById
@@ -223,6 +247,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
   GalleryRoute: typeof GalleryRoute
@@ -235,6 +260,7 @@ export interface RootRouteChildren {
   LegalCommunityGuidelinesRoute: typeof LegalCommunityGuidelinesRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
   BlogIndexRoute: typeof BlogIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
 }
@@ -253,6 +279,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -353,12 +386,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
   GalleryRoute: GalleryRoute,
@@ -371,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalCommunityGuidelinesRoute: LegalCommunityGuidelinesRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
   BlogIndexRoute: BlogIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
 }

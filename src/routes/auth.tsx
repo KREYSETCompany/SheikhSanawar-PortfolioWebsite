@@ -533,8 +533,8 @@ function ProfileForm() {
         setAvatar(profile.avatar_path);
       } else {
         const metadata = user.user_metadata ?? {};
-        setName(typeof metadata.full_name === 'string' ? metadata.full_name : '');
-        setUsername(typeof metadata.preferred_username === 'string' ? metadata.preferred_username : '');
+        setName(typeof metadata['full_name'] === 'string' ? metadata['full_name'] : '');
+        setUsername(typeof metadata['preferred_username'] === 'string' ? metadata['preferred_username'] : '');
       }
     });
   }, [user, load]);

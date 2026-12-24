@@ -1,16 +1,17 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Pause, Pencil, Play, Trash2, Upload } from "lucide-react";
+import { Check, ImagePlus, Music2, Pause, Pencil, Play, Trash2, Upload } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { supabase } from "@/integrations/supabase/client";
 import { removeAccountAudio, renameAccountAudio, saveAccountAudio } from "@/lib/community.functions";
 import { useMusic } from "@/lib/music";
 import { audioNameSchema } from "@/lib/community-schemas";
 import { checkAudioFile } from "@/lib/music-library";
+import { ownedPath } from "@/lib/community-schemas";
 import { Button } from "@/components/ui/button";
 
-export function AccountAudios() {
+export function AccountAudios({ part }: { part: "upload" | "list" }) {
   const { user } = useAccount();
   const save = useServerFn(saveAccountAudio), rename = useServerFn(renameAccountAudio), remove = useServerFn(removeAccountAudio);
   const m=useMusic();
@@ -22,34 +23,65 @@ export function AccountAudios() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+  const [offer, setOffer] = useState<{ file: File; name: string } | null>(null);
+  const [pendingOffer, setPendingOffer] = useState<{ file: File; name: string } | null>(null);
+  useEffect(() => { if (!pendingOffer) return; const t = setTimeout(() => setOffer(pendingOffer), 3500); return () => clearTimeout(t); }, [pendingOffer]);
+
   const upload = async () => {
     const named=audioNameSchema.safeParse(name);
     if (!file || !named.success) return setMsg("Choose An Audio And Give It A Name.");
-    const n=named.data;
     const invalid=checkAudioFile(file);
     if(invalid)return setMsg(invalid);
-    setBusy(true); setMsg("");
+    setBusy(true); setMsg(""); setOffer(null);
     try {
-      if(!user){
-        const error=await m.addLocal(file,n);
-        if(error)throw new Error(error);
-        setMsg("Music Saved On This Device.");
-      }else{
-      const ext = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "mp3";
-      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("account-audio").upload(path, file);
-      if (error) throw error;
-      try{await save({ data: { name: n, path } });}catch(e){await supabase.storage.from("account-audio").remove([path]);throw e;}
-      setMsg("Music Saved In Your Account."); await m.refreshSaved();
-      }
+      const error=await m.addLocal(file,named.data);
+      if(error)throw new Error(error);
+      setMsg("Music Added On This Device.");
+      setPendingOffer({ file, name: named.data });
       setFile(null); setName("");if(input.current)input.current.value="";
     } catch (e) { setMsg(e instanceof Error ? e.message : "Audio Could Not Be Saved."); } finally { setBusy(false); }
   };
 
+  const saveToAccount = async () => {
+    if (!user || !offer) return;
+    setBusy(true); setMsg("");
+    try {
+      const ext = offer.file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "mp3";
+      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("account-audio").upload(path, offer.file);
+      if (error) throw error;
+      try{await save({ data: { name: offer.name, path } });}catch(e){await supabase.storage.from("account-audio").remove([path]);throw e;}
+      const copy=[...m.tracks].reverse().find(t=>t.local&&t.name===offer.name);
+      if(copy) await m.removeLocal(copy.id);
+      await m.refreshSaved(); setOffer(null); setPendingOffer(null); setMsg("Music Saved In Your Account.");
+    } catch (e) { setMsg(e instanceof Error ? e.message : "Audio Could Not Be Saved."); } finally { setBusy(false); }
+  };
+
+  if (part === "upload") return (
+    <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
+      <p className="text-lg">Upload Background Music</p>
+      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block max-w-full" />
+      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
+      <Button onClick={() => void upload()} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : "Upload Music"}</Button>
+      {offer && (
+        <div className="field space-y-2 px-4 py-3" role="status">
+          <p className="text-base">Save "{offer.name}" In Your Account To Listen On Any Device?</p>
+          <div className="flex flex-wrap gap-2">
+            {user ? <Button onClick={() => void saveToAccount()} disabled={busy}>Save To Account</Button>
+              : <Button asChild><Link to="/auth">Sign In To Save</Link></Button>}
+            <Button variant="outline" onClick={() => { setOffer(null); setPendingOffer(null); }}>Not Now</Button>
+          </div>
+        </div>
+      )}
+      {msg && <p role="status" className="text-sm">{msg}</p>}
+    </div>
+  );
+
   return (
     <div className="mt-3 space-y-3">
       {rows.map((r) => (
-        <div key={r.id} className="field space-y-2 px-4 py-3">
+        <div key={r.id} className="glass-panel space-y-3 rounded-xl p-4">
+          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />
           <div className="flex items-center gap-2">
             {edit?.id === r.id
               ? <input aria-label="Audio Name" value={edit.name} maxLength={80} onChange={(e) => setEdit({ id: r.id, name: e.target.value })} className="field min-w-0 flex-1 px-3 py-1.5 text-base" />
@@ -64,12 +96,76 @@ export function AccountAudios() {
           </Button>
         </div>
       ))}
-      {user && rows.length === 0 && <p className="text-base text-muted-foreground">No Saved Music Yet.</p>}
-      {!user && <p className="text-base text-muted-foreground"><Link to="/auth" className="underline">Sign In</Link> To Save Your Music In Your Account.</p>}
-      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block max-w-full" />
-      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
-      <Button onClick={() => void upload()} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : user?"Save To Account":"Save On This Device"}</Button>
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">No Saved Account Audio Yet.</p>}
       {msg && <p role="status" className="text-sm">{msg}</p>}
+    </div>
+  );
+}
+
+function AudioCoverEditor({ trackId, trackName, coverUrl, onSaved }: { trackId: string; trackName: string; coverUrl?: string; onSaved: () => Promise<void> }) {
+  const { user } = useAccount();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const raw = user?.user_metadata['audio_cover_paths'];
+  const coverMap = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+  const oldPath = coverMap[trackId];
+
+  async function upload(file?: File) {
+    if (!file || !user) return;
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      setMessage('Choose An Image Cover Up To 5 MB.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    const path = `${user.id}/audio-cover-${crypto.randomUUID()}`;
+    try {
+      const { error } = await supabase.storage.from('blog-media').upload(path, file, { upsert: false });
+      if (error) throw error;
+      const next = { ...coverMap, [trackId]: path };
+      const { error: saveError } = await supabase.auth.updateUser({ data: { ...user.user_metadata, audio_cover_paths: next } });
+      if (saveError) {
+        await supabase.storage.from('blog-media').remove([path]);
+        throw saveError;
+      }
+      if (typeof oldPath === 'string' && ownedPath(oldPath, user.id) && oldPath !== path) await supabase.storage.from('blog-media').remove([oldPath]);
+      await onSaved();
+      setMessage('Album Cover Saved.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Album Cover Could Not Be Saved.');
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  }
+
+  async function removeCover() {
+    if (!user || typeof oldPath !== 'string' || !ownedPath(oldPath, user.id)) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      const next = { ...coverMap };
+      delete next[trackId];
+      const { error } = await supabase.auth.updateUser({ data: { ...user.user_metadata, audio_cover_paths: next } });
+      if (error) throw error;
+      await supabase.storage.from('blog-media').remove([oldPath]);
+      await onSaved();
+      setMessage('Album Cover Removed.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Album Cover Could Not Be Removed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {coverUrl ? <img src={coverUrl} alt={`${trackName} Album Cover`} className="h-14 w-14 shrink-0 rounded-lg border border-glass-edge object-cover" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-glass-edge bg-muted" aria-hidden="true"><Music2 className="h-6 w-6" /></span>}
+      <input ref={inputRef} aria-label={`Album Cover For ${trackName}`} type="file" accept="image/*" disabled={busy} onChange={(event) => void upload(event.target.files?.[0])} className="sr-only" />
+      <Button type="button" variant="outline" disabled={busy} onClick={() => inputRef.current?.click()}><ImagePlus className="h-4 w-4" />{coverUrl ? 'Change Cover' : 'Add Cover'}</Button>
+      {coverUrl && <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${trackName} Cover`} disabled={busy} onClick={() => void removeCover()}><Trash2 className="h-4 w-4" /></Button>}
+      {message && <p role="status" className="basis-full text-sm">{message}</p>}
     </div>
   );
 }

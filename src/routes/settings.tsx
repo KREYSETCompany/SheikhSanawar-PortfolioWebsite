@@ -21,7 +21,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 const fontFamily: Record<string, string> = {
-  default: "'Playfair Display', serif", seasons: "'Bodoni Moda', serif", comic: "'Comic Sans MS', 'Comic Neue', cursive",
+  default: "Verdana, Geneva, sans-serif", seasons: "'Bodoni Moda', serif", comic: "'Comic Sans MS', 'Comic Neue', cursive",
   pixel: "'Pixelify Sans', monospace", signature: "'Dancing Script', cursive", roboto: "Roboto, sans-serif", verdana: "Verdana, sans-serif",
 };
 
@@ -114,7 +114,7 @@ function SettingsPage() {
       <hr className="mt-14 border-t-2 border-ink" />
       <Heading icon={<Accessibility className="h-8 w-8" />}>Accessibility</Heading>
       <Label>Text Size · {s.textSize}%</Label>
-      <input type="range" min={TEXT_MIN} max={TEXT_MAX} step={5} value={s.textSize} aria-label="Text Size"
+      <input type="range" min={TEXT_MIN} max={TEXT_MAX} step={1} value={s.textSize} aria-label="Text Size"
         onChange={(e) => s.set({ textSize: Number(e.target.value) })}
         className="range-ink w-full" style={{ ["--fill" as string]: `${fill}%` }} />
       <div className="mt-5">
@@ -151,6 +151,7 @@ function TrackRow({ id }: { id: string }) {
       <button onClick={() => m.play(t.id)} disabled={!m.enabled} aria-label={on ? `Pause ${t.name}` : `Play ${t.name}`}
         className="btn-solid grid h-12 w-12 shrink-0 place-items-center rounded-2xl disabled:opacity-40">
         {on ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
+      {t.coverUrl ? <img src={t.coverUrl} alt={`${t.name} Album Cover`} className="h-12 w-12 shrink-0 rounded-md border border-glass-edge object-cover" /> : <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-glass-edge bg-muted" aria-hidden="true"><Music className="h-5 w-5" /></div>}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 text-lg"><span className="truncate">{t.name}</span>
           {t.label && <span className="rounded-md border-[1.5px] border-ink px-2 py-0.5 text-xs">{t.label}</span>}</p>
@@ -178,13 +179,15 @@ function MusicLibrary() {
         <button onClick={m.next} disabled={!m.enabled || m.tracks.length < 2} aria-label="Next Track" className="btn-3d grid h-11 w-11 place-items-center rounded-xl disabled:opacity-40"><SkipForward className="h-5 w-5" /></button>
       </div>
 
-      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Audios By KREYSET</p>
-      <TrackRow id="velvet-love" />
-      <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
+      <AccountAudios part="upload" />
 
-      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">Your Music</p>
-      <div className="space-y-3">{local.map((t) => <TrackRow key={t.id} id={t.id} />)}</div>
-      <AccountAudios />
+      <p className="mb-3 mt-8 text-sm tracking-[0.08em]">All Music</p>
+      <div className="space-y-3">
+        <TrackRow id="velvet-love" />
+        {local.map((t) => <TrackRow key={t.id} id={t.id} />)}
+      </div>
+      <AccountAudios part="list" />
+      <p className="mt-4 text-base text-muted-foreground">More Musics — Coming Soon</p>
     </>
   );
 }

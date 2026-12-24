@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { AtSign, Briefcase, Cake, GraduationCap, Heart, MapPin, User, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { ABOUT_FACTS, ABOUT_INTRO, ABOUT_SECTIONS } from "@/lib/about-content";
+import { ChevronDown, Heart, Info } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -16,73 +17,44 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-const facts: { icon: LucideIcon; color: string; label: string; value: string }[] = [
-  { icon: Heart, color: "text-icon-pink", label: "Relationship", value: "In Relationship · Ayesha Farzana" },
-  { icon: User, color: "text-icon-blue", label: "Name", value: "Sheikh Sanawar" },
-  { icon: AtSign, color: "text-icon-purple", label: "Also Known As", value: "GamerOwlen" },
-  { icon: Cake, color: "text-icon-orange", label: "Date Of Birth", value: "14/12/2010" },
-  { icon: GraduationCap, color: "text-icon-sky", label: "Education", value: "Intermediate First Year (As Of 2026)" },
-  { icon: Briefcase, color: "text-icon-gold", label: "Profession", value: "Content Creator, Gamer And Entrepreneur" },
-  { icon: MapPin, color: "text-icon-red", label: "Current Location", value: "Hyderabad, India" },
-];
-
-function Part({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-10">
-      <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight">{title}</h2>
-      <div className="mt-3 space-y-3 text-lg leading-relaxed">{children}</div>
-    </section>
-  );
-}
-
 function About() {
+  const [open, setOpen] = useState(false);
+  const [info, setInfo] = useState(false);
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">About Me</h1>
-
-      <article className="mt-10 bg-gradient-to-b from-muted to-card pb-8 shadow-[0_14px_30px_-12px_oklch(0_0_0/0.45)]">
-        <p className="text-[1.3rem] leading-[1.75]">
-          Sheikh Sanawar Also Known As GamerOwlen. A Dedicated Content Creator, Passionate Gamer, And An Entrepreneur. I Founded KREYSET, A Technology Company. This Is The Official Portfolio Website To Get Everything Of Me.
-        </p>
-        <Part title="Early Life"><p>I Was Born On 14 December 2010 And Grew Up In India.</p></Part>
-        <Part title="Gaming And Technology"><p>I Am A Gamer And Content Creator, Known Online As GamerOwlen.</p></Part>
-        <Part title="Entrepreneurship"><p>I Founded KREYSET, A Technology Company.</p></Part>
-        <Part title="Interests">
-          <p>I Am Mostly Focused On Technology, Gaming, Content Creation, And My Studies. In School, I Enjoy English, Hindi, Telugu, Social Studies, And Biological Science.</p>
-        </Part>
-        <Part title="Content Creation">
-          <p>I Started GamerOwlen On 8 August 2026, After Around Two Years Of Learning About Gaming And Content Creation. My Content Includes Gaming Videos, Gameplay, Challenges, Livestreams, Gaming Updates, Technology Content, Vlogs, And Behind-The-Scenes Moments, Mainly In Hindi And English.</p>
-        </Part>
-        <Part title="KREYSET">
-          <p>I Founded KREYSET On 8 August 2026. The Name Comes From "Keyset" — "A Keyboard Of Technologies". Its Mission: Advanced, Modern, Seamless, Affordable, Smarter, Faster, And Better Technologies All Over The World.</p>
-          <p>KREYSET Is A Separate Company. This Website Is My Personal Portfolio.</p>
-        </Part>
-        <Part title="Known Projects">
-          <ul className="list-disc space-y-1 pl-6">
-            <li>KREYSET - Website (Completed)</li>
-            <li>Sheikh Sanawar - Portfolio Website (Completed)</li>
-            <li>Ventraze - AI!, U2U, MultiRack, WorkHours, And Bigpany (Planned Or In Development)</li>
-          </ul>
-        </Part>
-        <Part title="Goals And Future Plans">
-          <p>These Are Goals, Not Current Achievements:</p>
-          <ul className="list-disc space-y-1 pl-6">
-            <li>Grow GamerOwlen And Expand My Content Into More Languages Over Time.</li>
-            <li>Build KREYSET Into A Global Technology Company.</li>
-            <li>Launch The Planned KREYSET Products When They Are Ready.</li>
-          </ul>
-        </Part>
-      </article>
-
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
-        {facts.map(({ icon: I, color, label, value }) => (
-          <div key={label} className="card-line rounded-[1.6rem] px-7 py-6">
-            <I className={`h-7 w-7 ${color}`} strokeWidth={2} />
-            <p className="mt-4 text-sm tracking-[0.08em]">{label}</p>
-            <p className="mt-2 text-xl">{value}</p>
-          </div>
+      <h2 className="mt-3 text-xl">Sheikh Sanawar (GamerOwlen)</h2>
+      <article className="glass-panel mt-8 rounded-[1.6rem] px-6 py-7">
+        <p className="text-[1.3rem] leading-[1.75]">{ABOUT_INTRO}</p>
+        <div className="mt-6 flex items-center gap-2">
+          <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-solid inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-lg">
+            Know More <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+          {open && <button onClick={() => setInfo(!info)} aria-label="Information About These Details" aria-expanded={info}
+            className="btn-3d grid h-7 w-7 place-items-center rounded-full"><Info className="h-3.5 w-3.5" /></button>}
+        </div>
+        {open && info && <p role="status" className="mt-3 rounded-xl bg-muted px-4 py-2 text-sm">These Information Is Based On Reports Of 2026.</p>}
+        {open && (
+          <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+            {ABOUT_FACTS.map(([k, v]) => (
+              <div key={k} className="glass-panel rounded-2xl px-4 py-3">
+                <dt className="text-sm text-muted-foreground">{k}</dt>
+                <dd className="mt-1 text-lg">{k === "Relationship" ? <span className="inline-flex items-center gap-2"><Heart className="h-4 w-4 text-icon-pink" fill="currentColor" />{v}</span> : v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {ABOUT_SECTIONS.map((sec) => (
+          <section key={sec.title} className="mt-10">
+            <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight">{sec.title}</h2>
+            <div className="mt-3 space-y-3 text-lg leading-relaxed">
+              {sec.blocks.map((b, i) => "h3" in b ? <h3 key={i} className="pt-3 font-serif text-2xl font-bold">{b.h3}</h3>
+                : "ul" in b ? <ul key={i} className="list-disc space-y-1 pl-6">{b.ul.map((x) => <li key={x}>{x}</li>)}</ul>
+                : <p key={i}>{b.p}</p>)}
+            </div>
+          </section>
         ))}
-      </div>
+      </article>
     </div>
   );
 }
