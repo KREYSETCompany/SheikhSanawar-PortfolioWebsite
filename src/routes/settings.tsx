@@ -122,6 +122,7 @@ function SettingsPage() {
         <Toggle label="High Contrast" checked={s.highContrast} onChange={(v) => s.set({ highContrast: v })} />
         <Toggle label="Custom Cursor" checked={s.customCursor} onChange={(v) => s.set({ customCursor: v })} note="Shows A Star Cursor On Devices With A Mouse." />
         <Toggle label="Every-Word Capitalisation" checked={s.capitalised} onChange={(v) => s.set({ capitalised: v })} note="Starts Every Visible Word With A Capital Letter." />
+        <Toggle label="Seasonal Decorations" checked={s.seasonalEffects} onChange={(v) => s.set({ seasonalEffects: v })} note="Shows Automatic Festival Effects For New Year, Pongal, Holi, Eid, Diwali, Indian Independence Day, And Christmas." />
         <Toggle label="Optional Cookies" checked={s.optionalCookies} onChange={(v) => s.set({ optionalCookies: v })} note="Saves Your Choice Only. This Website Uses No Optional Cookies Right Now." />
       </div>
 

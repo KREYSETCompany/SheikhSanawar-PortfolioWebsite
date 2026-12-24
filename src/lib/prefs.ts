@@ -42,6 +42,7 @@ export type Prefs = {
   customCursor: boolean;
   optionalCookies: boolean;
   capitalised: boolean;
+  seasonalEffects: boolean;
 };
 
 export const TEXT_MIN = 64;
@@ -49,7 +50,7 @@ export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
-  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: true,
+  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: true, seasonalEffects: true,
 };
 
 /** Cleans Saved Preferences So Old Or Broken Values Fall Back To Defaults. */
@@ -73,5 +74,6 @@ export function sanitizePrefs(raw: unknown): Prefs {
     customCursor: bool(s.customCursor, d.customCursor),
     optionalCookies: bool(s.optionalCookies, d.optionalCookies),
     capitalised: true,
+    seasonalEffects: bool(s.seasonalEffects, d.seasonalEffects),
   };
 }
