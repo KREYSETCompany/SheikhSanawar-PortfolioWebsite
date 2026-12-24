@@ -24,7 +24,7 @@ import { profileSchema } from '@/lib/community-schemas';
 export const Route = createFileRoute('/auth')({
   head: () => ({ meta: [
     { title: 'Account — Sheikh Sanawar' },
-    { name: 'description', content: 'Sign In or Create an Account to Post, Follow, Like, Comment, and Save Your Audios.' },
+    { name: 'description', content: 'Sign In or Create an Account to Post, Like, Comment, and Save Your Audios.' },
   ] }),
   component: AuthPage,
 });
@@ -207,12 +207,12 @@ function SignIn() {
             {resetMode
               ? 'Enter your email and we will send you a secure reset link.'
               : mode === 'in'
-                ? 'Sign in to follow, comment, like posts, and save your favorite audio.'
+                ? 'Sign in to like and comment on posts and save your favorite audio.'
                 : 'Create your profile and connect with the community.'}
           </p>
         </div>
         <div className="mt-12 space-y-3 text-sm text-muted-foreground">
-          {['Post and join discussions', 'Follow creators', 'Save your favorite audio'].map((item) => (
+          {['Post and join discussions', 'Like and comment on posts', 'Save your favorite audio'].map((item) => (
             <div key={item} className="flex items-center gap-3">
               <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-card text-foreground">
                 <Check className="h-3.5 w-3.5" />

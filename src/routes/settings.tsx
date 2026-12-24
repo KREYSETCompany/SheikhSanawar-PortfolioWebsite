@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
@@ -66,10 +66,16 @@ function SettingsPage() {
   const s = useSettings();
   const m = useMusic();
   const clicks = useRef<number[]>([]);
+  const [writingCaseStatus, setWritingCaseStatus] = useState("");
   const onFonts = () => {
     const now = Date.now();
     clicks.current = [...clicks.current.filter((t) => now - t < 700), now];
-    if (clicks.current.length >= 3) { s.set({ capitalised: !s.capitalised }); clicks.current = []; }
+    if (clicks.current.length >= 3) {
+      const enabled = !s.capitalised;
+      s.set({ capitalised: enabled });
+      setWritingCaseStatus(enabled ? "Every-Word Capitalisation Enabled." : "Natural Writing Case Restored.");
+      clicks.current = [];
+    }
   };
   const fill = ((s.textSize - TEXT_MIN) / (TEXT_MAX - TEXT_MIN)) * 100;
 
@@ -99,8 +105,9 @@ function SettingsPage() {
       <h2 className="mt-12 font-serif text-[2.1rem]">Fonts & Language</h2>
       <div className="mt-6 flex items-center gap-4">
         <Type className="h-9 w-9" strokeWidth={2.2} />
-        <p onClick={onFonts} className="cursor-default select-none text-lg">Fonts</p>
+        <button type="button" onClick={onFonts} aria-label="Fonts. Click Three Times To Toggle Writing Case." className="cursor-default select-none text-lg">Fonts</button>
       </div>
+      {writingCaseStatus && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{writingCaseStatus}</p>}
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
           <button key={f} onClick={() => s.set({ font: f })} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
@@ -121,7 +128,6 @@ function SettingsPage() {
         <Toggle label="Reduce Motion" checked={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} />
         <Toggle label="High Contrast" checked={s.highContrast} onChange={(v) => s.set({ highContrast: v })} />
         <Toggle label="Custom Cursor" checked={s.customCursor} onChange={(v) => s.set({ customCursor: v })} note="Shows A Star Cursor On Devices With A Mouse." />
-        <Toggle label="Every-Word Capitalisation" checked={s.capitalised} onChange={(v) => s.set({ capitalised: v })} note="Starts Every Visible Word With A Capital Letter." />
         <Toggle label="Seasonal Decorations" checked={s.seasonalEffects} onChange={(v) => s.set({ seasonalEffects: v })} note="Shows Automatic Festival Effects For New Year, Pongal, Holi, Eid, Diwali, Indian Independence Day, And Christmas." />
         <Toggle label="Optional Cookies" checked={s.optionalCookies} onChange={(v) => s.set({ optionalCookies: v })} note="Saves Your Choice Only. This Website Uses No Optional Cookies Right Now." />
       </div>

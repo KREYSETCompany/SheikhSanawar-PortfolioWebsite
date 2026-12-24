@@ -23,11 +23,11 @@ export const Route = createFileRoute('/notifications')({
 });
 
 const text: Record<Notice['kind'], string> = {
-  like: 'Liked Your Post.', comment: 'Commented On Your Post.', follow: 'Started Following You.',
+  like: 'Liked Your Post.', comment: 'Commented On Your Post.',
   friend_request: 'Sent You A Friend Request.', friend_accepted: 'Accepted Your Friend Request.',
   message: 'Sent You A Message.', call: 'Started A Call.', moderation: 'Community Moderation Update.',
 };
-const icons = { like: Heart, comment: MessageCircle, follow: UserPlus, friend_request: UserPlus, friend_accepted: UserCheck, message: MessageCircle, call: Phone, moderation: ShieldAlert };
+const icons = { like: Heart, comment: MessageCircle, friend_request: UserPlus, friend_accepted: UserCheck, message: MessageCircle, call: Phone, moderation: ShieldAlert };
 
 function Notifications() {
   const { user, ready } = useAccount();

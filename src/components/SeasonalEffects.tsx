@@ -15,6 +15,7 @@ const lanterns = ["12%", "37%", "68%", "91%"];
 export function SeasonalEffects() {
   const { seasonalEffects, reduceMotion, quality } = useSettings();
   const [season, setSeason] = useState<FestivalSeason | null>(null);
+  const lowEffects = quality === "142p" || quality === "244p" || quality === "360p";
 
   useEffect(() => {
     const updateSeason = () => setSeason(getFestivalSeason(new Date()));
@@ -25,18 +26,16 @@ export function SeasonalEffects() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (seasonalEffects && season) root.dataset.festival = season.id;
+    if (seasonalEffects && season && !reduceMotion && !lowEffects) root.dataset.festival = season.id;
     else root.removeAttribute("data-festival");
     return () => root.removeAttribute("data-festival");
-  }, [season, seasonalEffects]);
+  }, [season, seasonalEffects, reduceMotion, lowEffects]);
 
   if (
     !season ||
     !seasonalEffects ||
     reduceMotion ||
-    quality === "142p" ||
-    quality === "244p" ||
-    quality === "360p"
+    lowEffects
   ) {
     return null;
   }

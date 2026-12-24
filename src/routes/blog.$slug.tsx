@@ -70,7 +70,7 @@ function Post() {
           {post.tags.map((t) => <span key={t} className="btn-soft rounded-full px-3 py-1 text-sm">#{t}</span>)}
         </div>
       )}
-      <PostSocial postId={post.id} authorId={post.author_id} />
+      <PostSocial postId={post.id} />
     </article>
   );
 }

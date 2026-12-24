@@ -6,13 +6,21 @@ export type { FontChoice, Prefs } from "./prefs";
 type Ctx = Prefs & { set: (p: Partial<Prefs>) => void; reset: () => void };
 const SettingsCtx = createContext<Ctx | null>(null);
 const KEY = "ss-portfolio-settings-v2";
+const WRITING_CASE_KEY = "ss-writing-case-choice-v1";
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try { setPrefs(sanitizePrefs(JSON.parse(localStorage.getItem(KEY) || "{}"))); } catch { /* Keep Defaults */ }
+    try {
+      const saved = sanitizePrefs(JSON.parse(localStorage.getItem(KEY) || "{}"));
+      if (localStorage.getItem(WRITING_CASE_KEY) !== "1") {
+        saved.capitalised = false;
+        localStorage.setItem(WRITING_CASE_KEY, "1");
+      }
+      setPrefs(saved);
+    } catch { /* Keep Defaults */ }
     setReady(true);
   }, []);
 
