@@ -49,7 +49,7 @@ export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
-  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false,
+  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: true,
 };
 
 /** Cleans Saved Preferences So Old Or Broken Values Fall Back To Defaults. */
@@ -72,6 +72,6 @@ export function sanitizePrefs(raw: unknown): Prefs {
     highContrast: bool(s.highContrast, d.highContrast),
     customCursor: bool(s.customCursor, d.customCursor),
     optionalCookies: bool(s.optionalCookies, d.optionalCookies),
-    capitalised: bool(s.capitalised, d.capitalised),
+    capitalised: true,
   };
 }

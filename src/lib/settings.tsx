@@ -35,6 +35,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     r.classList.toggle("hc", prefs.highContrast);
     r.classList.toggle("cursor-star", prefs.customCursor);
     r.classList.toggle("capitalised", prefs.capitalised);
+    r.classList.toggle("not-capitalised", !prefs.capitalised);
     r.setAttribute("data-font", prefs.font);
     r.style.fontSize = `${prefs.textSize}%`;
     if (ready) localStorage.setItem(KEY, JSON.stringify(prefs));

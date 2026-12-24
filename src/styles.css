@@ -219,8 +219,10 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
 }
 
 /* Every-Word-Capitalised Writing Style */
-.capitalised body { text-transform: capitalize; }
-.capitalised input, .capitalised textarea, .capitalised select { text-transform: none; }
+body { text-transform: capitalize; }
+body input, body textarea, body select { text-transform: none; }
+body code, body pre, body [data-preserve-case] { text-transform: none; }
+.not-capitalised body { text-transform: none; }
 
 /* Range Slider */
 .range-ink { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--ink) 35%, transparent);

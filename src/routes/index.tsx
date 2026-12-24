@@ -107,7 +107,7 @@ function Index() {
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
         <SectionHead title="Help & Support" n="06" />
         <div className="mt-8 space-y-3">
-          {EMAILS.map((e) => <a key={e} href={`mailto:${e.toLowerCase()}`} className="btn-3d block break-all rounded-2xl px-5 py-3 text-lg">{e}</a>)}
+          {EMAILS.map((e) => <a key={e} data-preserve-case href={`mailto:${e.toLowerCase()}`} className="btn-3d block break-all rounded-2xl px-5 py-3 text-lg">{e}</a>)}
         </div>
         <Link to="/help" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
           Get Help <ArrowUpRight className="h-5 w-5" />

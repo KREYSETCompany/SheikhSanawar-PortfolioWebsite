@@ -56,7 +56,7 @@ function StayConnected() {
         {emails.map((e) => (
           <li key={e.label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Mail className="h-5 w-5 shrink-0" />
-            {e.address ? <a href={`mailto:${e.address}`} className="break-all hover:underline">{e.label}</a> : <span className="break-all">{e.label}</span>}
+            {e.address ? <a data-preserve-case href={`mailto:${e.address}`} className="break-all hover:underline">{e.label}</a> : <span data-preserve-case className="break-all">{e.label}</span>}
             {e.error && <span className="rounded-full bg-destructive px-2.5 py-0.5 text-sm text-destructive-foreground">Temporary Error</span>}
           </li>
         ))}
