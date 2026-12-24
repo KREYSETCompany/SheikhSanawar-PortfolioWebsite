@@ -218,11 +218,10 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M13 1 L15.6 10.4 L25 13 L15.6 15.6 L13 25 L10.4 15.6 L1 13 L10.4 10.4 Z' fill='%23111' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 13 13, auto;
 }
 
-/* Every-Word-Capitalised Writing Style */
-body { text-transform: capitalize; }
-body input, body textarea, body select { text-transform: none; }
-body code, body pre, body [data-preserve-case] { text-transform: none; }
-.not-capitalised body { text-transform: none; }
+/* Optional Every-Word-Capitalised Writing Style */
+.capitalised body { text-transform: capitalize; }
+.capitalised input, .capitalised textarea, .capitalised select,
+.capitalised code, .capitalised pre, .capitalised [data-preserve-case] { text-transform: none; }
 
 /* Range Slider */
 .range-ink { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 999px; border: 1.5px solid color-mix(in oklab, var(--ink) 35%, transparent);
@@ -279,6 +278,22 @@ body code, body pre, body [data-preserve-case] { text-transform: none; }
 .glass-panel { background: linear-gradient(145deg, color-mix(in oklab, var(--card) 64%, transparent), color-mix(in oklab, var(--background) 38%, transparent)); border: 1px solid var(--glass-edge);
   backdrop-filter: blur(28px) saturate(1.65); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 52%, transparent), 0 18px 36px -22px var(--metal); }
 .dark .glass-panel { background: linear-gradient(145deg, color-mix(in oklab, var(--card) 72%, var(--metal) 8%), color-mix(in oklab, var(--background) 66%, transparent)); }
+.social-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 78%, transparent);
+  padding: 0.55rem 1rem;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+.social-action:hover { transform: translateY(-1px); background: var(--muted); border-color: var(--ink); }
+.social-action[aria-pressed="true"] { background: color-mix(in oklab, var(--primary) 12%, var(--card)); }
 .card-line { backdrop-filter: blur(18px) saturate(1.45); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 25%, transparent), 0 8px 18px -14px var(--metal); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; }
 .card-line:hover { transform: perspective(1000px) translateY(-2px) rotateX(0.6deg); border-color: color-mix(in oklab, var(--metal) 72%, var(--glass-edge)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--chrome) 32%, transparent), 0 12px 25px -14px var(--metal); }
 .card-ink { transform-style: preserve-3d; transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease; }
@@ -305,6 +320,20 @@ body code, body pre, body [data-preserve-case] { text-transform: none; }
   text-shadow: 0 1px 5px oklch(0.55 0.08 245 / 45%);
   animation: seasonal-snowfall linear infinite;
 }
+html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before {
+  position: absolute;
+  z-index: 1;
+  top: -2px;
+  left: 8%;
+  width: 84%;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 16px 1px 0 -2px #fff, 31px 0 0 -1px #fff;
+  content: "";
+  pointer-events: none;
+}
+html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel) { position: relative; }
 @keyframes seasonal-snowfall {
   to { transform: translate3d(35px, 110vh, 0) rotate(360deg); }
 }
@@ -415,8 +444,12 @@ html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft) {
   to { transform: translate3d(30px, 25px, 0) scale(1.25); }
 }
 .rm .seasonal-effects, .q-saver .seasonal-effects { display: none; }
+.rm[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft, .card-ink, .card-line, .glass-panel)::after,
+.rm[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .seasonal-effects { display: none; }
+  html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft, .card-ink, .card-line, .glass-panel)::after,
+  html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .typing-hero h1, .typing-hero p { animation: none; }
