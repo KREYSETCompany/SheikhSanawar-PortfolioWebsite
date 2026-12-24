@@ -6,6 +6,7 @@ import { useSettings } from "@/lib/settings";
 import { galleryQuery } from "@/lib/queries";
 import { Intro } from "./Intro";
 import { Ventraze } from "./Ventraze";
+import { SeasonalEffects } from "./SeasonalEffects";
 
 const menuLinks = [{ to: "/", label: "Home" },{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/account", label: "Manage Your Account" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
@@ -19,10 +20,13 @@ function FooterPhotos() {
 }
 
 export function AccountBar() {
-  return <div className="mx-auto max-w-3xl px-[1.15rem] pb-8 pt-10">
+  return <>
+    <SeasonalEffects />
+    <div className="mx-auto max-w-3xl px-[1.15rem] pb-8 pt-10">
     <Link to="/account" className="btn-3d flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-3.5 text-xl"><CircleUserRound className="h-6 w-6 shrink-0"/>Manage Your Account</Link>
     <div className="mt-6 flex items-center justify-between gap-3"><Link to="/settings" className="flex min-w-0 items-center gap-3 px-3 text-lg"><Settings className="h-5 w-5 shrink-0"/><span className="truncate">Website Settings</span></Link><Link to="/notifications" className="btn-3d flex shrink-0 items-center gap-2.5 rounded-2xl px-4 py-2 text-lg"><Bell className="h-5 w-5"/>Notifications</Link></div>
-  </div>;
+    </div>
+  </>;
 }
 
 export function SiteShell({children}:{children:ReactNode}){const [menu,setMenu]=useState(false);useEffect(()=>{document.body.style.overflow=menu?'hidden':'';if(!menu)return;const k=(e:KeyboardEvent)=>e.key==='Escape'&&setMenu(false);window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[menu]);

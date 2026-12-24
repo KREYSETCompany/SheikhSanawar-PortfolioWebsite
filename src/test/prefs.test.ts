@@ -11,6 +11,7 @@ describe("Website Settings", () => {
   it("starts with Verdana and 80% text size", () => {
     expect(DEFAULT_PREFS.font).toBe("verdana");
     expect(DEFAULT_PREFS.textSize).toBe(80);
+    expect(DEFAULT_PREFS.seasonalEffects).toBe(true);
   });
   it("keeps text size between 64% and 130%", () => {
     expect(sanitizePrefs({ textSize: 40 }).textSize).toBe(64);
@@ -36,5 +37,9 @@ describe("Website Settings", () => {
   });
   it("only allows English as the language for now", () => {
     expect(sanitizePrefs({ language: "hi" }).language).toBe("en");
+  });
+  it("allows seasonal effects to be disabled and defaults them on", () => {
+    expect(sanitizePrefs({ seasonalEffects: false }).seasonalEffects).toBe(false);
+    expect(sanitizePrefs({}).seasonalEffects).toBe(true);
   });
 });
