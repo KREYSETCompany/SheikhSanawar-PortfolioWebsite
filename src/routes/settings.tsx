@@ -114,6 +114,8 @@ function SettingsPage() {
             className={`btn-3d rounded-full px-6 py-2 text-lg ${s.font === f ? "bg-muted" : ""}`}>{FONT_LABELS[f]}</button>
         ))}
       </div>
+      <Label>Menu Style</Label>
+      <Select label="Menu Style" value={s.nav} onChange={(v) => s.set({ nav: v === "header" ? "header" : "sidebar" })} options={[{ id: "sidebar", label: "Sidebar" }, { id: "header", label: "Header" }]} />
       <Label>Preferred Language</Label>
       <Select label="Preferred Language" value="en" onChange={() => s.set({ language: "en" })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.id === "en" ? l.label : `${l.label} — Coming Soon`, disabled: l.id !== "en" }))} />
       <p className="mt-3 text-base">Full Website Translations Need Reviewed Language Content. Legal Documents Remain In English.</p>
@@ -128,7 +130,6 @@ function SettingsPage() {
         <Toggle label="Reduce Motion" checked={s.reduceMotion} onChange={(v) => s.set({ reduceMotion: v })} />
         <Toggle label="High Contrast" checked={s.highContrast} onChange={(v) => s.set({ highContrast: v })} />
         <Toggle label="Custom Cursor" checked={s.customCursor} onChange={(v) => s.set({ customCursor: v })} note="Shows A Star Cursor On Devices With A Mouse." />
-        <Toggle label="Seasonal Decorations" checked={s.seasonalEffects} onChange={(v) => s.set({ seasonalEffects: v })} note="Shows Automatic Festival Effects For New Year, Pongal, Holi, Eid, Diwali, Indian Independence Day, And Christmas." />
         <Toggle label="Optional Cookies" checked={s.optionalCookies} onChange={(v) => s.set({ optionalCookies: v })} note="Saves Your Choice Only. This Website Uses No Optional Cookies Right Now." />
       </div>
 

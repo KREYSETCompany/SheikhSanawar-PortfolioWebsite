@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { ABOUT_FACTS, ABOUT_INTRO, ABOUT_SECTIONS } from "@/lib/about-content";
-import { ChevronDown, Heart, Info } from "lucide-react";
+import { Heart, Info, X } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -27,22 +28,27 @@ function About() {
       <article className="glass-panel mt-8 rounded-[1.6rem] px-6 py-7">
         <p className="text-[1.3rem] leading-[1.75]">{ABOUT_INTRO}</p>
         <div className="mt-6 flex items-center gap-2">
-          <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn-solid inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-lg">
-            Know More <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
+          <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" className="btn-solid inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-lg">
+            Know More
           </button>
-          {open && <button onClick={() => setInfo(!info)} aria-label="Information About These Details" aria-expanded={info}
-            className="btn-3d grid h-7 w-7 place-items-center rounded-full"><Info className="h-3.5 w-3.5" /></button>}
         </div>
-        {open && info && <p role="status" className="mt-3 rounded-xl bg-muted px-4 py-2 text-sm">These Information Is Based On Reports Of 2026.</p>}
-        {open && (
-          <dl className="mt-4 grid gap-2 sm:grid-cols-2">
-            {ABOUT_FACTS.map(([k, v]) => (
-              <div key={k} className="glass-panel rounded-2xl px-4 py-3">
-                <dt className="text-sm text-muted-foreground">{k}</dt>
-                <dd className="mt-1 text-lg">{k === "Relationship" ? <span className="inline-flex items-center gap-2"><Heart className="h-4 w-4 text-icon-pink" fill="currentColor" />{v}</span> : v}</dd>
-              </div>
-            ))}
-          </dl>
+        {open && createPortal(
+          <div role="dialog" aria-label="Know More" className="glass-panel fixed bottom-3 right-3 z-[60] max-h-[70vh] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl bg-background p-4">
+            <div className="flex items-center gap-2">
+              <p className="mr-auto text-lg font-semibold">Know More</p>
+              <button onClick={() => setInfo(!info)} aria-label="Information About These Details" aria-expanded={info} className="btn-3d grid h-9 w-9 place-items-center rounded-full"><Info className="h-4 w-4" /></button>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><X className="h-4 w-4" /></button>
+            </div>
+            {info && <p role="status" className="mt-3 rounded-xl bg-muted px-4 py-2 text-sm">These Information Is Based On Reports Of 2026.</p>}
+            <dl className="mt-3 grid gap-2">
+              {ABOUT_FACTS.map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-muted px-4 py-2">
+                  <dt className="text-sm text-muted-foreground">{k}</dt>
+                  <dd>{k === "Relationship" ? <span className="inline-flex items-center gap-2"><Heart className="h-4 w-4 text-icon-pink" fill="currentColor" />{v}</span> : v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>, document.body
         )}
         {ABOUT_SECTIONS.map((sec) => (
           <section key={sec.title} className="mt-10">
