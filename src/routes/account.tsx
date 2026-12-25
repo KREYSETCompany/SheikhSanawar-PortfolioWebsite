@@ -74,7 +74,11 @@ function AccountPage() {
               <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
               <p className="break-all text-sm text-muted-foreground">{user.email}</p>
             </div>
-            <Button className="ml-auto shrink-0" size="icon" variant="ghost" aria-label="Sign Out" onClick={() => void signOut()}><LogOut /></Button>
+            {profileQuery.data?.username && (
+              <Link to="/profile/$username" params={{ username: profileQuery.data.username }} aria-label="Visit Your Profile" className="ml-auto shrink-0 overflow-hidden rounded-full border border-glass-edge">
+                {profileQuery.data.avatar_url ? <img src={profileQuery.data.avatar_url} alt="" className="h-11 w-11 object-cover" /> : <span className="grid h-11 w-11 place-items-center"><UserRound className="h-5 w-5" /></span>}
+              </Link>
+            )}
           </div>
 
           <Tabs defaultValue="profile" className="mt-7">
@@ -109,6 +113,7 @@ function AccountPage() {
             </TabsContent>
             {adminQuery.data?.allowed && <TabsContent value="admin" className="mt-5"><AdminPanel /></TabsContent>}
           </Tabs>
+          <Button className="mt-8 rounded-full" variant="outline" onClick={() => void signOut()}><LogOut />Sign Out</Button>
         </>
       )}
     </div>

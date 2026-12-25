@@ -33,11 +33,10 @@ export const Route = createFileRoute("/")({
 });
 
 
-function SectionHead({ title, n }: { title: string; n: string }) {
+function SectionHead({ title }: { title: string; n: string }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <h2 className="font-serif text-5xl font-bold tracking-tight">{title}</h2>
-      <span className="pt-2 text-sm">{n}</span>
     </div>
   );
 }
