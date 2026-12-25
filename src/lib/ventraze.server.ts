@@ -1,3 +1,4 @@
+import { ABOUT_SECTIONS } from "./about-content";
 import { createOpenAI } from "@ai-sdk/openai";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 
@@ -17,6 +18,17 @@ Facts:
 - KREYSET is his technology company.
 - Never invent achievements, awards, follower counts, partnerships, private details, links, emails, or phone numbers.
 - Never fabricate links. Say when information is unavailable.`;
+
+// Public Site Content Only. Family, Birth Date, School, And Relationship Details Are Left Out For Privacy.
+const PRIVATE_SECTIONS = new Set(["Early Life And Background", "Education"]);
+const KNOWLEDGE = ABOUT_SECTIONS.filter((s) => !PRIVATE_SECTIONS.has(s.title))
+  .map((s) => `## ${s.title}\n` + s.blocks.map((b) => ("p" in b ? b.p : "h3" in b ? b.h3 : b.ul.join(", "))).join("\n"))
+  .join("\n\n");
+
+const WEBSITE = `## This Website
+Pages: About Me (/about), Gallery (/gallery), Blog (/blog), Community (/community), Help (/help), Stay Connected (/stay-connected), Legal (/legal).
+Manage Your Account (/account), Website Settings (/settings), and Notifications (/notifications) are linked near the footer.
+Settings lets users choose a Sidebar or Header menu.`;
 
 function json(status: number, error: string) {
   return new Response(JSON.stringify({ error }), {
@@ -120,7 +132,7 @@ export async function handleVentrazeChat(request: Request) {
 
     const result = streamText({
       model: provider.chat(useOpenRouter ? (process.env["OPENROUTER_MODEL"]?.trim() || "openai/gpt-4o") : "openai/chat-latest"),
-      system: INSTRUCTIONS,
+      system: `${INSTRUCTIONS}\n\n${WEBSITE}\n\n${KNOWLEDGE}`,
       messages: await convertToModelMessages(clean),
       abortSignal: request.signal,
     });

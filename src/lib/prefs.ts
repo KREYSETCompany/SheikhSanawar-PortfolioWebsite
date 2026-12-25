@@ -43,6 +43,7 @@ export type Prefs = {
   optionalCookies: boolean;
   capitalised: boolean;
   seasonalEffects: boolean;
+  nav: "sidebar" | "header";
 };
 
 export const TEXT_MIN = 64;
@@ -50,7 +51,7 @@ export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
-  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, seasonalEffects: true,
+  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, seasonalEffects: true, nav: "sidebar",
 };
 
 /** Cleans Saved Preferences So Old Or Broken Values Fall Back To Defaults. */
@@ -75,5 +76,6 @@ export function sanitizePrefs(raw: unknown): Prefs {
     optionalCookies: bool(s.optionalCookies, d.optionalCookies),
     capitalised: bool(s.capitalised, d.capitalised),
     seasonalEffects: bool(s.seasonalEffects, d.seasonalEffects),
+    nav: pick(s.nav, ["sidebar", "header"] as const, d.nav),
   };
 }
