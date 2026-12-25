@@ -458,3 +458,35 @@ html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft) {
 html.reduce-motion .typing-hero h1, html.reduce-motion .typing-hero p { animation: none; }
 html.reduce-motion .typing-line { animation: none; max-width: 100%; border-right: 0; transform: none; }
 html.rm main :is(.card-ink, .card-line, .glass-panel) { animation: none !important; }
+
+/* Desktop Layout: Wider, Balanced Content Column */
+@media (min-width: 1024px) {
+  .site-main section.max-w-3xl { max-width: 60rem; padding-inline: 2rem; }
+  .site-main section :is(.space-y-3, .space-y-4) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .site-main section :is(.space-y-3, .space-y-4) > * { margin: 0; }
+}
+
+/* Liquid Glass: Soft Colour Behind, Clear Frosted Surfaces In Front */
+html:not(.flat):not(.hc) body {
+  background-image:
+    radial-gradient(45rem 35rem at 12% 8%, oklch(0.7 0.14 250 / 28%), transparent 70%),
+    radial-gradient(40rem 35rem at 90% 30%, oklch(0.72 0.14 320 / 22%), transparent 70%),
+    radial-gradient(45rem 40rem at 45% 100%, oklch(0.78 0.11 195 / 24%), transparent 70%);
+  background-attachment: fixed;
+}
+html:not(.flat):not(.hc) .typing-hero { background: transparent; }
+html:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel, .card-ink, .card-line, .btn-3d, .btn-soft, .social-action, .field) {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--card) 58%, transparent), color-mix(in oklab, var(--card) 28%, transparent));
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 40%, transparent), 0 12px 32px -18px oklch(0 0 0 / 55%);
+}
+html.dark:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel, .card-ink, .card-line, .btn-3d, .btn-soft, .social-action, .field) {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 14%, transparent), 0 14px 36px -18px black;
+}
+html:not(.flat):not(.hc) header.header-bar { border-width: 0 0 1px; }
+/* The Open Menu Sits Over Text, So It Stays More Solid */
+html:not(.flat):not(.hc) nav.header-bar { background: color-mix(in oklab, var(--background) 94%, transparent); }
+/* No Snow Caps On Small Round Header Buttons */
+html[data-festival="christmas"] header .btn-3d::after { display: none; }

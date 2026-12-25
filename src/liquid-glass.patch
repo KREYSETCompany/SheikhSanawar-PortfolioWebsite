@@ -1,0 +1,80 @@
+diff --git a/src/components/SiteShell.tsx b/src/components/SiteShell.tsx
+index 7c71df9..208cb06 100644
+--- a/src/components/SiteShell.tsx
++++ b/src/components/SiteShell.tsx
+@@ -72,7 +72,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
+     <div className="flex min-h-screen flex-col">
+       <Intro />
+       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
+-        <div className="mx-auto flex h-[3.6rem] max-w-6xl items-center justify-between gap-4 px-[1.15rem]">
++        <div className="mx-auto flex h-[3.6rem] max-w-[90rem] items-center justify-between gap-4 px-[1.15rem]">
+           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
+           <div className="flex shrink-0 items-center gap-2">
+             <Link to="/blog" aria-label="Search Case Studies And Posts" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
+@@ -100,7 +100,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
+         </div>
+         {menu && (
+           <nav id="site-menu" aria-label="Main Menu" className="header-bar absolute inset-x-0 top-full -mt-px bg-background">
+-            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-1 px-[0.6rem] pb-5 pt-1">
++            <div className="mx-auto grid max-w-[90rem] grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-1 px-[0.6rem] pb-5 pt-1">
+               {menuLinks.map((link, index) => (
+                 <Link
+                   key={link.to}
+@@ -122,7 +122,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
+       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
+         <aside
+           aria-label="Portfolio Navigation"
+-          className={`sticky top-[3.6rem] hidden h-[calc(100vh-3.6rem)] shrink-0 overflow-y-auto px-3 py-6 lg:block ${sidebarExpanded ? "w-56" : "w-[4.5rem]"}`}
++          className={`glass-sidebar sticky top-[4.6rem] my-4 ml-3 hidden h-[calc(100vh-5.6rem)] shrink-0 overflow-y-auto rounded-3xl px-3 py-4 lg:block ${sidebarExpanded ? "w-56" : "w-[4.5rem]"}`}
+         >
+           <nav className="space-y-2">
+             {sidebarItems.map(({ to, label, icon: Icon }) => (
+@@ -142,7 +142,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
+           </nav>
+         </aside>
+         <div className="min-w-0 flex-1">
+-          <main className="min-h-full">{children}</main>
++          <main className="site-main min-h-full">{children}</main>
+           <footer className="mt-10 border-t-2 border-ink">
+             <AccountBar />
+             <div className="border-t-2 border-ink">
+diff --git a/src/styles.css b/src/styles.css
+index 093638f..9331f9e 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -458,3 +458,35 @@ html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft) {
+ html.reduce-motion .typing-hero h1, html.reduce-motion .typing-hero p { animation: none; }
+ html.reduce-motion .typing-line { animation: none; max-width: 100%; border-right: 0; transform: none; }
+ html.rm main :is(.card-ink, .card-line, .glass-panel) { animation: none !important; }
++
++/* Desktop Layout: Wider, Balanced Content Column */
++@media (min-width: 1024px) {
++  .site-main section.max-w-3xl { max-width: 60rem; padding-inline: 2rem; }
++  .site-main section :is(.space-y-3, .space-y-4) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
++  .site-main section :is(.space-y-3, .space-y-4) > * { margin: 0; }
++}
++
++/* Liquid Glass: Soft Colour Behind, Clear Frosted Surfaces In Front */
++html:not(.flat):not(.hc) body {
++  background-image:
++    radial-gradient(45rem 35rem at 12% 8%, oklch(0.7 0.14 250 / 28%), transparent 70%),
++    radial-gradient(40rem 35rem at 90% 30%, oklch(0.72 0.14 320 / 22%), transparent 70%),
++    radial-gradient(45rem 40rem at 45% 100%, oklch(0.78 0.11 195 / 24%), transparent 70%);
++  background-attachment: fixed;
++}
++html:not(.flat):not(.hc) .typing-hero { background: transparent; }
++html:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel, .card-ink, .card-line, .btn-3d, .btn-soft, .social-action, .field) {
++  background: linear-gradient(135deg, color-mix(in oklab, var(--card) 58%, transparent), color-mix(in oklab, var(--card) 28%, transparent));
++  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
++  backdrop-filter: blur(22px) saturate(1.8);
++  -webkit-backdrop-filter: blur(22px) saturate(1.8);
++  box-shadow: inset 0 1px 0 color-mix(in oklab, white 40%, transparent), 0 12px 32px -18px oklch(0 0 0 / 55%);
++}
++html.dark:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel, .card-ink, .card-line, .btn-3d, .btn-soft, .social-action, .field) {
++  box-shadow: inset 0 1px 0 color-mix(in oklab, white 14%, transparent), 0 14px 36px -18px black;
++}
++html:not(.flat):not(.hc) header.header-bar { border-width: 0 0 1px; }
++/* The Open Menu Sits Over Text, So It Stays More Solid */
++html:not(.flat):not(.hc) nav.header-bar { background: color-mix(in oklab, var(--background) 94%, transparent); }
++/* No Snow Caps On Small Round Header Buttons */
++html[data-festival="christmas"] header .btn-3d::after { display: none; }
