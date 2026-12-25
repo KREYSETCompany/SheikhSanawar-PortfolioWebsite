@@ -1,31 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  Bell,
-  BookOpen,
-  CircleHelp,
-  CircleUserRound,
-  House,
-  Images,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-  UserRound,
-  Users,
-  X,
-} from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { useAccount } from "@/lib/account";
+import { useServerFn } from "@tanstack/react-start";
+import { getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
 import { galleryQuery } from "@/lib/queries";
 import { Intro } from "./Intro";
 import { Ventraze } from "./Ventraze";
 import { SeasonalEffects } from "./SeasonalEffects";
 
-const menuLinks = [{ to: "/", label: "Home" },{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/account", label: "Manage Your Account" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 
 function FooterPhotos() {
@@ -46,23 +31,38 @@ export function AccountBar() {
   </>;
 }
 
-const sidebarItems = [
-  { to: "/", label: "Home", icon: House },
+const pages = [
   { to: "/about", label: "About Me", icon: UserRound },
   { to: "/gallery", label: "Gallery", icon: Images },
-  { to: "/blog", label: "All Work", icon: BookOpen },
+  { to: "/blog", label: "Blog", icon: BookOpen },
   { to: "/community", label: "Community", icon: Users },
-  { to: "/notifications", label: "Notifications", icon: Bell },
-  { to: "/settings", label: "Settings", icon: Settings },
   { to: "/help", label: "Help", icon: CircleHelp },
+  { to: "/stay-connected", label: "Stay Connected", icon: Send },
+  { to: "/legal", label: "Legal", icon: Scale },
 ] as const;
+
+function HeaderProfile() {
+  const { user } = useAccount();
+  const loadProfile = useServerFn(getProfile);
+  const { data } = useQuery({
+    queryKey: ["account-profile", user?.id],
+    queryFn: () => (user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null)),
+    enabled: !!user,
+  });
+  if (!user || !data) return null;
+  return (
+    <Link to="/profile/$username" params={{ username: data.username }} aria-label="Visit Your Profile" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
+      {data.avatar_url
+        ? <img src={data.avatar_url} alt="" className="h-full w-full object-cover" />
+        : <span className="grid h-full w-full place-items-center bg-muted"><UserRound className="h-5 w-5" /></span>}
+    </Link>
+  );
+}
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const settings = useSettings();
   useEffect(() => {
-    document.body.style.overflow = menu ? "hidden" : "";
+    document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
     if (!menu) return;
     const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", onKeyDown);
@@ -75,72 +75,28 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-[3.6rem] max-w-6xl items-center justify-between gap-4 px-[1.15rem]">
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
-            <Link to="/blog" aria-label="Search Case Studies And Posts" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
-            <button
-              type="button"
-              aria-label={settings.theme === "dark" ? "Switch To Light Theme" : "Switch To Dark Theme"}
-              onClick={() => settings.set({ theme: settings.theme === "dark" ? "light" : "dark" })}
-              className="btn-3d grid h-10 w-10 place-items-center rounded-full"
-            >
-              {settings.theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
-            <button
-              type="button"
-              aria-label={sidebarExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
-              aria-pressed={sidebarExpanded}
-              onClick={() => setSidebarExpanded((expanded) => !expanded)}
-              className="btn-3d hidden h-10 w-10 place-items-center rounded-full lg:grid"
-            >
-              {sidebarExpanded ? <ArrowLeftToLine className="h-5 w-5" /> : <ArrowRightToLine className="h-5 w-5" />}
-            </button>
-            <button onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
+            <HeaderProfile />
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
+      </header>
+      {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         {menu && (
-          <nav id="site-menu" aria-label="Main Menu" className="header-bar absolute inset-x-0 top-full -mt-px bg-background">
-            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-1 px-[0.6rem] pb-5 pt-1">
-              {menuLinks.map((link, index) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMenu(false)}
-                  className="rise-in rounded-full px-4 py-3.5 text-lg transition-colors hover:bg-muted"
-                  style={{ animationDelay: `${index * 30}ms` }}
-                  activeOptions={{ exact: link.to === "/" }}
-                  activeProps={{ className: "bg-muted", "aria-current": "page" }}
-                >
-                  {link.label}
+          <aside id="site-menu" className="glass-sidebar fixed bottom-3 left-3 top-[4.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:left-auto lg:my-4 lg:ml-3 lg:h-[calc(100vh-5.6rem)]">
+            <nav aria-label="Pages" className="space-y-2">
+              {pages.map(({ to, label, icon: Icon }) => (
+                <Link key={to} to={to} onClick={() => { if (window.innerWidth < 1024) setMenu(false); }}
+                  activeProps={{ className: "bg-muted text-foreground", "aria-current": "page" }}
+                  className="flex min-h-12 items-center gap-3 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                  <Icon className="h-5 w-5 shrink-0" />{label}
                 </Link>
               ))}
-            </div>
-          </nav>
+            </nav>
+          </aside>
         )}
-      </header>
-      {menu && <div className="fixed inset-0 z-30" aria-hidden onClick={() => setMenu(false)} />}
-      <div className="mx-auto flex w-full max-w-[90rem] flex-1">
-        <aside
-          aria-label="Portfolio Navigation"
-          className={`sticky top-[3.6rem] hidden h-[calc(100vh-3.6rem)] shrink-0 overflow-y-auto px-3 py-6 lg:block ${sidebarExpanded ? "w-56" : "w-[4.5rem]"}`}
-        >
-          <nav className="space-y-2">
-            {sidebarItems.map(({ to, label, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                activeOptions={{ exact: to === "/" }}
-                activeProps={{ className: "bg-muted text-foreground", "aria-current": "page" }}
-                title={sidebarExpanded ? undefined : label}
-                aria-label={label}
-                className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${sidebarExpanded ? "" : "justify-center"}`}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                {sidebarExpanded && <span className="truncate">{label}</span>}
-              </Link>
-            ))}
-          </nav>
-        </aside>
         <div className="min-w-0 flex-1">
           <main className="min-h-full">{children}</main>
           <footer className="mt-10 border-t-2 border-ink">

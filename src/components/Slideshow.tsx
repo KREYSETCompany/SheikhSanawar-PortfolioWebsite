@@ -43,15 +43,15 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
         )}
 
         <button onClick={() => setPanel(!panel)} aria-label="Slideshow Options" aria-expanded={panel}
-          className="btn-3d absolute left-3 top-3 grid h-11 w-11 place-items-center rounded-2xl"><Settings2 className="h-5 w-5" /></button>
+          className="btn-3d absolute left-3 top-3 grid h-11 w-11 place-items-center rounded-full"><Settings2 className="h-5 w-5" /></button>
         <button onClick={() => setAuto(!auto)} aria-label={autoplay ? "Pause Slideshow" : "Play Slideshow"}
-          className="btn-3d absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-2xl">
+          className="btn-3d absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full">
           {autoplay ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
         {n > 1 && <>
           <button onClick={() => go(-1)} aria-label="Previous Photo"
-            className="btn-3d absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-2xl"><ChevronLeft className="h-5 w-5" /></button>
+            className="btn-3d absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
           <button onClick={() => go(1)} aria-label="Next Photo"
-            className="btn-3d absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-2xl"><ChevronRight className="h-5 w-5" /></button>
+            className="btn-3d absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
         </>}
 
         {panel && (

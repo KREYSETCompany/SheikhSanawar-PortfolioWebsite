@@ -135,9 +135,9 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
           <p className="truncate font-serif text-lg font-bold leading-tight">Ventraze - AI!</p>
           <p className="truncate text-[0.7rem] text-muted-foreground">Beta · By KREYSET</p>
         </div>
-        <button onClick={() => setView(view === "chat" ? "history" : "chat")} aria-label="Chat History" aria-pressed={view === "history"} className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><History className="h-4 w-4" /></button>
-        <button onClick={startNew} aria-label="New Chat" className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><Plus className="h-4 w-4" /></button>
-        <button onClick={onClose} aria-label="Close Ventraze - AI!" className="btn-3d grid h-9 w-9 place-items-center rounded-xl"><X className="h-4 w-4" /></button>
+        <button onClick={() => setView(view === "chat" ? "history" : "chat")} aria-label="Chat History" aria-pressed={view === "history"} className="btn-3d grid h-9 w-9 place-items-center rounded-full"><History className="h-4 w-4" /></button>
+        <button onClick={startNew} aria-label="New Chat" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><Plus className="h-4 w-4" /></button>
+        <button onClick={onClose} aria-label="Close Ventraze - AI!" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><X className="h-4 w-4" /></button>
       </div>
 
       {view === "history" ? (
