@@ -25,13 +25,9 @@ export function ProfileIdentity({ profile }: { profile: Profile | null | undefin
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 break-words">
           {profile.name || profile.username}
-          {profile.badge === 'Verified' ? (
-            <BadgeCheck className="h-5 w-5 fill-gold text-background" aria-label="Verified" />
-          ) : (
-            <span className="text-xs text-muted-foreground">User</span>
-          )}
+          {profile.badge === 'Verified' && <BadgeCheck className="h-5 w-5 fill-gold text-background" aria-label="Verified" />}
         </p>
-        <p className="break-all text-sm text-muted-foreground">@{profile.username}</p>
+        <p className="flex items-center gap-1 break-all text-sm text-muted-foreground"><UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />@{profile.username}</p>
       </div>
     </div>
   );
