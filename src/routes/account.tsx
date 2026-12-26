@@ -80,10 +80,8 @@ function AccountPage() {
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
               <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-              {username && <Link to="/profile/$username" params={{ username }} className="mt-1 flex items-center gap-1 text-sm hover:underline"><UserRound className="h-3.5 w-3.5" />@{username} · {postsQuery.data ? postsQuery.data.posts.length : "…"} Posts</Link>}
             </div>
-            <div className="ml-auto"><AccountSwitcher /></div>
-            <Button className="shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
+            <div className="ml-auto flex shrink-0 flex-row items-center gap-2"><AccountSwitcher /><Button className="shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button></div>
           </div>
 
           <Tabs defaultValue="profile" className="mt-7">

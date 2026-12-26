@@ -1,3 +1,4 @@
+import { PostCover } from "@/components/PostMedia";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -86,6 +87,7 @@ function Blog() {
                 <span className="relative line-clamp-2 max-w-[85%] font-serif text-2xl font-bold leading-tight text-foreground drop-shadow-sm sm:text-3xl">
                   {p.title}
                 </span>
+                <PostCover postId={p.id} />
                 <span className="absolute bottom-3 right-3 rounded-lg bg-background/80 px-2.5 py-1 text-xs font-semibold backdrop-blur">
                   {minutes} Min Read
                 </span>
