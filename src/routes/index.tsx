@@ -9,6 +9,7 @@ import { monthYear } from "@/lib/dates";
 import { EMAILS } from "@/lib/contact";
 import { LEGAL } from "@/lib/legal";
 import { PinnedProfiles } from "@/components/PinnedProfiles";
+import { LiquidGlassCard } from "@/components/LiquidGlass";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 
 export const Route = createFileRoute("/")({
@@ -33,13 +34,11 @@ export const Route = createFileRoute("/")({
 });
 
 
-function SectionHead({ title }: { title: string; n: string }) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <h2 className="font-serif text-5xl font-bold tracking-tight">{title}</h2>
-    </div>
-  );
+function SectionHead({ title }: { title: string }) {
+  return <h2 className="font-serif text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{title}</h2>;
 }
+
+const pill = "liquid-glass-pill mt-6 inline-flex min-h-12 items-center gap-3 px-6";
 
 function Index() {
   const { gallery, blog } = Route.useLoaderData();
@@ -50,79 +49,61 @@ function Index() {
     <div>
       <TypingHero />
 
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-14">
-        <SectionHead title="About Me" n="01" />
-        <p className="mt-8 text-[1.15rem] leading-[1.75]">
-          Sheikh Sanawar Also Known As GamerOwlen. A Dedicated Content Creator, Passionate Gamer, And An Entrepreneur. I Founded KREYSET, A Technology Company. This Is The Official Portfolio Website To Get Everything Of Me.
-        </p>
-        <Link to="/about" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
-          Read More <ArrowUpRight className="h-5 w-5" />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Gallery" n="02" />
-        <div className="mt-8">
-          {gallery ? <Slideshow items={gallery} index={idx} onIndex={onIndex} />
-            : <p className="card-line rounded-3xl p-6">The Gallery Is Temporarily Unavailable. Please Try Again Later.</p>}
-        </div>
-        <Link to="/gallery" className="btn-soft mt-10 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
-          View Gallery <ArrowUpRight className="h-5 w-5" />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Stay Connected" n="03" />
-        <div className="mt-8"><SocialLinks /></div>
-        <Link to="/stay-connected" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
-          <Send className="h-5 w-5" /> Send A Message
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Blog" n="04" />
-        <div className="mt-8 space-y-4">
-          {blog?.length ? blog.slice(0, 8).map((p) => (
-            <Link key={p.id} to="/blog/$slug" params={{ slug: p.slug }} className="card-ink block rounded-[1.6rem] px-6 py-5">
-              <ProfileIdentity profile={p.author} />
-              <p className="mt-3 text-sm">{monthYear(p.published_at)}</p>
-              <p className="mt-1 font-serif text-2xl font-bold leading-tight">{p.title}</p>
-            </Link>
-          )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
-        </div>
-        <Link to="/blog" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
-          Read And Write Blog Posts <ArrowUpRight className="h-5 w-5" />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Community" n="05" />
-        <div className="mt-8"><PinnedProfiles /></div>
-        <Link to="/community" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
-          View Community <ArrowUpRight className="h-5 w-5" />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Help & Support" n="06" />
-        <div className="mt-8 space-y-3">
-          {EMAILS.map((e) => <a key={e} data-preserve-case href={`mailto:${e.toLowerCase()}`} className="btn-3d block break-all rounded-2xl px-5 py-3 text-lg">{e}</a>)}
-        </div>
-        <Link to="/help" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
-          Get Help <ArrowUpRight className="h-5 w-5" />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Legal Documentations" n="07" />
-        <div className="mt-8 space-y-3">
-          {LEGAL.map((l) => (
-            <Link key={l.to} to={l.to} className="card-line flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-lg">
-              {l.title} <ArrowUpRight className="h-5 w-5 shrink-0" />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 pt-14 lg:grid-cols-12">
+        <LiquidGlassCard className="liquid-glass-elevated lg:col-span-7">
+          <SectionHead title="Hi, I’m Sanawar" />
+          <p className="mt-5 text-lg leading-relaxed">People Online Know Me As GamerOwlen. I Make Content, I Love Gaming, And I Am Building My Technology Company, KREYSET. Come In And Look Around.</p>
+          <Link to="/about" className={pill}>My Story <ArrowUpRight className="h-5 w-5" /></Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-5">
+          <SectionHead title="Say Hello" />
+          <div className="mt-5"><SocialLinks /></div>
+          <Link to="/stay-connected" className={pill}><Send className="h-5 w-5" /> Send A Message</Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-6 lg:row-span-2">
+          <SectionHead title="Moments" />
+          <div className="mt-5">
+            {gallery ? <Slideshow items={gallery} index={idx} onIndex={onIndex} />
+              : <p>The Gallery Is Taking A Break. Please Try Again Soon.</p>}
+          </div>
+          <Link to="/gallery" className={pill}>Open Gallery <ArrowUpRight className="h-5 w-5" /></Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-6">
+          <SectionHead title="Latest Writing" />
+          <div className="mt-5 grid gap-3">
+            {blog?.length ? blog.slice(0, 3).map((p) => (
+              <Link key={p.id} to="/blog/$slug" params={{ slug: p.slug }} className="card-ink block rounded-3xl p-4">
+                <ProfileIdentity profile={p.author} />
+                <p className="mt-2 text-sm text-muted-foreground">{monthYear(p.published_at)}</p>
+                <p className="font-serif text-xl font-bold">{p.title}</p>
+              </Link>
+            )) : <p>Nothing Written Yet. Check Back Soon.</p>}
+          </div>
+          <Link to="/blog" className={pill}>Read The Blog <ArrowUpRight className="h-5 w-5" /></Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-6">
+          <SectionHead title="Community" />
+          <div className="mt-5"><PinnedProfiles /></div>
+          <Link to="/community" className={pill}>Meet Everyone <ArrowUpRight className="h-5 w-5" /></Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-7">
+          <SectionHead title="Need A Hand?" />
+          <div className="mt-5 grid gap-3">
+            {EMAILS.map((e) => <a key={e} data-preserve-case href={`mailto:${e.toLowerCase()}`} className="liquid-glass-pill block break-all px-5 py-3">{e}</a>)}
+          </div>
+          <Link to="/help" className={pill}>Get Help <ArrowUpRight className="h-5 w-5" /></Link>
+        </LiquidGlassCard>
+        <LiquidGlassCard className="lg:col-span-5">
+          <SectionHead title="The Fine Print" />
+          <div className="mt-5 grid gap-1">
+            {LEGAL.map((l) => (
+              <Link key={l.to} to={l.to} className="flex min-h-11 items-center justify-between gap-4 rounded-full px-3 hover:bg-muted">
+                {l.title} <ArrowUpRight className="h-4 w-4 shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </LiquidGlassCard>
+      </div>
     </div>
   );
 }
