@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { History, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { History, Pencil, Plus, Search, Trash2, X, Maximize2, Minimize2 } from "lucide-react";
 import mark from "@/assets/ventraze-mark.png";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
@@ -86,6 +86,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
 }
 
 export default function VentrazePanel({ onClose }: { onClose: () => void }) {
+  const [full, setFull] = useState(false);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [view, setView] = useState<"chat" | "history">("chat");
@@ -127,7 +128,7 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
   const history = threads.filter((t) => t.messages.length > 0 && t.title.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-background sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(42rem,calc(100vh-2rem))] sm:w-[26rem] sm:rounded-3xl sm:card-ink sm:overflow-hidden"
+    <div className={`fixed inset-0 z-[60] flex flex-col bg-background ${full ? "" : "sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(42rem,calc(100vh-2rem))] sm:w-[26rem] sm:rounded-3xl sm:card-ink sm:overflow-hidden"}`}
       role="dialog" aria-label="Ventraze - AI!">
       <div className="header-bar flex h-[3.6rem] shrink-0 items-center gap-3 px-4">
         <img src={mark} alt="" className="h-8 w-8 dark:invert" />
@@ -137,6 +138,7 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
         </div>
         <button onClick={() => setView(view === "chat" ? "history" : "chat")} aria-label="Chat History" aria-pressed={view === "history"} className="btn-3d grid h-9 w-9 place-items-center rounded-full"><History className="h-4 w-4" /></button>
         <button onClick={startNew} aria-label="New Chat" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><Plus className="h-4 w-4" /></button>
+        <button onClick={() => setFull(!full)} aria-label={full ? "Exit Full Screen" : "Full Screen"} className="btn-3d hidden h-9 w-9 place-items-center rounded-full sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
         <button onClick={onClose} aria-label="Close Ventraze - AI!" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><X className="h-4 w-4" /></button>
       </div>
 

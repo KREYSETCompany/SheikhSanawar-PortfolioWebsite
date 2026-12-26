@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowLeftRight, UserRound } from "lucide-react";
+import { getProfile } from "@/lib/community.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
 import { Button } from "@/components/ui/button";
@@ -16,6 +19,13 @@ export function AccountSwitcher() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const loadProfile = useServerFn(getProfile);
+  const [people, setPeople] = useState<Record<string, { name: string; avatar_url?: string | null }>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    for (const a of list) void loadProfile({ data: { id: a.id } }).then((p) => { if (p) setPeople((all) => ({ ...all, [a.id]: { name: p.name || p.username, avatar_url: p.avatar_url ?? null } })); }).catch(() => {});
+  }, [open, list, loadProfile]);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data: { session: s } }) => {
@@ -31,14 +41,15 @@ export function AccountSwitcher() {
 
   return (
     <>
-      <Button variant="outline" className="mt-4 rounded-full" onClick={() => setOpen(true)}>Switch Account</Button>
+      <Button variant="outline" size="icon" className="mt-4 rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => setOpen(true)}><ArrowLeftRight /></Button>
       {open && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="Switch Account" className="glass-panel pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
             <p className="text-xl font-semibold">Your Accounts</p>
             {list.map((a) => (
-              <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft block w-full truncate rounded-full px-4 py-3">
-                {a.email}{a.id === user?.id ? " ✓" : ""}
+              <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft flex w-full items-center gap-3 rounded-full px-3 py-2 text-left">
+                {people[a.id]?.avatar_url ? <img src={people[a.id]?.avatar_url ?? ""} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted"><UserRound className="h-5 w-5" /></span>}
+                <span className="min-w-0 flex-1 truncate">{people[a.id]?.name ?? a.email}</span>{a.id === user?.id ? "✓" : ""}
               </button>
             ))}
             <form className="space-y-2 pt-3" onSubmit={async (e) => {

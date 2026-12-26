@@ -40,7 +40,7 @@ function HeaderProfile() {
   });
   if (!user) return null;
   return (
-    <Link to="/account" aria-label="Manage Your Account" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
+    <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
       {data?.avatar_url
         ? <img src={data.avatar_url} alt="" className="h-full w-full object-cover" />
         : <span className="grid h-full w-full place-items-center bg-muted"><UserRound className="h-5 w-5" /></span>}
@@ -62,7 +62,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
-        <div className="mx-auto flex h-[3.6rem] max-w-6xl items-center justify-between gap-4 px-[1.15rem]">
+        <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
             <HeaderProfile />

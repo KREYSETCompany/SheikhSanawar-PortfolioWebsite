@@ -17,4 +17,4 @@ export const socialLinks=[
  {name:'Bandcamp',url:'https://sheikhsanawar.bandcamp.com',icon:FaBandcamp,color:'text-[#1da0c3]'},
  {name:'Bluesky',url:'https://bsky.app/profile/sheikhsanawar.bsky.social',icon:FaBluesky,color:'text-[#1185fe]'},
 ];
-export function SocialLinks(){return <div className="flex flex-wrap justify-center gap-3" aria-label="Social Platforms">{socialLinks.map(({name,url,icon:I,color})=><a key={name} href={url} target="_blank" rel="noreferrer" title={name} aria-label={`${name} (Opens In A New Tab)`} className="btn-3d social-logo grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`}/></a>)}</div>;}
+export function SocialLinks(){return <div className="flex flex-wrap gap-3" aria-label="Social Platforms">{socialLinks.map(({name,url,icon:I,color})=><a key={name} href={url} target="_blank" rel="noreferrer" title={name} aria-label={`${name} (Opens In A New Tab)`} className="btn-3d social-logo grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`}/></a>)}</div>;}
