@@ -41,7 +41,7 @@ export function AccountSwitcher() {
 
   return (
     <>
-      <Button variant="outline" size="icon" className="mt-4 rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => setOpen(true)}><ArrowLeftRight /></Button>
+      <Button variant="outline" size="icon" className="rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => setOpen(true)}><ArrowLeftRight /></Button>
       {open && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="Switch Account" className="glass-panel pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>

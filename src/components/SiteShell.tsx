@@ -73,10 +73,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </button>}
           </div>
         </div>
-        <nav aria-label="Main" className="flex w-full flex-nowrap items-center justify-between px-1 pb-2 lg:justify-center lg:gap-2">
-          {pages.map(({ to, label }) => (
-            <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="whitespace-nowrap rounded-full px-1 py-2 text-[clamp(9px,2.6vw,14px)] hover:bg-muted lg:px-3">{label}</Link>
-          ))}
+        <nav aria-label="Main" className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
+          {["/about", "/gallery", "/blog", "/community", "/stay-connected", "/help"].map((path) => {
+            const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
+            return (
+              <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">
+                <Icon className="h-4 w-4 shrink-0" />{label}
+              </Link>
+            );
+          })}
         </nav>
       </header>
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
@@ -101,7 +106,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </footer>
         </div>
         {menu && sidebar && (
-          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[6rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-7.2rem)]">
+          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[9.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-10.6rem)]">
             <nav aria-label="Pages" className="space-y-2">
               {pages.map(({ to, label, icon: Icon }) => (
                 <Link key={to} to={to} onClick={() => { if (window.innerWidth < 1024) setMenu(false); }}
