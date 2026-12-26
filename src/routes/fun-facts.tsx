@@ -6,7 +6,7 @@ const TITLE = "Fun Facts About Sheikh Sanawar (GamerOwlen)";
 const DESC = "Fun Facts About Sheikh Sanawar (GamerOwlen): His Writing Style, SHOWF Motto, Languages, Favourite Creators, And KREYSET.";
 const FACTS: [string, string][] = [
   ["What Is GamerOwlen?", "GamerOwlen Is The Online Name Of Sheikh Sanawar For Gaming And Content Creation. It Started On 8 August 2026."],
-  ["What Is KREYSET?", "KREYSET Is A Technology Company Founded By Sheikh Sanawar On 8 August 2026."],
+  ["What Is KREYSET?", "KREYSET Is A Technology Company Founded By Sheikh Sanawar On 2 December 2024."],
   ["What Does SHOWF Mean?", "Status, Honor, Oath, Wealth, And Fame. It Is My Personal Motto."],
   ["Why Do I Capitalize Every Word?", "It Is My Own Writing Style. Some People Joke About It, And It Has Become Part Of My Online Identity."],
   ["Which Creators Do I Follow?", "Techno Gamerz, Dream, PewDiePie, Technoblade, BeastBoyShub, And GamerFleet."],
