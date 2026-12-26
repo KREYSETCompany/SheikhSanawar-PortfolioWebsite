@@ -34,3 +34,16 @@ export function PostMedia({ postId }: { postId: string }) {
     </div>
   );
 }
+
+export function PostCover({ postId }: { postId: string }) {
+  const f = useServerFn(resolveMedia);
+  const { data } = useQuery({ queryKey: ['media', postId], queryFn: () => f({ data: { postId } }) });
+  const images = data?.filter((m) => m.type === 'image') ?? [];
+  if (!images[0]) return null;
+  return (
+    <>
+      <img src={images[0].url} alt={images[0].name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      {images.length > 1 && <span className="absolute right-3 top-3 rounded-full bg-background/80 px-2 py-1 text-xs">1 / {images.length}</span>}
+    </>
+  );
+}
