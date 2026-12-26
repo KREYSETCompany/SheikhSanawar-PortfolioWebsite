@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useAccount } from '@/lib/account';
-import { getProfile, saveProfile } from '@/lib/community.functions';
+import { getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
 import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
@@ -41,6 +41,9 @@ function AccountPage() {
     queryFn: () => user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null),
     enabled: !!user,
   });
+
+  const username = profileQuery.data?.username;
+  const postsQuery = useQuery({ queryKey: ['profile', username?.toLowerCase()], queryFn: () => getFullProfile({ data: { username: username! } }), enabled: !!username });
 
   async function signOut() {
     await cache.cancelQueries();
@@ -73,12 +76,9 @@ function AccountPage() {
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
               <p className="break-all text-sm text-muted-foreground">{user.email}</p>
+              {username && <Link to="/profile/$username" params={{ username }} className="mt-1 flex items-center gap-1 text-sm hover:underline"><UserRound className="h-3.5 w-3.5" />@{username} · {postsQuery.data ? postsQuery.data.posts.length : "…"} Posts</Link>}
             </div>
-            {profileQuery.data?.username && (
-              <Link to="/profile/$username" params={{ username: profileQuery.data.username }} aria-label="Visit Your Profile" className="ml-auto shrink-0 overflow-hidden rounded-full border border-glass-edge">
-                {profileQuery.data.avatar_url ? <img src={profileQuery.data.avatar_url} alt="" className="h-11 w-11 object-cover" /> : <span className="grid h-11 w-11 place-items-center"><UserRound className="h-5 w-5" /></span>}
-              </Link>
-            )}
+            <Button className="ml-auto shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
           </div>
 
           <Tabs defaultValue="profile" className="mt-7">
@@ -113,7 +113,6 @@ function AccountPage() {
             </TabsContent>
             {adminQuery.data?.allowed && <TabsContent value="admin" className="mt-5"><AdminPanel /></TabsContent>}
           </Tabs>
-          <Button className="mt-8 rounded-full" variant="outline" onClick={() => void signOut()}><LogOut />Sign Out</Button>
         </>
       )}
     </div>
