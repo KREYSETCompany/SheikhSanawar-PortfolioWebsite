@@ -485,9 +485,6 @@ html.rm body::before { animation: none !important; }
 @keyframes lg-drift { to { transform: translate3d(5%, -4%, 0) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none !important; } .liquid-glass-pill { transition: none; } }
 
-/* Centred Pages (About Keeps Its Own Layout) */
-main:not(:has([data-page="about"])) { text-align: center; }
-main :is(input, textarea, pre) { text-align: start; }
 /* Pop-Up Spring */
 .pop, [role="dialog"] { animation: pop-in .35s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes pop-in { from { opacity: 0; scale: .94; } }
@@ -498,4 +495,3 @@ html.q-hd body::before { animation: none; opacity: .5; }
 html.q-saver :is(.header-bar, .glass-sidebar, .glass-panel, .card-ink, .card-line, .btn-3d, .btn-soft, .field) { backdrop-filter: none; background: var(--card); box-shadow: none; }
 html.q-saver body { background-image: none !important; }
 html.q-saver body::before { display: none; }
-main:not(:has([data-page="about"])) section > div:has(> h2) { justify-content: center; }
