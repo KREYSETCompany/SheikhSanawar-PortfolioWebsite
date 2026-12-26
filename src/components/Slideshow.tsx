@@ -67,11 +67,8 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
           </div>
         )}
       </div>
-      <div className="flex items-end justify-between gap-4 border-t-2 border-ink bg-card px-6 py-5">
-        <div className="min-w-0">
-          <p className="text-xl">{cur.title}</p>
-        </div>
-        <p className="shrink-0 pb-1 text-base" aria-live="polite">{index + 1} / {n}</p>
+      <div className="flex justify-center border-t border-border bg-card px-6 py-3">
+        <p className="text-base" aria-live="polite">{index + 1} / {n}</p>
       </div>
     </div>
   );

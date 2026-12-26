@@ -1,5 +1,6 @@
 import { Radio } from 'lucide-react';
-import { FaYoutube,FaInstagram,FaXTwitter,FaTwitch,FaLinkedin,FaReddit,FaPinterest,FaFacebook } from 'react-icons/fa6';
+import { FaYoutube,FaInstagram,FaXTwitter,FaTwitch,FaLinkedin,FaReddit,FaPinterest,FaFacebook,FaQuora,FaMedium,FaBandcamp,FaBluesky } from 'react-icons/fa6';
+import { SiSubstack } from 'react-icons/si';
 export const socialLinks=[
  {name:'YouTube',url:'https://www.youtube.com/@SheikhSanawar20',icon:FaYoutube,color:'text-brand-youtube'},
  {name:'Instagram',url:'https://www.instagram.com/Gamer_Owlen',icon:FaInstagram,color:'text-brand-instagram'},
@@ -10,5 +11,10 @@ export const socialLinks=[
  {name:'Pinterest',url:'https://www.pinterest.com/GamerOwlen',icon:FaPinterest,color:'text-brand-pinterest'},
  {name:'Facebook',url:'https://www.facebook.com/GamerOwlen',icon:FaFacebook,color:'text-brand-facebook'},
  {name:'Rooter',url:'https://rooter.gg/profile/2104689284',icon:Radio,color:'text-icon-sky'},
+ {name:'Quora',url:'https://sheikhsanawar.quora.com',icon:FaQuora,color:'text-[#b92b27]'},
+ {name:'Medium',url:'https://sheikhsanawar.medium.com',icon:FaMedium,color:'text-foreground'},
+ {name:'Substack',url:'https://substack.com/@sheikhsanawar',icon:SiSubstack,color:'text-[#ff6719]'},
+ {name:'Bandcamp',url:'https://sheikhsanawar.bandcamp.com',icon:FaBandcamp,color:'text-[#1da0c3]'},
+ {name:'Bluesky',url:'https://bsky.app/profile/sheikhsanawar.bsky.social',icon:FaBluesky,color:'text-[#1185fe]'},
 ];
-export function SocialLinks(){return <div className="flex flex-wrap gap-3" aria-label="Social Platforms">{socialLinks.map(({name,url,icon:I,color})=><a key={name} href={url} target="_blank" rel="noreferrer" title={name} aria-label={`${name} (Opens In A New Tab)`} className="btn-3d social-logo grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`}/></a>)}</div>;}
+export function SocialLinks(){return <div className="flex flex-wrap justify-center gap-3" aria-label="Social Platforms">{socialLinks.map(({name,url,icon:I,color})=><a key={name} href={url} target="_blank" rel="noreferrer" title={name} aria-label={`${name} (Opens In A New Tab)`} className="btn-3d social-logo grid h-14 w-14 place-items-center rounded-2xl"><I className={`h-7 w-7 ${color}`}/></a>)}</div>;}
