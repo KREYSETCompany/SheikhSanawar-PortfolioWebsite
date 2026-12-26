@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain } from "lucide-react";
+import { Brain, Download, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { firstUserText, loadThreads, saveThreads, type Thread } from "@/lib/ventraze-store";
 
@@ -54,16 +54,16 @@ export function VentrazeHistory() {
       )}
       <div className="mt-6 space-y-2">
         <h3 className="font-semibold">AI Memories</h3>
-        {memories.map((m, i) => <p key={i} className="flex items-center gap-2 rounded-2xl bg-muted px-4 py-2 text-sm"><span className="mr-auto break-words">{m}</span><Button variant="ghost" size="sm" onClick={() => keep(memories.filter((_, j) => j !== i))}>Delete</Button></p>)}
+        {memories.map((m, i) => <p key={i} className="flex items-center gap-2 rounded-2xl bg-muted px-4 py-2 text-sm"><span className="mr-auto break-words">{m}</span><Button variant="ghost" size="icon" aria-label="Delete Memory" title="Delete" onClick={() => keep(memories.filter((_, j) => j !== i))}><Trash2 /></Button></p>)}
         <div className="flex gap-2">
           <input aria-label="New Memory" maxLength={200} placeholder="Example: Reply In Short Points" className="field min-w-0 flex-1 px-4 py-2" value={memory} onChange={(e) => setMemory(e.target.value)} />
-          <Button disabled={!memory.trim() || memories.length >= 20} onClick={() => { keep([...memories, memory.trim()]); setMemory(""); }}>Save</Button>
+          <Button disabled={!memory.trim() || memories.length >= 20} onClick={() => { keep([...memories, memory.trim()]); setMemory(""); }} size="icon" aria-label="Save Memory" title="Save"><Plus /></Button>
         </div>
         <h3 className="pt-4 font-semibold">Media Gallery</h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(threads ?? []).flatMap((t) => t.messages.flatMap((m) => m.parts)).map((p, i) => {
             const out = "output" in p ? (p.output as { image?: string } | undefined) : undefined;
-            return p.type === "tool-create_image" && out?.image ? <a key={i} href={out.image} download="ventraze-image.png"><img src={out.image} alt="Created By Ventraze - AI!" className="rounded-2xl" /></a> : null;
+            return p.type === "tool-create_image" && out?.image ? <a key={i} href={out.image} download="ventraze-image.png" className="relative block"><Download aria-hidden="true" className="absolute right-2 top-2 h-5 w-5" /><img src={out.image} alt="Created By Ventraze - AI!" className="rounded-2xl" /></a> : null;
           })}
         </div>
         {!images && <p className="text-sm text-muted-foreground">No Images Yet.</p>}
@@ -77,7 +77,7 @@ export function VentrazeHistory() {
           <summary className="cursor-pointer truncate">{r.title}</summary>
           <p className="mt-2 text-sm">You Started With: {firstUserText(r.messages) || "Nothing Yet"}</p>
           {r.messages.map((m) => <p key={m.id} className="mt-2 whitespace-pre-wrap break-words text-sm"><b>{m.role === "user" ? "You" : "Ventraze"}:</b> {m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</p>)}
-          <Button variant="ghost" className="mt-2" onClick={() => { const next = (threads ?? []).filter((t) => t.id !== r.id); saveThreads(next); setThreads(next); }}>Delete Chat</Button>
+          <Button variant="ghost" size="icon" className="mt-2" aria-label="Delete Chat" title="Delete Chat" onClick={() => { const next = (threads ?? []).filter((t) => t.id !== r.id); saveThreads(next); setThreads(next); }}><Trash2 /></Button>
         </details>
       ))}
     </div>

@@ -1,4 +1,36 @@
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { resolveMedia } from '@/lib/community.functions';
-export function PostMedia({postId}:{postId:string}){const f=useServerFn(resolveMedia);const {data}=useQuery({queryKey:['media',postId],queryFn:()=>f({data:{postId}})});return <div className="mt-8 space-y-5">{data?.map(m=>m.type==='image'?<img key={m.path} src={m.url} alt={m.name} className="w-full rounded-2xl object-contain"/>:m.type==='audio'?<audio key={m.path} controls src={m.url} className="w-full"/>:<video key={m.path} controls src={m.url} className="w-full rounded-2xl"/>)}</div>;}
+
+export function PostMedia({ postId }: { postId: string }) {
+  const f = useServerFn(resolveMedia);
+  const { data } = useQuery({ queryKey: ['media', postId], queryFn: () => f({ data: { postId } }) });
+  const track = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const slides = data?.filter((m) => m.type !== 'audio') ?? [];
+  const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
+  const arrow = 'btn-3d absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full';
+  return (
+    <div className="mt-8 space-y-5">
+      {slides.length > 0 && (
+        <div aria-roledescription="carousel">
+          <div className="relative">
+            <div ref={track} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl bg-muted [scrollbar-width:none]">
+              {slides.map((m) => (
+                <div key={m.path} className="grid aspect-[4/5] w-full shrink-0 snap-center place-items-center">
+                  {m.type === 'image' ? <img src={m.url} alt={m.name} className="h-full w-full object-contain" /> : <video controls playsInline src={m.url} className="h-full w-full object-contain" />}
+                </div>
+              ))}
+            </div>
+            {at > 0 && <button type="button" aria-label="Previous" onClick={() => go(at - 1)} className={`${arrow} left-2`}><ChevronLeft /></button>}
+            {at < slides.length - 1 && <button type="button" aria-label="Next" onClick={() => go(at + 1)} className={`${arrow} right-2`}><ChevronRight /></button>}
+          </div>
+          {slides.length > 1 && <div className="mt-3 flex justify-center gap-1.5">{slides.map((m, i) => <span key={m.path} className={`h-2 w-2 rounded-full ${i === at ? 'bg-primary' : 'bg-muted-foreground/40'}`} />)}</div>}
+        </div>
+      )}
+      {data?.filter((m) => m.type === 'audio').map((m) => <audio key={m.path} controls src={m.url} className="w-full" />)}
+    </div>
+  );
+}

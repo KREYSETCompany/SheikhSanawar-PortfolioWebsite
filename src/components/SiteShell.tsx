@@ -1,3 +1,4 @@
+import { ScreenTime } from "@/components/ScreenTime";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
@@ -25,9 +26,9 @@ const pages = [
   { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/blog", label: "Blog", icon: BookOpen },
   { to: "/community", label: "Community", icon: Users },
-  { to: "/help", label: "Help", icon: CircleHelp },
   { to: "/stay-connected", label: "Stay Connected", icon: Send },
   { to: "/legal", label: "Legal", icon: Scale },
+  { to: "/help", label: "Help", icon: CircleHelp },
 ] as const;
 
 function HeaderProfile() {
@@ -61,26 +62,23 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Intro />
+      <ScreenTime />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
             <HeaderProfile />
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
+            {sidebar && <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            </button>}
           </div>
         </div>
-      </header>
-      {menu && !sidebar && (
-        <nav id="site-menu" aria-label="Pages" className="glass-panel fixed inset-x-3 top-[4.2rem] z-40 mx-auto flex max-w-4xl flex-wrap justify-center gap-2 rounded-3xl p-3">
-          {pages.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} onClick={() => setMenu(false)} className="btn-3d flex min-h-11 items-center gap-2 rounded-full px-4 text-sm">
-              <Icon className="h-5 w-5" />{label}
-            </Link>
+        <nav aria-label="Main" className="flex w-full flex-nowrap items-center justify-between px-1 pb-2 lg:justify-center lg:gap-2">
+          {pages.map(({ to, label }) => (
+            <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="whitespace-nowrap rounded-full px-1 py-2 text-[clamp(9px,2.6vw,14px)] hover:bg-muted lg:px-3">{label}</Link>
           ))}
         </nav>
-      )}
+      </header>
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         <div className="min-w-0 flex-1">
@@ -103,7 +101,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </footer>
         </div>
         {menu && sidebar && (
-          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[4.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-5.6rem)]">
+          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[6rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-7.2rem)]">
             <nav aria-label="Pages" className="space-y-2">
               {pages.map(({ to, label, icon: Icon }) => (
                 <Link key={to} to={to} onClick={() => { if (window.innerWidth < 1024) setMenu(false); }}
