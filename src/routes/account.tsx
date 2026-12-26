@@ -1,3 +1,4 @@
+import { VentrazeHistory } from '@/components/VentrazeHistory';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -83,6 +84,7 @@ function AccountPage() {
             <Button className="ml-auto shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
           </div>
           <AccountSwitcher />
+          <VentrazeHistory />
 
           <Tabs defaultValue="profile" className="mt-7">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-xl p-1">
