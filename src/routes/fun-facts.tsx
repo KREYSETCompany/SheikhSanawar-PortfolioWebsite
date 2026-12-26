@@ -12,6 +12,7 @@ const FACTS: [string, string][] = [
   ["Which Creators Do I Follow?", "Techno Gamerz, Dream, PewDiePie, Technoblade, BeastBoyShub, And GamerFleet."],
   ["Which Languages Will My Content Use?", "Mainly Hindi And English. I Plan To Add More Through Dubbing And Translation."],
   ["What Setup Do I Use?", "An Older Computer And A Mobile Phone."],
+  ["Relationship: Sidra Parmin", "I And Sidra Met While I Was Creating A Small Group For KREYSET."],
   ["Where Do I Live?", "Hyderabad, India."],
 ];
 

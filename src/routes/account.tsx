@@ -1,3 +1,4 @@
+import { Bot } from 'lucide-react';
 import { VentrazeHistory } from '@/components/VentrazeHistory';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -71,20 +72,19 @@ function AccountPage() {
       ) : (
         <>
           <div className="glass-panel mt-8 flex min-w-0 items-center gap-4 rounded-2xl p-4 sm:p-5">
-            {profileQuery.data?.avatar_url ? (
+            <Link to={username ? "/profile/$username" : "/account"} params={username ? { username } : {}} aria-label="Visit Your Profile" className="shrink-0">{profileQuery.data?.avatar_url ? (
               <img src={profileQuery.data.avatar_url} alt="Your Profile Picture" className="h-14 w-14 shrink-0 rounded-full border border-glass-edge object-cover" />
             ) : (
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-glass-edge bg-muted" aria-hidden="true"><UserRound className="h-7 w-7" /></span>
-            )}
+            )}</Link>
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
               <p className="truncate text-sm text-muted-foreground">{user.email}</p>
               {username && <Link to="/profile/$username" params={{ username }} className="mt-1 flex items-center gap-1 text-sm hover:underline"><UserRound className="h-3.5 w-3.5" />@{username} · {postsQuery.data ? postsQuery.data.posts.length : "…"} Posts</Link>}
             </div>
-            <Button className="ml-auto shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
+            <div className="ml-auto"><AccountSwitcher /></div>
+            <Button className="shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
           </div>
-          <AccountSwitcher />
-          <VentrazeHistory />
 
           <Tabs defaultValue="profile" className="mt-7">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-xl p-1">
@@ -92,6 +92,7 @@ function AccountPage() {
               <TabsTrigger value="friends" className="min-h-11 flex-1 gap-2 px-3"><UsersRound className="h-4 w-4" /><span>Friends & Contacts</span></TabsTrigger>
               <TabsTrigger value="security" className="min-h-11 flex-1 gap-2 px-3"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
               <TabsTrigger value="audio" className="min-h-11 flex-1 gap-2 px-3"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
+              <TabsTrigger value="ventraze" className="min-h-11 flex-1 gap-2 px-3"><Bot className="h-4 w-4" /><span>Ventraze - AI!</span></TabsTrigger>
               {adminQuery.data?.allowed && <TabsTrigger value="admin" className="min-h-11 flex-1 gap-2 px-3"><ShieldCheck className="h-4 w-4" /><span>Admin</span></TabsTrigger>}
             </TabsList>
             <TabsContent value="profile" className="mt-5">
@@ -101,6 +102,7 @@ function AccountPage() {
                 onSaved={async () => { await profileQuery.refetch(); await cache.invalidateQueries({ queryKey: ['members'] }); await cache.invalidateQueries({ queryKey: ['pinned-profiles'] }); }}
               />
             </TabsContent>
+            <TabsContent value="ventraze" className="mt-5"><VentrazeHistory /></TabsContent>
             <TabsContent value="friends" className="mt-5">
               <FriendsPanel userId={user.id} />
             </TabsContent>

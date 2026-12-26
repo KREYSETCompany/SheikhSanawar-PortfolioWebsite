@@ -1,3 +1,4 @@
+import { FcGoogle } from "react-icons/fc";
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
@@ -315,8 +316,7 @@ function SignIn() {
           ) : (
             <>
               <Button type="button" variant="outline" size="lg" disabled={busy} onClick={googleSignIn} className="btn-soft h-14 w-full rounded-2xl text-base">
-                <span className="grid h-6 w-6 place-items-center rounded-full border border-ink text-sm font-bold">G</span>
-                Continue With Google
+                <FcGoogle aria-hidden="true" className="mr-2 h-5 w-5" />Continue With Google
               </Button>
 
               <div className="flex items-center gap-3 py-1">
