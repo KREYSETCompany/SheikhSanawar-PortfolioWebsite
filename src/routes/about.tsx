@@ -22,7 +22,7 @@ function About() {
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(false);
   return (
-    <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
+    <div data-page="about" className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">About Me</h1>
       <h2 className="mt-3 text-xl">Sheikh Sanawar (GamerOwlen)</h2>
       <article className="glass-panel mt-8 rounded-[1.6rem] px-6 py-7">

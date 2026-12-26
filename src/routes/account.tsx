@@ -10,6 +10,7 @@ import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
+import { AccountSwitcher, forgetAccount } from '@/components/AccountSwitcher';
 import { useAccount } from '@/lib/account';
 import { getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
@@ -48,7 +49,8 @@ function AccountPage() {
   async function signOut() {
     await cache.cancelQueries();
     cache.clear();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
+    if (user) forgetAccount(user.id);
     await navigate({ to: '/auth', replace: true });
   }
 
@@ -75,11 +77,12 @@ function AccountPage() {
             )}
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold">{profileQuery.data?.name || 'Your Profile'}</p>
-              <p className="break-all text-sm text-muted-foreground">{user.email}</p>
+              <p className="truncate text-sm text-muted-foreground">{user.email}</p>
               {username && <Link to="/profile/$username" params={{ username }} className="mt-1 flex items-center gap-1 text-sm hover:underline"><UserRound className="h-3.5 w-3.5" />@{username} · {postsQuery.data ? postsQuery.data.posts.length : "…"} Posts</Link>}
             </div>
             <Button className="ml-auto shrink-0 rounded-full" size="icon" variant="outline" aria-label="Log Out" title="Log Out" onClick={() => void signOut()}><LogOut /></Button>
           </div>
+          <AccountSwitcher />
 
           <Tabs defaultValue="profile" className="mt-7">
             <TabsList className="flex h-auto w-full flex-wrap gap-1 rounded-xl p-1">
