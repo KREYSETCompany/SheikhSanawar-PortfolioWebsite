@@ -20,7 +20,10 @@ export const getGallery = createServerFn({ method: "GET" }).handler(async (): Pr
     headers: { apikey: key },
   });
   if (!res.ok) throw new Error("The Gallery Is Temporarily Unavailable");
-  return (await res.json()) as GalleryItem[];
+  const hidden = new Set(["memory 16", "memory 18", "maroon shirt", "green tee"]);
+  return ((await res.json()) as GalleryItem[])
+    .filter((i) => !hidden.has(i.title.trim().toLowerCase()))
+    .map((i) => (i.title === "White Polo" ? { ...i, image_url: "/white-polo.jpg" } : i));
 });
 
 export const contactSchema = z.object({
