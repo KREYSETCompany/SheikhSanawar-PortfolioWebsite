@@ -27,7 +27,7 @@ export function ProfileIdentity({ profile }: { profile: Profile | null | undefin
           {profile.name || profile.username}
           {profile.badge === 'Verified' && <BadgeCheck className="h-5 w-5 fill-gold text-background" aria-label="Verified" />}
         </p>
-        <p className="flex items-center gap-1 break-all text-sm text-muted-foreground"><UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />@{profile.username}</p>
+        <p className="flex items-center gap-1 whitespace-nowrap text-sm text-muted-foreground"><UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">@{profile.username}</span></p>
       </div>
     </div>
   );
