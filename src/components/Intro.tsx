@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Full-Screen Intro On Every Load, Reload, And Revisit. Double-Tap Or Double-Click Skips It. */
+/** Full-Screen Intro On The First Visit Only. Double-Tap Or Double-Click Skips It. */
 export function Intro() {
   const [gone, setGone] = useState(false);
   const last = useRef(0);
   useEffect(() => {
+    try {
+      if (localStorage.getItem("ss-intro-seen")) { setGone(true); return; }
+      localStorage.setItem("ss-intro-seen", "1");
+    } catch { /* storage blocked */ }
     const t = setTimeout(() => setGone(true), 3300);
     return () => clearTimeout(t);
   }, []);
