@@ -6,24 +6,13 @@ import { useAccount } from "@/lib/account";
 import { useServerFn } from "@tanstack/react-start";
 import { getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
-import { galleryQuery } from "@/lib/queries";
 import { Intro } from "./Intro";
 import { Ventraze } from "./Ventraze";
-import { SeasonalEffects } from "./SeasonalEffects";
 
 const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 
-function FooterPhotos() {
-  const { data } = useQuery(galleryQuery); const s = useSettings(); const [i,setI]=useState(0); const [mounted,setMounted]=useState(false);
-  useEffect(()=>setMounted(true),[]); const n=data?.length??0;
-  useEffect(()=>{if(n<2||s.reduceMotion)return;const t=setInterval(()=>setI(x=>(x+1)%n),4000);return()=>clearInterval(t)},[n,s.reduceMotion]);
-  if(!mounted||!data||n===0)return null;
-  return <div className="mx-auto max-w-3xl px-[1.15rem] pb-24"><Link to="/gallery" aria-label="Open The Gallery" className="card-line relative block aspect-[4/5] overflow-hidden bg-muted rounded-[1.6rem]">{data.map((it,k)=><img key={it.id} src={it.image_url} alt={k===i%n?it.title:''} aria-hidden={k!==i%n} loading="lazy" className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-1000 ${k===i%n?'opacity-100':'opacity-0'}`}/>)}</Link></div>;
-}
-
 export function AccountBar() {
   return <>
-    <SeasonalEffects />
     <div className="mx-auto max-w-3xl px-[1.15rem] pb-8 pt-10">
     <Link to="/account" className="btn-3d flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-3.5 text-xl"><CircleUserRound className="h-6 w-6 shrink-0"/>Manage Your Account</Link>
     <div className="mt-6 flex items-center justify-between gap-3"><Link to="/settings" className="flex min-w-0 items-center gap-3 px-3 text-lg"><Settings className="h-5 w-5 shrink-0"/><span className="truncate">Website Settings</span></Link><Link to="/notifications" className="btn-3d flex shrink-0 items-center gap-2.5 rounded-2xl px-4 py-2 text-lg"><Bell className="h-5 w-5"/>Notifications</Link></div>
@@ -49,10 +38,10 @@ function HeaderProfile() {
     queryFn: () => (user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null)),
     enabled: !!user,
   });
-  if (!user || !data) return null;
+  if (!user) return null;
   return (
-    <Link to="/profile/$username" params={{ username: data.username }} aria-label="Visit Your Profile" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
-      {data.avatar_url
+    <Link to="/account" aria-label="Manage Your Account" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
+      {data?.avatar_url
         ? <img src={data.avatar_url} alt="" className="h-full w-full object-cover" />
         : <span className="grid h-full w-full place-items-center bg-muted"><UserRound className="h-5 w-5" /></span>}
     </Link>
@@ -61,6 +50,7 @@ function HeaderProfile() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
+  const sidebar = useSettings().nav === "sidebar";
   useEffect(() => {
     document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
     if (!menu) return;
@@ -82,10 +72,38 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      {menu && !sidebar && (
+        <nav id="site-menu" aria-label="Pages" className="glass-panel fixed inset-x-3 top-[4.2rem] z-40 mx-auto flex max-w-4xl flex-wrap justify-center gap-2 rounded-3xl p-3">
+          {pages.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} onClick={() => setMenu(false)} className="btn-3d flex min-h-11 items-center gap-2 rounded-full px-4 text-sm">
+              <Icon className="h-5 w-5" />{label}
+            </Link>
+          ))}
+        </nav>
+      )}
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
-        {menu && (
-          <aside id="site-menu" className="glass-sidebar fixed bottom-3 left-3 top-[4.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:left-auto lg:my-4 lg:ml-3 lg:h-[calc(100vh-5.6rem)]">
+        <div className="min-w-0 flex-1">
+          <main className="pb-4">{children}</main>
+          <footer className="mt-6 border-t-2 border-ink">
+            <AccountBar />
+            <div className="border-t-2 border-ink">
+              <div className="mx-auto max-w-3xl px-[1.15rem] py-10">
+                <p className="text-3xl">Sheikh Sanawar</p>
+                <p className="mt-4 text-lg leading-snug">Sheikh Sanawar: Exploring The World Beyond The Imaginations With Some Endless Stories! ✨</p>
+                <nav className="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 text-lg">{footerLinks.map((link) => <Link key={link.to} to={link.to} className="hover:underline">{link.label}</Link>)}</nav>
+              </div>
+            </div>
+            <div className="border-t-2 border-ink">
+              <div className="mx-auto max-w-3xl px-[1.15rem] py-6 text-base">
+                <p>© KREYSET - 2026-2026</p>
+                <p className="mt-1">This Website Is A Product/Service From KREYSET</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+        {menu && sidebar && (
+          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[4.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-5.6rem)]">
             <nav aria-label="Pages" className="space-y-2">
               {pages.map(({ to, label, icon: Icon }) => (
                 <Link key={to} to={to} onClick={() => { if (window.innerWidth < 1024) setMenu(false); }}
@@ -97,26 +115,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </nav>
           </aside>
         )}
-        <div className="min-w-0 flex-1">
-          <main className="min-h-full">{children}</main>
-          <footer className="mt-10 border-t-2 border-ink">
-            <AccountBar />
-            <div className="border-t-2 border-ink">
-              <div className="mx-auto max-w-3xl px-[1.15rem] py-10">
-                <p className="text-3xl">Sheikh Sanawar</p>
-                <p className="mt-4 text-lg leading-snug">Sheikh Sanawar: Exploring The World Beyond The Imaginations With Some Endless Stories! ✨</p>
-                <nav className="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 text-lg">{footerLinks.map((link) => <Link key={link.to} to={link.to} className="hover:underline">{link.label}</Link>)}</nav>
-              </div>
-            </div>
-            <div className="border-t-2 border-ink">
-              <div className="mx-auto max-w-3xl px-[1.15rem] py-6 pb-10 text-base">
-                <p>© KREYSET - 2026-2026</p>
-                <p className="mt-1">This Website Is A Product/Service From KREYSET</p>
-              </div>
-              <FooterPhotos />
-            </div>
-          </footer>
-        </div>
       </div>
       <Ventraze />
     </div>
