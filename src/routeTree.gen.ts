@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as FunFactsRouteImport } from './routes/fun-facts'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -51,6 +52,11 @@ const AuthRoute = AuthRouteImport.update({
 const CommunityRoute = CommunityRouteImport.update({
   id: '/community',
   path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FunFactsRoute = FunFactsRouteImport.update({
+  id: '/fun-facts',
+  path: '/fun-facts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryRoute = GalleryRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
   '/notifications': typeof NotificationsRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
   '/notifications': typeof NotificationsRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
   '/notifications': typeof NotificationsRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/community'
+    | '/fun-facts'
     | '/gallery'
     | '/help'
     | '/notifications'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/community'
+    | '/fun-facts'
     | '/gallery'
     | '/help'
     | '/notifications'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/community'
+    | '/fun-facts'
     | '/gallery'
     | '/help'
     | '/notifications'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
+  FunFactsRoute: typeof FunFactsRoute
   GalleryRoute: typeof GalleryRoute
   HelpRoute: typeof HelpRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -300,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/community'
       fullPath: '/community'
       preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fun-facts': {
+      id: '/fun-facts'
+      path: '/fun-facts'
+      fullPath: '/fun-facts'
+      preLoaderRoute: typeof FunFactsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
+  FunFactsRoute: FunFactsRoute,
   GalleryRoute: GalleryRoute,
   HelpRoute: HelpRoute,
   NotificationsRoute: NotificationsRoute,
