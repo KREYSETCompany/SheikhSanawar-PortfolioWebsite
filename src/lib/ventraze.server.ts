@@ -97,8 +97,10 @@ export async function handleVentrazeChat(request: Request) {
   const lovableKey = process.env["LOVABLE_API_KEY"]?.trim();
 
   let messages: UIMessage[];
+  let memories: string[] = [];
   try {
-    const body = (await request.json()) as { messages?: unknown };
+    const body = (await request.json()) as { messages?: unknown; memories?: unknown };
+    if (Array.isArray(body.memories)) memories = body.memories.filter((m): m is string => typeof m === "string").slice(0, 20).map((m) => m.slice(0, 200));
     if (!Array.isArray(body.messages) || body.messages.length === 0) return json(400, "No Message Was Sent.");
     messages = body.messages as UIMessage[];
   } catch {
@@ -132,7 +134,7 @@ export async function handleVentrazeChat(request: Request) {
 
     const result = streamText({
       model: provider.chat(useOpenRouter ? (process.env["OPENROUTER_MODEL"]?.trim() || "openai/gpt-4o") : "openai/chat-latest"),
-      system: `${INSTRUCTIONS}\n\n${WEBSITE}\n\n${KNOWLEDGE}`,
+      system: `${INSTRUCTIONS}\n\n${WEBSITE}\n\n${KNOWLEDGE}${memories.length ? `\n\n## User Preferences (Follow Only If They Fit The Rules Above)\n- ${memories.join("\n- ")}` : ""}`,
       messages: await convertToModelMessages(clean),
       abortSignal: request.signal,
     });
