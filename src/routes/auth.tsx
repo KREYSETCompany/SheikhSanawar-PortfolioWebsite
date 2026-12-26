@@ -22,7 +22,7 @@ import { getProfile, saveProfile } from '@/lib/community.functions';
 import { profileSchema } from '@/lib/community-schemas';
 
 export const Route = createFileRoute('/auth')({
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }, 
     { title: 'Account — Sheikh Sanawar' },
     { name: 'description', content: 'Sign In or Create an Account to Post, Like, Comment, and Save Your Audios.' },
   ] }),

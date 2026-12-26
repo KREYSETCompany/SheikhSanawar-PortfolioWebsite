@@ -33,7 +33,7 @@ function About() {
           </button>
         </div>
         {open && createPortal(
-          <div role="dialog" aria-label="Know More" className="glass-panel fixed bottom-3 right-3 z-[60] max-h-[70vh] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl bg-background p-4">
+          <div role="dialog" aria-label="Know More" className="glass-panel fixed left-1/2 top-1/2 z-[60] max-h-[80vh] -translate-x-1/2 -translate-y-1/2 w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl bg-background p-4">
             <div className="flex items-center gap-2">
               <p className="mr-auto text-lg font-semibold">Know More</p>
               <button onClick={() => setInfo(!info)} aria-label="Information About These Details" aria-expanded={info} className="btn-3d grid h-9 w-9 place-items-center rounded-full"><Info className="h-4 w-4" /></button>

@@ -1,6 +1,5 @@
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
 import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
@@ -39,19 +38,13 @@ function ProfilePage() {
   if (!p) return null;
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-10">
-      <Link to="/community" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Community</Link>
-      <div className="card-ink mt-8 rounded-[1.6rem] px-6 py-6">
-        <div className="text-2xl [&_img]:h-20 [&_img]:w-20 [&_svg.h-10]:h-20 [&_svg.h-10]:w-20"><ProfileIdentity profile={p} /></div>
-        <div className="mt-6 max-w-32 text-center">
-          <div className="card-line rounded-2xl px-3 py-3"><p className="text-2xl">{p.posts.length}</p><p className="text-sm">Posts</p></div>
-        </div>
-      </div>
-      <h2 className="mt-12 font-serif text-4xl font-bold tracking-tight">Posts</h2>
-      <div className="mt-6 space-y-4">
+      <div className="card-ink rounded-[1.6rem] px-6 py-6 text-2xl [&_img]:h-20 [&_img]:w-20"><ProfileIdentity profile={p} /></div>
+      <h2 className="mt-8 font-serif text-3xl font-bold tracking-tight">Posts ({p.posts.length})</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {p.posts.length ? p.posts.map((post) => (
           <Link key={post.id} to="/blog/$slug" params={{ slug: post.slug }} className="card-line block rounded-[1.6rem] px-6 py-5">
-            <p className="text-sm">{monthYear(post.published_at)}</p>
-            <p className="mt-1 font-serif text-2xl font-bold leading-tight">{post.title}</p>
+            <p className="text-sm text-muted-foreground">{monthYear(post.published_at)}</p>
+            <p className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
           </Link>
         )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
       </div>

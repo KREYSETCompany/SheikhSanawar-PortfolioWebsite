@@ -18,7 +18,7 @@ import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
 
 export const Route = createFileRoute('/account')({
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }, 
     { title: 'Manage Your Account — Sheikh Sanawar' },
     { name: 'description', content: 'Manage Your Profile, Sign-In Details, And Saved Audio On The Sheikh Sanawar Community.' },
     { property: 'og:title', content: 'Manage Your Account — Sheikh Sanawar' },

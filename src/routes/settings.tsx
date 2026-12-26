@@ -8,7 +8,7 @@ import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, 
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
-    meta: [
+    meta: [{ name: "robots", content: "noindex" }, 
       { title: "Website Settings — Sheikh Sanawar" },
       { name: "description", content: "Choose Theme, Visuals, Fonts, Accessibility, And Background Music For The Sheikh Sanawar Portfolio Website." },
       { property: "og:title", content: "Website Settings — Sheikh Sanawar" },

@@ -11,7 +11,7 @@ import { useAccountRealtime } from '@/lib/live';
 import { fullDate } from '@/lib/dates';
 
 export const Route = createFileRoute('/notifications')({
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }, 
     { title: 'Notifications — Sheikh Sanawar' },
     { name: 'description', content: 'Live Friend, Message, Call, Community, And Moderation Notifications.' },
     { property: 'og:title', content: 'Notifications — Sheikh Sanawar' },

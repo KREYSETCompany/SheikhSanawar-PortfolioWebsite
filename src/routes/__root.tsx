@@ -95,6 +95,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@graph": [
+        { "@type": "Person", name: "Sheikh Sanawar", alternateName: "GamerOwlen", jobTitle: "Content Creator, Gamer And Founder Of KREYSET", sameAs: ["https://www.youtube.com/@SheikhSanawar20", "https://www.instagram.com/Gamer_Owlen", "https://x.com/GamerOwlen", "https://www.twitch.tv/GamerOwlen", "https://sheikhsanawar.medium.com", "https://bsky.app/profile/sheikhsanawar.bsky.social"] },
+        { "@type": "WebSite", name: "Sheikh Sanawar - Portfolio Website" },
+      ] }) },
+    ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
