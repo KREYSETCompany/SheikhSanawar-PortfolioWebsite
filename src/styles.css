@@ -300,8 +300,8 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
 .card-ink:hover { transform: perspective(1000px) translateY(-3px) rotateX(1deg); border-color: color-mix(in oklab, var(--metal) 72%, var(--glass-edge)); }
 .flat .btn-3d:hover, .flat .card-line:hover, .flat .card-ink:hover { transform: none; }
 @supports (animation-timeline: view()) {
-  html:not(.flat):not(.rm) main :is(.card-ink, .card-line, .glass-panel) { animation: scroll-depth linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
-  @keyframes scroll-depth { from { opacity: 0.82; transform: perspective(1100px) translateY(26px) rotateX(4deg); } to { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0); } }
+  html:not(.flat):not(.rm) main :is(.card-ink, .card-line) { animation: scroll-depth linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  @keyframes scroll-depth { from { opacity: 0.82; transform: perspective(1100px) translateY(16px); } to { opacity: 1; transform: perspective(1100px) translateY(0); } }
 }
 
 /* Automatic Festival Decorations */
@@ -320,37 +320,8 @@ html[data-font="verdana"] { --font-body: Verdana, Geneva, sans-serif; }
   text-shadow: 0 1px 5px oklch(0.55 0.08 245 / 45%);
   animation: seasonal-snowfall linear infinite;
 }
-html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before {
-  position: absolute;
-  z-index: 1;
-  top: -2px;
-  left: 8%;
-  width: 84%;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 16px 1px 0 -2px #fff, 31px 0 0 -1px #fff;
-  content: "";
-  pointer-events: none;
-}
-html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel) { position: relative; }
 @keyframes seasonal-snowfall {
   to { transform: translate3d(35px, 110vh, 0) rotate(360deg); }
-}
-html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft)::after {
-  position: absolute;
-  top: -3px;
-  left: 12px;
-  width: 22px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 8px 1px 0 -1px #fff, 15px 0 0 -2px #fff;
-  content: "";
-  pointer-events: none;
-}
-html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft) {
-  position: relative;
 }
 .seasonal-firework {
   position: absolute;
@@ -444,12 +415,8 @@ html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft) {
   to { transform: translate3d(30px, 25px, 0) scale(1.25); }
 }
 .rm .seasonal-effects, .q-saver .seasonal-effects { display: none; }
-.rm[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft, .card-ink, .card-line, .glass-panel)::after,
-.rm[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .seasonal-effects { display: none; }
-  html[data-festival="christmas"] :is(.btn-3d, .btn-solid, .btn-soft, .card-ink, .card-line, .glass-panel)::after,
-  html[data-festival="christmas"] :is(.card-ink, .card-line, .glass-panel)::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .typing-hero h1, .typing-hero p { animation: none; }
@@ -489,4 +456,3 @@ html:not(.flat):not(.hc) header.header-bar { border-width: 0 0 1px; }
 /* The Open Menu Sits Over Text, So It Stays More Solid */
 html:not(.flat):not(.hc) nav.header-bar { background: color-mix(in oklab, var(--background) 94%, transparent); }
 /* No Snow Caps On Small Round Header Buttons */
-html[data-festival="christmas"] header .btn-3d::after { display: none; }
