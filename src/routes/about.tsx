@@ -21,14 +21,13 @@ function About() {
     <div data-page="about" className="mx-auto max-w-3xl px-[1.15rem] pt-12">
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">About Me</h1>
       <h2 className="mt-3 text-xl">Sheikh Sanawar (GamerOwlen)</h2>
-      <InfoNote />
       <article className="glass-panel mt-6 rounded-[1.6rem] px-6 py-7">
         <p className="text-[1.3rem] leading-[1.75]">{ABOUT_INTRO}</p>
-        <Link to="/fun-facts" className="btn-solid mt-6 inline-flex rounded-2xl px-5 py-2.5 text-lg">Know More</Link>
+        <div className="mt-6 flex flex-wrap items-center gap-3"><Link to="/fun-facts" className="btn-solid inline-flex rounded-2xl px-5 py-2.5 text-lg">Know More</Link><InfoNote /></div>
         <p className="mt-10 text-sm text-muted-foreground">Swipe To Read More →</p>
-        <div className="mt-3 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-3">
+        <div className="mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
         {ABOUT_SECTIONS.map((sec) => (
-          <section key={sec.title} className="card-line w-full shrink-0 snap-start rounded-3xl p-5">
+          <section key={sec.title} className="card-line h-[28rem] w-full overflow-y-auto shrink-0 snap-start rounded-3xl p-5">
             <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight">{sec.title}</h2>
             <div className="mt-3 space-y-3 text-lg leading-relaxed">
               {sec.blocks.map((b, i) => "h3" in b ? <h3 key={i} className="pt-3 font-serif text-2xl font-bold">{b.h3}</h3>
