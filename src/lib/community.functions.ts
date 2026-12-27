@@ -51,7 +51,7 @@ export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unk
  const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`);const row=rows[0];if(!row)return null;
  const profile=await publicProfile(row.id);if(!profile)return null;
  const [posts]=await Promise.all([
-  api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,published_at&order=published_at.desc`) as Promise<FullProfile['posts']>,
+  api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,category,tags,published_at,author_id,code,seo_title,seo_description&order=published_at.desc`) as Promise<FullProfile['posts']>,
  ]);
  return {...profile,posts};
 });
