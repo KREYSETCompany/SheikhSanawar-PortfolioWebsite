@@ -511,3 +511,9 @@ a[href^="mailto:" i]::after { content: ""; display: inline-block; width: 1em; he
 a[href^="mailto:" i][href$="gmail.com" i]::after { background-image: url("/gmail.png"); }
 [data-caps] :is(h1, h2, h3, p, li, label, button, span), [data-caps] input::placeholder { text-transform: capitalize; }
 html:not(.hc) :is([role="dialog"], [data-radix-popper-content-wrapper] > *) { background: color-mix(in oklab, var(--background) 90%, transparent); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid var(--glass-edge); border-radius: 1.5rem; }
+
+/* Comment And Notification Cards */
+.note-card { border-radius: 1.5rem; padding: 1rem 1.15rem; box-shadow: inset 1px 1px 0 rgb(255 255 255 / .3), 0 14px 30px -20px rgb(0 0 0 / .5); transition: transform .2s; }
+.note-card:hover { transform: translateY(-2px); }
+li.note-card > * > div:first-child > svg, li.note-card > div > svg:first-child { width: 2.5rem; height: 2.5rem; padding: .6rem; border-radius: 999px; background: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .note-card, .note-card:hover { transition: none; transform: none; } }
