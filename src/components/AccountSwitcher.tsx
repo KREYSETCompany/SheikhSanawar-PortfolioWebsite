@@ -47,7 +47,7 @@ export function AccountSwitcher() {
       {open && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="Switch Account" className="glass-panel pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
-            <p className="text-xl font-semibold">Your Accounts</p>
+            <p className="text-xl font-semibold">Accounts</p>
             {list.map((a) => (
               <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft flex w-full items-center gap-3 rounded-full px-3 py-2 text-left">
                 {people[a.id]?.avatar_url ? <img src={people[a.id]?.avatar_url ?? ""} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted"><UserRound className="h-5 w-5" /></span>}
@@ -59,13 +59,12 @@ export function AccountSwitcher() {
               const { error } = await loginWithId({ data: { id: email, password } }).then((t) => supabase.auth.setSession(t)).catch((e: Error) => ({ error: e }));
               if (error) setMsg(error.message); else { setEmail(""); setPassword(""); setOpen(false); }
             }}>
-              <input data-preserve-case type="text" autoComplete="username" required aria-label="Username, Email, Or Phone Number" placeholder="Username, Email, Or Phone Number" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input data-preserve-case type="text" autoComplete="username" required aria-label="Username, Email, Or Phone Number" placeholder="Details (Username, Email, Or Phone)" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
               <input data-preserve-case type="password" required aria-label="Password" placeholder="Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <Button className="w-full rounded-full">Add Account</Button>
+              <Button className="w-full rounded-full">Log In</Button>
             </form>
-            <a href="/auth?mode=up" className="btn-3d mt-2 block rounded-full px-4 py-2 text-center">Log In Or Create An Account?</a>
-            <a href="/auth?mode=up" className="btn-3d mt-2 flex items-center justify-center gap-2 rounded-full px-4 py-2"><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</a>
-            <Button variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}>Add With Google</Button>
+            <a href="/auth?mode=up" className="btn-3d mt-2 block rounded-full px-4 py-2 text-center">Create An Account</a>
+            <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
             <p role="status" className="text-sm">{msg}</p>
             <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
           </div>
