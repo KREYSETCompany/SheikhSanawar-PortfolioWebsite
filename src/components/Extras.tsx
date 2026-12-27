@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { getProfile } from "@/lib/community.functions";
+import { providerIcon } from "@/components/IdHint";
 import { supabase } from "@/integrations/supabase/client";
 
 type Who = { name: string; username: string; email: string; avatar: string; back: boolean };
@@ -16,7 +18,7 @@ export function Extras() {
       const back = !!localStorage.getItem("ss-seen-" + u.id) || Date.now() - Date.parse(u.created_at) > 86400000;
       localStorage.setItem("ss-seen-" + u.id, "1");
       setTimeout(async () => {
-        const { data: p } = await supabase.from("profiles").select("*").eq("id", u.id).maybeSingle();
+        const p = await getProfile({ data: { id: u.id } }).catch(() => null);
         const row = (p ?? {}) as Record<string, string>;
         setStep(0);
         setWho({ back, email: u.email ?? "", username: row["username"] ?? "", avatar: row["avatar_url"] ?? "", name: row["display_name"] || row["name"] || row["username"] || "Friend" });
@@ -53,7 +55,7 @@ export function Extras() {
                 {who.avatar ? <img src={who.avatar} alt="" className="mx-auto h-28 w-28 rounded-full object-cover" /> : <span className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-muted text-4xl">{who.name[0]}</span>}
                 <p className="mt-4 text-2xl font-semibold">{who.name}</p>
                 {who.username && <p className="text-lg">@{who.username}</p>}
-                <p className="mt-1 text-muted-foreground">{who.email}</p>
+                <p className="mt-1 text-muted-foreground">{who.email}{providerIcon(who.email) && <img src={providerIcon(who.email)} alt="" className="ml-2 inline-block h-5 w-5" />}</p>
               </>
             ) : <p className="text-3xl font-semibold">Welcome {who.back ? "Back " : ""}To Sheikh Sanawar - Portfolio Website By KREYSET!</p>}
           </div>
