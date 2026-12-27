@@ -85,11 +85,11 @@ export function PostSocial({ postId }: { postId: string }) {
           {error || "Comments Could Not Be Loaded."}
         </p>
       )}
-      <div className="mt-5 space-y-6">
+      <div className="mt-5 grid gap-4">
         {comments.map((item) => (
-          <article key={item.id} className="rounded-2xl p-3 transition-colors hover:bg-muted/40">
+          <article key={item.id} className="card-line note-card">
             <ProfileIdentity profile={item.profile} />
-            <p className="mt-2 whitespace-pre-wrap break-words">{item.body}</p>
+            <p className="mt-3 whitespace-pre-wrap break-words rounded-2xl bg-muted px-4 py-3">{item.body}</p>
             {user?.id === item.user_id && (
               <Button
                 variant="ghost"
