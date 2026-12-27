@@ -66,7 +66,7 @@ function Notifications() {
               {notice.kind === 'call' && <Video className="h-5 w-5 shrink-0 text-muted-foreground" />}
             </div>;
             return (
-              <li key={notice.id} className={`card-line rounded-2xl px-5 py-4 ${notice.read ? '' : 'border-gold/60 bg-muted'}`}>
+              <li key={notice.id} className={`card-line note-card ${notice.read ? '' : 'border-gold/60 bg-muted'}`}>
                 {notice.post_slug ? <Link to="/blog/$slug" params={{ slug: notice.post_slug }} className="block">{content}</Link> : <Link to="/account" className="block">{content}</Link>}
               </li>
             );
