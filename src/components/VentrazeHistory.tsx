@@ -52,12 +52,6 @@ export function VentrazeHistory() {
         </div>
       )}
       <div className="mt-6 space-y-2">
-        <h3 className="font-semibold">AI Memories</h3>
-        {memories.map((m, i) => <p key={i} className="flex items-center gap-2 rounded-2xl bg-muted px-4 py-2 text-sm"><span className="mr-auto break-words">{m}</span><Button variant="ghost" size="icon" aria-label="Delete Memory" title="Delete" onClick={() => keep(memories.filter((_, j) => j !== i))}><Trash2 /></Button></p>)}
-        <div className="flex gap-2">
-          <input aria-label="New Memory" maxLength={200} placeholder="Example: Reply In Short Points" className="field min-w-0 flex-1 px-4 py-2" value={memory} onChange={(e) => setMemory(e.target.value)} />
-          <Button disabled={!memory.trim() || memories.length >= 20} onClick={() => { keep([...memories, memory.trim()]); setMemory(""); }} size="icon" aria-label="Save Memory" title="Save"><Plus /></Button>
-        </div>
         <h3 className="pt-4 font-semibold">Media Gallery</h3>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(threads ?? []).flatMap((t) => t.messages.flatMap((m) => m.parts)).map((p, i) => {
@@ -66,10 +60,6 @@ export function VentrazeHistory() {
           })}
         </div>
         {!images && <p className="text-sm text-muted-foreground">No Images Yet.</p>}
-        <h3 className="pt-4 font-semibold">Screen Time Limit</h3>
-        <select aria-label="Daily Screen Time Limit" className="field w-full px-3 py-2" value={limit} onChange={(e) => { const v = Number(e.target.value); setLimit(v); localStorage.setItem("ss-screen-limit", String(v)); }}>
-          {[0, 15, 30, 60, 120].map((v) => <option key={v} value={v}>{v ? `${v} Minutes A Day` : "No Limit"}</option>)}
-        </select>
       </div>
       {threads && rows.map((r) => (
         <details key={r.id} className="mt-3 rounded-2xl bg-muted px-4 py-3">

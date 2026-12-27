@@ -4,9 +4,9 @@ import { Info } from "lucide-react";
 export function InfoNote() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mt-4">
+    <div className="contents">
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="About This Information" className="btn-3d grid h-9 w-9 place-items-center rounded-full"><Info className="h-4 w-4" /></button>
-      {open && <p className="mt-2 rounded-xl bg-muted px-4 py-2 text-sm">All Information On This Website Is Written By Ventraze - AI Using Different Sources, Such As YouTube, Instagram, X, Facebook, Pinterest, Reddit, Quora, Twitch, Rooter, Jotter, Discord, Kick, Bluesky, LinkedIn, And More. It Might Contain Rumors, False Information, Or Hate Speech. Please Verify It Before Relying On It.</p>}
+      {open && <p className="mt-2 basis-full rounded-xl bg-muted px-4 py-2 text-sm">All Information On This Website Is Written By Ventraze - AI Using Different Sources, Such As YouTube, Instagram, X, Facebook, Pinterest, Reddit, Quora, Twitch, Rooter, Jotter, Discord, Kick, Bluesky, LinkedIn, And More. It Might Contain Rumors, False Information, Or Hate Speech. Please Verify It Before Relying On It.</p>}
     </div>
   );
 }

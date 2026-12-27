@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ImagePlus, Music2, Pause, Pencil, Play, Trash2, Upload } from "lucide-react";
+import { Check, ImagePlus, Music2, Pause, Pencil, Play, Trash2, Upload, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { supabase } from "@/integrations/supabase/client";
 import { removeAccountAudio, renameAccountAudio, saveAccountAudio } from "@/lib/community.functions";
@@ -25,7 +25,7 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
 
   const [offer, setOffer] = useState<{ file: File; name: string } | null>(null);
   const [pendingOffer, setPendingOffer] = useState<{ file: File; name: string } | null>(null);
-  useEffect(() => { if (!pendingOffer) return; const t = setTimeout(() => setOffer(pendingOffer), 3500); return () => clearTimeout(t); }, [pendingOffer]);
+  useEffect(() => { if (!pendingOffer) return; const t = setTimeout(() => setOffer(pendingOffer), 500); return () => clearTimeout(t); }, [pendingOffer]);
 
   const upload = async () => {
     const named=audioNameSchema.safeParse(name);
@@ -60,16 +60,18 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
       <p className="text-lg">Upload Background Music</p>
-      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block max-w-full" />
+      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="block max-w-full" />
       <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
-      <Button onClick={() => void upload()} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : "Upload Music"}</Button>
+      <Button onClick={() => void upload()} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : "Save Music"}</Button>
       {offer && (
-        <div className="field space-y-2 px-4 py-3" role="status">
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-label="Save Audio To Account" className="w-full max-w-sm space-y-4 bg-background p-5 text-center">
           <p className="text-base">Save "{offer.name}" In Your Account To Listen On Any Device?</p>
-          <div className="flex flex-wrap gap-2">
-            {user ? <Button onClick={() => void saveToAccount()} disabled={busy}>Save To Account</Button>
+          <div className="flex justify-center gap-3">
+            {user ? <Button onClick={() => void saveToAccount()} disabled={busy}><Check />Yes</Button>
               : <Button asChild><Link to="/auth">Sign In To Save</Link></Button>}
-            <Button variant="outline" onClick={() => { setOffer(null); setPendingOffer(null); }}>Not Now</Button>
+            <Button variant="outline" onClick={() => { setOffer(null); setPendingOffer(null); }}><X />No</Button>
+          </div>
+          {msg && <p className="text-sm">{msg}</p>}
           </div>
         </div>
       )}
