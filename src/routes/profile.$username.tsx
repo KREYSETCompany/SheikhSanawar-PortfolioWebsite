@@ -40,11 +40,13 @@ function ProfilePage() {
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-10">
       <div className="card-ink rounded-[1.6rem] px-6 py-6 text-2xl [&_img]:h-20 [&_img]:w-20"><ProfileIdentity profile={p} /></div>
       <h2 className="mt-8 font-serif text-3xl font-bold tracking-tight">Posts ({p.posts.length})</h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
         {p.posts.length ? p.posts.map((post) => (
-          <Link key={post.id} to="/blog/$slug" params={{ slug: post.slug }} className="card-line block rounded-[1.6rem] px-6 py-5">
+          <Link key={post.id} to="/blog/$slug" params={{ slug: post.slug }} className="card-line block w-[85%] shrink-0 snap-start rounded-[1.6rem] px-6 py-5">
+            {(post as any).body?.match(/https?:\/\/[^\s)"\]]+\.(png|jpe?g|webp|gif)/i)?.[0] && <img src={(post as any).body.match(/https?:\/\/[^\s)"\]]+\.(png|jpe?g|webp|gif)/i)[0]} alt="" loading="lazy" className="mb-3 aspect-video w-full rounded-2xl object-cover" />}
             <p className="text-sm text-muted-foreground">{monthYear(post.published_at)}</p>
             <p className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
+            <p className="mt-2 line-clamp-3 text-muted-foreground">{(post as any).excerpt || (post as any).summary}</p>
           </Link>
         )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
       </div>

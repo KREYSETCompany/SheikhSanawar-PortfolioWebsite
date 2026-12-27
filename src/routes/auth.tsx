@@ -1,5 +1,6 @@
+import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Navigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import {
@@ -41,7 +42,7 @@ function AuthPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-5xl px-[1.15rem] pb-10 pt-8 sm:pt-12">
+    <div data-caps className="mx-auto max-w-5xl px-[1.15rem] pb-10 pt-8 sm:pt-12">
       {!ready ? (
         <div className="card-line mx-auto max-w-xl rounded-[1.75rem] p-8 text-center">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-foreground" />
@@ -49,7 +50,9 @@ function AuthPage() {
         </div>
       ) : recovering ? (
         <RecoveryForm />
-      ) : user ? (
+      ) : user && new URLSearchParams(window.location.search).get('mode') !== 'up' ? (
+        <Navigate to="/" />
+      ) : false ? (
         <div className="mx-auto max-w-xl">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Your Account</p>
           <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Profile</h1>
@@ -63,7 +66,7 @@ function AuthPage() {
 }
 
 function SignIn() {
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [mode, setMode] = useState<'in' | 'up'>(() => (new URLSearchParams(window.location.search).get('mode') === 'up' ? 'up' : 'in'));
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -127,7 +130,8 @@ function SignIn() {
         });
         setMsg(error ? error.message : 'Password Reset Link Sent. Check Your Email.');
       } else if (mode === 'in') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const tokens = await loginWithId({ data: { id: email, password } });
+        const { error } = await supabase.auth.setSession(tokens);
         setMsg(error ? error.message : 'Signed In Successfully.');
       } else {
         if (step !== 3) {
@@ -326,7 +330,7 @@ function SignIn() {
               </div>
 
               <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
-                <input aria-label="Email" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+                <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Username, Email, Or Phone Number" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
               </Field>
               <PasswordField
                 value={password}
