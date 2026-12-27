@@ -12,7 +12,7 @@ function MessageText({ text }: { text: string }) {
   return <p className="whitespace-pre-wrap break-words">{parts.map((part, index) => /^https?:\/\//.test(part) ? <a key={index} href={part} target="_blank" rel="noreferrer" className="underline">{part}</a> : part)}</p>;
 }
 
-export function ChatPanel({ friend }: { friend: Profile }) {
+export function ChatPanel({ friend, onClose }: { friend: Profile; onClose: () => void }) {
   const load = useServerFn(getMessages);
   const send = useServerFn(sendChatMessage);
   const queryClient = useQueryClient();
@@ -57,9 +57,9 @@ export function ChatPanel({ friend }: { friend: Profile }) {
   }
 
   return (
-    <section className="glass-panel mt-5 rounded-2xl p-4 sm:p-5" aria-label={`Chat With ${friend.name}`}>
-      <h3 className="text-xl font-semibold">Chat With {friend.name}</h3>
-      <div className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto pr-1" aria-live="polite">
+    <section className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-background p-4" aria-label={`Chat With ${friend.name}`}>
+      <div className="flex items-center justify-between gap-3"><h3 className="text-xl font-semibold">Chat With {friend.name}</h3><button type="button" className="btn-3d rounded-full px-4 py-2" onClick={onClose}>Close</button></div>
+      <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite">
         {query.isLoading && <p>Loading Messages...</p>}
         {query.error && <p role="alert">Messages Could Not Be Loaded.</p>}
         {!query.isLoading && !query.error && !query.data?.length && <p className="text-sm text-muted-foreground">No Messages Yet. Say Hello.</p>}

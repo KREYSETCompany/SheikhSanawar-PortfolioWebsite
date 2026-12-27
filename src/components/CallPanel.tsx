@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, PhoneOff, Video, VideoOff, Pause, Play, Maximize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCallSignals, respondCall, sendCallSignal, startCall, type CallSession } from '@/lib/friends.functions';
 import type { Profile } from '@/lib/community.functions';
@@ -172,9 +172,9 @@ export function CallPanel({ userId, friend, initialCall, callType, onClose }: Pr
       <audio ref={remoteAudio} autoPlay className="hidden" />
       <div className="mt-auto flex flex-wrap justify-center gap-3 pt-6">
         <p className="w-full text-center text-2xl tabular-nums" aria-label="Call Duration">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</p>
-        <Button variant="outline" onClick={toggleHold}>{held ? "Resume" : "Hold"}</Button>
-        <Button variant="outline" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Full Screen</Button>
-        <Button variant="destructive" onClick={() => void endCall()}>Hang Up</Button>
+        <Button variant="outline" onClick={toggleHold}>{held ? <Play /> : <Pause />}{held ? "Resume" : "Hold"}</Button>
+        <Button variant="outline" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}><Maximize />Full Screen</Button>
+        <Button variant="destructive" onClick={() => void endCall()}><PhoneOff />Hang Up</Button>
         <Button variant="outline" size="icon" aria-label={muted ? 'Unmute Microphone' : 'Mute Microphone'} onClick={toggleMicrophone}>{muted ? <MicOff /> : <Mic />}</Button>
         {callType === 'video' && <Button variant="outline" size="icon" aria-label={cameraOff ? 'Turn Camera On' : 'Turn Camera Off'} onClick={toggleCamera}>{cameraOff ? <VideoOff /> : <Video />}</Button>}
       </div>

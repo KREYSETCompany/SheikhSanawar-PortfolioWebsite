@@ -30,7 +30,6 @@ export function VentrazeHistory() {
     <div className="card-line mt-6 rounded-3xl p-5">
       <div className="flex items-center gap-2">
         <h2 className="mr-auto text-xl font-semibold">Ventraze - AI!</h2>
-        <Button variant="outline" size="icon" className="rounded-full" aria-label="Summarise My Chats" title="Summarise" onClick={() => setSummary(!summary)}><Brain /></Button>
       </div>
       {threads && <p className="mt-3 text-sm text-muted-foreground">These Chats Are Saved Only On This Device. Everyone Using This Browser Can See Them.</p>}
       {threads && !rows.length && <p className="mt-3">No Chats Yet.</p>}
