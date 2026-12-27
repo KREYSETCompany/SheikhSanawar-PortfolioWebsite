@@ -115,7 +115,6 @@ function SettingsPage() {
         ))}
       </div>
       <Label>Menu Style</Label>
-      <Select label="Menu Style" value={s.nav} onChange={(v) => s.set({ nav: v === "header" ? "header" : "sidebar" })} options={[{ id: "sidebar", label: "Sidebar" }, { id: "header", label: "Header" }]} />
       <Label>Preferred Language</Label>
       <Select label="Preferred Language" value="en" onChange={() => s.set({ language: "en" })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.id === "en" ? l.label : `${l.label} — Coming Soon`, disabled: l.id !== "en" }))} />
       <p className="mt-3 text-base">Full Website Translations Need Reviewed Language Content. Legal Documents Remain In English.</p>
