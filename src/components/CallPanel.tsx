@@ -131,6 +131,21 @@ export function CallPanel({ userId, friend, initialCall, callType, onClose }: Pr
     return () => { active = false; void supabase.removeChannel(channel); };
   }, [call?.id]);
 
+  const [held, setHeld] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const connected = status === 'Connected';
+  useEffect(() => {
+    if (!connected) return;
+    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [connected]);
+  function toggleHold() {
+    localStream.current?.getTracks().forEach((track) => { track.enabled = held && !(track.kind === 'audio' ? muted : cameraOff); });
+    if (remoteAudio.current) remoteAudio.current.muted = !held;
+    if (remoteVideo.current) remoteVideo.current.muted = !held;
+    setHeld(!held);
+  }
+
   async function endCall() {
     if (call) await respond({ data: { id: call.id, action: 'end', answer: null } }).catch(() => undefined);
     onClose();
@@ -145,7 +160,7 @@ export function CallPanel({ userId, friend, initialCall, callType, onClose }: Pr
   }
 
   return (
-    <section className="glass-panel mt-5 rounded-2xl p-5" aria-label={`${callType === 'video' ? 'Video' : 'Voice'} Call With ${friend.name}`}>
+    <section className="fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-background p-5" aria-label={`${callType === 'video' ? 'Video' : 'Voice'} Call With ${friend.name}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h3 className="text-xl font-semibold">{friend.name}</h3><p role="status" className="mt-1 text-sm text-muted-foreground">{error || status}</p></div>
         <Button variant="destructive" size="icon" aria-label="End Call" onClick={() => void endCall()}><PhoneOff /></Button>
@@ -155,7 +170,11 @@ export function CallPanel({ userId, friend, initialCall, callType, onClose }: Pr
         <video ref={localVideo} autoPlay playsInline muted aria-label="Your Video" className="aspect-video w-full rounded-xl bg-muted object-cover" />
       </div>}
       <audio ref={remoteAudio} autoPlay className="hidden" />
-      <div className="mt-4 flex gap-2">
+      <div className="mt-auto flex flex-wrap justify-center gap-3 pt-6">
+        <p className="w-full text-center text-2xl tabular-nums" aria-label="Call Duration">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</p>
+        <Button variant="outline" onClick={toggleHold}>{held ? "Resume" : "Hold"}</Button>
+        <Button variant="outline" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Full Screen</Button>
+        <Button variant="destructive" onClick={() => void endCall()}>Hang Up</Button>
         <Button variant="outline" size="icon" aria-label={muted ? 'Unmute Microphone' : 'Mute Microphone'} onClick={toggleMicrophone}>{muted ? <MicOff /> : <Mic />}</Button>
         {callType === 'video' && <Button variant="outline" size="icon" aria-label={cameraOff ? 'Turn Camera On' : 'Turn Camera Off'} onClick={toggleCamera}>{cameraOff ? <VideoOff /> : <Video />}</Button>}
       </div>

@@ -1,4 +1,3 @@
-import { ScreenTime } from "@/components/ScreenTime";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
@@ -51,7 +50,7 @@ function HeaderProfile() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
-  const sidebar = useSettings().nav === "sidebar";
+  const sidebar = false as boolean;
   useEffect(() => {
     document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
     if (!menu) return;
@@ -62,18 +61,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Intro />
-      <ScreenTime />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
             <HeaderProfile />
-            {sidebar && <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
+            {<button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>}
           </div>
         </div>
-        <nav aria-label="Main" className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
+        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
           {["/about", "/gallery", "/blog", "/community", "/stay-connected", "/help"].map((path) => {
             const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
             return (
@@ -82,7 +80,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-        </nav>
+        </nav>}
       </header>
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
