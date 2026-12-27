@@ -1,3 +1,4 @@
+import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
@@ -115,9 +116,7 @@ function SettingsPage() {
         ))}
       </div>
       <Label>Menu Style</Label>
-      <Label>Preferred Language</Label>
-      <Select label="Preferred Language" value="en" onChange={() => s.set({ language: "en" })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.id === "en" ? l.label : `${l.label} — Coming Soon`, disabled: l.id !== "en" }))} />
-      <p className="mt-3 text-base">Full Website Translations Need Reviewed Language Content. Legal Documents Remain In English.</p>
+      <LanguagePicker />
 
       <hr className="mt-14 border-t-2 border-ink" />
       <Heading icon={<Accessibility className="h-8 w-8" />}>Accessibility</Heading>
