@@ -12,7 +12,7 @@ import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
-import { AccountSwitcher, forgetAccount } from '@/components/AccountSwitcher';
+import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
 import { useAccount } from '@/lib/account';
 import { getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
@@ -53,6 +53,11 @@ function AccountPage() {
     cache.clear();
     await supabase.auth.signOut({ scope: 'local' });
     if (user) forgetAccount(user.id);
+    for (const next of readAccounts()) {
+      const { error } = await supabase.auth.setSession(next);
+      if (!error) return void (await navigate({ to: '/account', replace: true }));
+      forgetAccount(next.id);
+    }
     await navigate({ to: '/auth', replace: true });
   }
 

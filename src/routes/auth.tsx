@@ -1,3 +1,4 @@
+import { IdHint } from "@/components/IdHint";
 import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { createFileRoute, Navigate } from '@tanstack/react-router';
@@ -265,7 +266,7 @@ function SignIn() {
         >
           {resetMode ? (
             <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
-              <input aria-label="Email Address" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+              <input aria-label="Email Address" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required /><IdHint value={email} />
             </Field>
           ) : mode === 'up' ? (
             <>
@@ -305,7 +306,7 @@ function SignIn() {
               {step === 3 && (
                 <>
                   <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
-                    <input aria-label="Email" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required />
+                    <input aria-label="Email" type="email" placeholder="you@example.com" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email" required /><IdHint value={email} />
                   </Field>
                   <PasswordField
                     value={password}
@@ -330,7 +331,7 @@ function SignIn() {
               </div>
 
               <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
-                <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Username, Email, Or Phone Number" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
+                <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Username, Email, Or Phone Number" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required /><IdHint value={email} />
               </Field>
               <PasswordField
                 value={password}
