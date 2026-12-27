@@ -213,12 +213,12 @@ function SignIn() {
             {resetMode
               ? 'Enter your email and we will send you a secure reset link.'
               : mode === 'in'
-                ? 'Sign in to like and comment on posts and save your favorite audio.'
+                ? 'Sign In To Like And Comment On Posts And Save Your Favorite Audio.'
                 : 'Create your profile and connect with the community.'}
           </p>
         </div>
         <div className="mt-12 space-y-3 text-sm text-muted-foreground">
-          {['Post and join discussions', 'Like and comment on posts', 'Save your favorite audio'].map((item) => (
+          {['Post And Join Discussions', 'Like And Comment On Posts', 'Save Your Favorite Audio'].map((item) => (
             <div key={item} className="flex items-center gap-3">
               <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-card text-foreground">
                 <Check className="h-3.5 w-3.5" />
@@ -326,12 +326,12 @@ function SignIn() {
 
               <div className="flex items-center gap-3 py-1">
                 <div className="h-px flex-1 bg-border" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">or use email</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Or Use Your Account</span>
                 <div className="h-px flex-1 bg-border" />
               </div>
 
-              <Field label="Email Address" icon={<Mail className="h-5 w-5" />}>
-                <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Username, Email, Or Phone Number" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required /><IdHint value={email} />
+              <Field label="Username, Email, Or Phone Number" icon={<Mail className="h-5 w-5" />}>
+                <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Type Any One Of These" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required /><IdHint value={email} />
               </Field>
               <PasswordField
                 value={password}
