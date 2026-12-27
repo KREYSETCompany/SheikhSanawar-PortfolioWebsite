@@ -53,7 +53,7 @@ export function VentrazeHistory() {
       )}
       <div className="mt-6 space-y-2">
         <h3 className="pt-4 font-semibold">Media Gallery</h3>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-3 [&>*]:w-[85%] [&>*]:shrink-0 [&>*]:snap-start">
           {(threads ?? []).flatMap((t) => t.messages.flatMap((m) => m.parts)).map((p, i) => {
             const out = "output" in p ? (p.output as { image?: string } | undefined) : undefined;
             return p.type === "tool-create_image" && out?.image ? <a key={i} href={out.image} download="ventraze-image.png" className="relative block"><Download aria-hidden="true" className="absolute right-2 top-2 h-5 w-5" /><img src={out.image} alt="Created By Ventraze - AI!" className="rounded-2xl" /></a> : null;
@@ -61,6 +61,8 @@ export function VentrazeHistory() {
         </div>
         {!images && <p className="text-sm text-muted-foreground">No Images Yet.</p>}
       </div>
+      <h3 className="pt-4 font-semibold">Chats</h3>
+      <div className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-3 [&>*]:w-[85%] [&>*]:shrink-0 [&>*]:snap-start">
       {threads && rows.map((r) => (
         <details key={r.id} className="mt-3 rounded-2xl bg-muted px-4 py-3">
           <summary className="cursor-pointer truncate">{r.title}</summary>
@@ -69,6 +71,7 @@ export function VentrazeHistory() {
           <Button variant="ghost" size="icon" className="mt-2" aria-label="Delete Chat" title="Delete Chat" onClick={() => { const next = (threads ?? []).filter((t) => t.id !== r.id); saveThreads(next); setThreads(next); }}><Trash2 /></Button>
         </details>
       ))}
+      </div>
     </div>
   );
 }

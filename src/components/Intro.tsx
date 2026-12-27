@@ -10,6 +10,12 @@ export function Intro() {
       localStorage.setItem("ss-intro-seen", "1");
     } catch { /* storage blocked */ }
     const t = setTimeout(() => setGone(true), 3300);
+  useEffect(() => {
+    let last = 0;
+    const key = (e: KeyboardEvent) => { if (e.code !== "Space") return; e.preventDefault(); if (Date.now() - last < 500) setGone(true); last = Date.now(); };
+    if (!gone) window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [gone]);
     return () => clearTimeout(t);
   }, []);
   if (gone) return null;
@@ -20,7 +26,7 @@ export function Intro() {
   };
   return (
     <div className="intro fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 text-center"
-      onClick={tap} onDoubleClick={() => setGone(true)} aria-hidden="true">
+      onClick={tap} onDoubleClick={() => setGone(true)} onTouchEnd={(e) => { const el = e.currentTarget, now = Date.now(); if (now - Number(el.dataset["tap"] || 0) < 400) setGone(true); el.dataset["tap"] = String(now); }} aria-hidden="true">
       <p className="intro-name font-serif text-5xl font-bold tracking-tight md:text-7xl">Sheikh Sanawar</p>
       <p className="intro-sub mt-4 text-xl text-muted-foreground md:text-2xl">GamerOwlen</p>
       <div className="mt-10 h-1 w-40 overflow-hidden rounded-full bg-muted">

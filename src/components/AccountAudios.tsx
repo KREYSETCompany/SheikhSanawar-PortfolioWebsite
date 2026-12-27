@@ -21,6 +21,22 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   const [name, setName] = useState("");
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const saveNow = async () => {
+    const named = audioNameSchema.safeParse(name);
+    if (!file || !named.success) return setMsg("Give Your Audio A Name.");
+    const invalid = checkAudioFile(file);
+    if (invalid) return setMsg(invalid);
+    if (!user) return setMsg("Please Log In To Save Your Audio.");
+    setBusy(true); setMsg("");
+    try {
+      const ext = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "mp3";
+      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("account-audio").upload(path, file);
+      if (error) throw error;
+      try { await save({ data: { name: named.data, path } }); } catch (e) { await supabase.storage.from("account-audio").remove([path]); throw e; }
+      await m.refreshSaved(); setFile(null); setName(""); if (input.current) input.current.value = ""; setMsg("Audio Saved In Your Account.");
+    } catch (e) { setMsg(e instanceof Error ? e.message : "Audio Could Not Be Saved."); } finally { setBusy(false); }
+  };
   const [msg, setMsg] = useState("");
 
   const [offer, setOffer] = useState<{ file: File; name: string } | null>(null);
@@ -60,9 +76,10 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
       <p className="text-lg">Upload Background Music</p>
-      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="block max-w-full" />
+      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
       <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
-      <Button onClick={() => void upload()} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : "Save Music"}</Button>
+      <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : file ? "Save Your Audio" : "Upload Your Audio"}</Button>
+      {file && <p className="text-sm">Audio Uploaded.</p>}
       {offer && (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-label="Save Audio To Account" className="w-full max-w-sm space-y-4 bg-background p-5 text-center">
           <p className="text-base">Save "{offer.name}" In Your Account To Listen On Any Device?</p>

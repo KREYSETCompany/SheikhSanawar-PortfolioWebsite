@@ -1,3 +1,4 @@
+import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
@@ -82,6 +83,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           })}
         </nav>}
       </header>
+      <Extras />
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         <div className="min-w-0 flex-1">
