@@ -1,3 +1,4 @@
+import { PlacePicker } from "@/components/PlacePicker";
 import { IdHint } from "@/components/IdHint";
 import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
@@ -291,7 +292,7 @@ function SignIn() {
                     </select>
                   </Field>
                   <Field label="Country" icon={<Globe2 className="h-5 w-5" />}>
-                    <input aria-label="Country" placeholder="Country" className="field min-h-14 w-full pl-12 pr-4" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={100} autoComplete="country-name" required />
+                    <PlacePicker onChange={setCountry} />
                   </Field>
                 </>
               )}
