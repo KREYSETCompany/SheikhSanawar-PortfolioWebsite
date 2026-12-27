@@ -1,3 +1,5 @@
+import { loginWithId } from "@/lib/login.functions";
+import { FcGoogle } from "react-icons/fc";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, UserRound } from "lucide-react";
@@ -54,13 +56,15 @@ export function AccountSwitcher() {
             ))}
             <form className="space-y-2 pt-3" onSubmit={async (e) => {
               e.preventDefault();
-              const { error } = await supabase.auth.signInWithPassword({ email, password });
+              const { error } = await loginWithId({ data: { id: email, password } }).then((t) => supabase.auth.setSession(t)).catch((e: Error) => ({ error: e }));
               if (error) setMsg(error.message); else { setEmail(""); setPassword(""); setOpen(false); }
             }}>
-              <input data-preserve-case type="email" required aria-label="Email" placeholder="Email" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input data-preserve-case type="text" autoComplete="username" required aria-label="Username, Email, Or Phone Number" placeholder="Username, Email, Or Phone Number" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
               <input data-preserve-case type="password" required aria-label="Password" placeholder="Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
               <Button className="w-full rounded-full">Add Account</Button>
             </form>
+            <a href="/auth?mode=up" className="btn-3d mt-2 block rounded-full px-4 py-2 text-center">Log In Or Create An Account?</a>
+            <a href="/auth?mode=up" className="btn-3d mt-2 flex items-center justify-center gap-2 rounded-full px-4 py-2"><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</a>
             <Button variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}>Add With Google</Button>
             <p role="status" className="text-sm">{msg}</p>
             <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
