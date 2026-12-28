@@ -1,0 +1,70 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
+import { MessageCircleQuestion, Search, Send } from "lucide-react";
+import { Page } from "@/components/PageIntro";
+import { Button } from "@/components/ui/button";
+import { useAccount } from "@/lib/account";
+import { createQuestion, getQuestions } from "@/lib/community.functions";
+import { fullDate } from "@/lib/dates";
+
+export const Route = createFileRoute("/questions/")({
+  head: () => ({ meta: [
+    { title: "Questions And Answers — Sheikh Sanawar" },
+    { name: "description", content: "Ask Questions, Share Helpful Answers, And Learn With The Sheikh Sanawar Community." },
+    { name: "robots", content: "index, follow, max-image-preview:large" },
+    { property: "og:title", content: "Questions And Answers — Sheikh Sanawar" },
+    { property: "og:description", content: "Ask Questions And Share Helpful Answers With The Community." },
+  ]}),
+  component: QuestionsPage,
+});
+
+function QuestionsPage() {
+  const { user, ready } = useAccount();
+  const load = useServerFn(getQuestions);
+  const publish = useServerFn(createQuestion);
+  const navigate = useNavigate();
+  const { data = [], isLoading, error } = useQuery({ queryKey: ["questions"], queryFn: () => load() });
+  const [search, setSearch] = useState("");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return data.filter(item => !q || (item.title + " " + item.body).toLowerCase().includes(q));
+  }, [data, search]);
+  return <Page title="Questions And Answers">
+    <div className="mt-5 flex items-start gap-3 rounded-3xl border border-glass-edge bg-muted/40 p-5">
+      <MessageCircleQuestion className="mt-1 h-6 w-6 shrink-0" />
+      <div><h2 className="text-lg font-semibold">Ask. Answer. Learn.</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Post A Question Or Help Someone By Sharing What You Know. Keep Posts Clear, Useful, And Respectful.</p></div>
+    </div>
+    <div className="mt-6 flex flex-wrap items-center gap-3">
+      <label className="field flex min-w-[220px] flex-1 items-center gap-2 rounded-full px-4 py-3"><Search className="h-4 w-4 shrink-0"/><input aria-label="Search Questions" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Questions" className="w-full bg-transparent outline-none"/></label>
+      {user ? <Button type="button" onClick={()=>setShowForm(v=>!v)}><Send className="h-4 w-4"/>{showForm?"Close":"Ask A Question"}</Button> : <Button asChild><Link to="/auth">Sign In To Ask</Link></Button>}
+    </div>
+    {showForm && user && <form className="card-line mt-5 space-y-3 rounded-3xl p-5" onSubmit={async e=>{
+      e.preventDefault();setBusy(true);setMessage("");
+      try {const result=await publish({data:{title,body}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
+      catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Posted.");}
+      finally{setBusy(false);}
+    }}>
+      <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-4 py-3" value={title} onChange={e=>setTitle(e.target.value)} minLength={8} maxLength={180} required placeholder="What Would You Like To Know?"/></label>
+      <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={10} maxLength={12000} required placeholder="Add The Details That Will Help Others Answer."/></label>
+      {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
+      <Button type="submit" disabled={busy}>{busy?"Posting...":"Post Question"}</Button>
+    </form>}
+    <div className="mt-8 space-y-3">
+      {isLoading&&<p>Loading Questions...</p>}
+      {error&&<p role="alert" className="text-destructive">Questions Could Not Be Loaded. Please Try Again.</p>}
+      {!isLoading&&visible.map(item=><Link key={item.id} to="/questions/$slug" params={{slug:item.slug}} className="card-line block rounded-3xl p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
+        <h2 className="text-lg font-semibold leading-snug">{item.title}</h2>
+        <p className="mt-2 line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">{item.body}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{item.author?.name||item.author?.username||"Community Member"} · {fullDate(item.created_at)}</span><span>{item.answer_count} {item.answer_count===1?"Answer":"Answers"}</span></div>
+      </Link>)}
+      {!isLoading&&visible.length===0&&<div className="card-line rounded-3xl px-6 py-10 text-center"><MessageCircleQuestion className="mx-auto h-8 w-8"/><p className="mt-3 text-lg">{search?"No Questions Match Your Search.":"No Questions Yet. You Can Start The First Discussion."}</p></div>}
+    </div>
+  </Page>;
+}
