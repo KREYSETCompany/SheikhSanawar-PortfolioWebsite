@@ -42,6 +42,9 @@ create table if not exists public.user_preferences (
  updated_at timestamptz not null default now()
 );
 alter table public.user_preferences enable row level security;
+grant select,insert,update,delete on public.user_preferences to authenticated;
+grant select,insert on public.content_reports to authenticated;
+grant select,insert on public.content_engagement to authenticated;
 drop policy if exists "Users manage own preferences" on public.user_preferences;
 create policy "Users manage own preferences" on public.user_preferences for all to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
 
