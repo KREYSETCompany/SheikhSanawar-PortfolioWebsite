@@ -20,6 +20,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
+import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -84,6 +85,11 @@ const StayConnectedRoute = StayConnectedRouteImport.update({
   path: '/stay-connected',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VersionsRoute = VersionsRouteImport.update({
+  id: '/versions',
+  path: '/versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVentrazeRoute = ApiVentrazeRouteImport.update({
   id: '/api/ventraze',
   path: '/api/ventraze',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/versions': typeof VersionsRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/versions': typeof VersionsRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/versions': typeof VersionsRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/versions'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/versions'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/versions'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
+  VersionsRoute: typeof VersionsRoute
   ApiVentrazeRoute: typeof ApiVentrazeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   LegalCommunityGuidelinesRoute: typeof LegalCommunityGuidelinesRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StayConnectedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/versions': {
+      id: '/versions'
+      path: '/versions'
+      fullPath: '/versions'
+      preLoaderRoute: typeof VersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/ventraze': {
       id: '/api/ventraze'
       path: '/api/ventraze'
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,
+  VersionsRoute: VersionsRoute,
   ApiVentrazeRoute: ApiVentrazeRoute,
   BlogSlugRoute: BlogSlugRoute,
   LegalCommunityGuidelinesRoute: LegalCommunityGuidelinesRoute,
