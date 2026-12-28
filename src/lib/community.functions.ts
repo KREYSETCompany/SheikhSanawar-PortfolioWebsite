@@ -57,3 +57,30 @@ export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unk
  return {...profile,posts};
 });
 export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100');const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
+
+export type QuestionSummary = { id:string; slug:string; title:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
+export type QuestionAnswer = { id:string; question_id:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null };
+export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise<QuestionSummary[]>=>{
+ const rows=await api('/rest/v1/questions?select=id,slug,title,body,created_at,updated_at,author_id&order=created_at.desc&limit=200');
+ const counts=await api('/rest/v1/question_answers?select=question_id&limit=2000');
+ const countMap=new Map<string,number>();for(const row of counts as {question_id:string}[])countMap.set(row.question_id,(countMap.get(row.question_id)||0)+1);
+ return Promise.all((rows as Omit<QuestionSummary,'author'|'answer_count'>[]).map(async q=>({...q,author:await publicProfile(q.author_id),answer_count:countMap.get(q.id)||0})));
+});
+export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({slug:z.string().regex(/^[a-z0-9-]{1,140}$/)}).parse(v)).handler(async({data}):Promise<(QuestionSummary&{answers:QuestionAnswer[]})|null>=>{
+ const rows=await api(`/rest/v1/questions?slug=eq.${encodeURIComponent(data.slug)}&select=id,slug,title,body,created_at,updated_at,author_id&limit=1`);
+ const q=rows[0] as Omit<QuestionSummary,'author'|'answer_count'>|undefined;if(!q)return null;
+ const answers=await api(`/rest/v1/question_answers?question_id=eq.${q.id}&select=id,question_id,body,created_at,updated_at,author_id&order=created_at.asc`);
+ return {...q,author:await publicProfile(q.author_id),answer_count:answers.length,answers:await Promise.all((answers as Omit<QuestionAnswer,'author'>[]).map(async a=>({...a,author:await publicProfile(a.author_id)})))};
+});
+export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
+ const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,author_id:u.id},u.token);return {slug,id:rows[0].id};
+});
+export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();const rows=await api('/rest/v1/question_answers','POST',{question_id:data.questionId,body:data.body,author_id:u.id},u.token);return {id:rows[0].id};
+});
+export const ensureSiteUpdate=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({version:z.string().min(1).max(30),title:z.string().min(1).max(160),message:z.string().min(1).max(2000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();if(u.id!=='a30f2156-5ded-4d60-8604-b2a24f48d57d')throw new Error('Not Allowed.');
+ const found=await api(`/rest/v1/site_updates?version=eq.${encodeURIComponent(data.version)}&select=id&limit=1`,'GET',undefined,u.token);if(found.length)return {created:false};
+ await api('/rest/v1/site_updates','POST',data,u.token);return {created:true};
+});
