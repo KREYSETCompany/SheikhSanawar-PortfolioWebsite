@@ -77,6 +77,6 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     { p: "I Want GamerOwlen To Become A Known Content Creator And Gamer With An International Audience." },
     { p: "I Also Want To Grow KREYSET Into A Global Technology Company Building Products In Software, Artificial Intelligence, Digital Products, Gaming, E-Commerce, Developer Tools, And Cloud Computing." },
     { p: "My Long-Term Goal Is To Build Useful Technology For Everyday Life And Give Users More Freedom And Control Over Their Data." },
-    { p: "I Keep Developing My Ideas And Working Towards These Goals Through GamerOwlen And KREYSET." },
+    { p: "I Keep Developing My Ideas And Working Towards These Goals Through GamerOwlen And KREYSET. I Also Want To Improve My Communication, Planning, And Technical Skills. Building A Company And Creating Content Takes Time, Practice, And Patience. I Will Learn From My Work, Listen To Useful Feedback, And Make Changes When Needed. My Main Focus Is To Build Helpful Projects And Keep Moving Forward Daily." },
   ]},
 ];
