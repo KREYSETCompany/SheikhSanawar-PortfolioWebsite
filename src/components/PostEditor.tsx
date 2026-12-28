@@ -7,7 +7,7 @@ import { useAccount } from "@/lib/account";
 import { updatePost } from "@/lib/community.functions";
 import { parseHashtags } from "@/lib/community-schemas";
 
-type EditablePost = { id: string; title: string; body: string; code: string; tags: string[]; author_id: string | null };
+type EditablePost = { id: string; slug: string; title: string; body: string; code: string; tags: string[]; author_id: string | null };
 export function PostEditor({ post }: { post: EditablePost }) {
   const { user } = useAccount();
   const save = useServerFn(updatePost);
