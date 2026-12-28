@@ -5,9 +5,10 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState } from 'react';
-import { Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
+import { Activity, Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
+import { ActivityPanel } from '@/components/ActivityPanel';
 import { FriendsPanel } from '@/components/FriendsPanel';
 import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
@@ -94,6 +95,7 @@ function AccountPage() {
 
           <Tabs defaultValue="profile" className="mt-7">
             <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl p-1">
+              <TabsTrigger value="activity" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Activity className="h-4 w-4"/><span>Activity</span></TabsTrigger>
               <TabsTrigger value="profile" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UserRound className="h-4 w-4" /><span>Profile</span></TabsTrigger>
               <TabsTrigger value="friends" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UsersRound className="h-4 w-4" /><span>Friends & Contacts</span></TabsTrigger>
               <TabsTrigger value="security" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
@@ -110,6 +112,7 @@ function AccountPage() {
                 onSaved={async () => { await profileQuery.refetch(); await cache.invalidateQueries({ queryKey: ['members'] }); await cache.invalidateQueries({ queryKey: ['pinned-profiles'] }); }}
               />
             </TabsContent>
+            <TabsContent value="activity" className="mt-5"><ActivityPanel /></TabsContent>
             <TabsContent value="credits" className="mt-5">
               <div className="card-line space-y-2 rounded-3xl p-6 text-center">
                 <p className="text-2xl font-semibold">Sheikh Sanawar</p>
