@@ -7,6 +7,7 @@ import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { PostMedia } from "@/components/PostMedia";
 import { PostSocial } from "@/components/PostSocial";
 import { PostEditor } from "@/components/PostEditor";
+import { ContentEngagement } from "@/components/ContentEngagement";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context, params }) => {
@@ -57,7 +58,7 @@ function Post() {
   const { data: post } = useSuspenseQuery(blogPostQuery(slug));
   if (!post) return null;
   return (
-    <article className="mx-auto max-w-3xl px-[1.15rem] pt-10">
+    <article className="mx-auto max-w-3xl px-[1.15rem] pt-10"><ContentEngagement type="post" id={post.id} />
       <Link to="/blog" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Blog</Link>
       <div className="mt-8"><ProfileIdentity profile={post.author} /></div>
       <p className="mt-6 text-sm">{fullDate(post.published_at)} · {post.category}</p>
