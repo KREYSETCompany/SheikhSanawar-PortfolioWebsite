@@ -25,8 +25,9 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary" },
-        ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
+        ...(loaderData ? [{ name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" }] : [{ name: "robots", content: "noindex" }]),
       ],
+      scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title, description: desc, datePublished: loaderData.published_at, author: { "@type": "Person", name: loaderData.author?.name || loaderData.author?.username } }).replace(/</g, "\\u003c") }] : [],
     };
   },
   component: Post,

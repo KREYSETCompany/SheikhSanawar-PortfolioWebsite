@@ -1,3 +1,4 @@
+import { UpdateNotice } from '@/components/Versions';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -44,6 +45,7 @@ function Notifications() {
 
   return (
     <Page title="Notifications">
+      <UpdateNotice />
       {!ready ? null : !user ? (
         <div className="card-line mt-10 rounded-[1.6rem] px-7 py-10 text-center">
           <Bell className="mx-auto h-8 w-8" />
