@@ -161,5 +161,5 @@ export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>
  const u=await auth();const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;
 });
 export const saveUserPreferences=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({palette:z.enum(['default','ocean','forest','sunset','mono']),animations:z.boolean(),background_animations:z.boolean(),wallpaper:z.enum(['default','soft-grid','stars','gradient']),country:z.string().max(80).nullable(),state:z.string().max(80).nullable(),city:z.string().max(80).nullable(),gender:z.string().max(40).nullable()}).parse(v)).handler(async({data})=>{
- const u=await auth();await api('/rest/v1/user_preferences','POST',{...data,user_id:u.id,updated_at:new Date().toISOString()},{...u.token,Prefer:'resolution=merge-duplicates,return=minimal'});return {ok:true};
+ const u=await auth();const existing=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(existing[0])await api(`/rest/v1/user_preferences?user_id=eq.${u.id}`,'PATCH',{...data,updated_at:new Date().toISOString()},u.token);else await api('/rest/v1/user_preferences','POST',{...data,user_id:u.id},u.token);return {ok:true};
 });
