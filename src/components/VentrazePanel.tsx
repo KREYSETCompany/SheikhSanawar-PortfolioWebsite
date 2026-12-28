@@ -55,16 +55,19 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
             </ConversationEmptyState>
           ) : messages.map((m) => (
             <Message key={m.id} from={m.role}>
-              <MessageContent className="text-base group-[.is-user]:rounded-2xl group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
+              <div className="flex max-w-full flex-col gap-2">
                 {m.parts.map((p, i) => p.type === "text"
-                  ? (m.role === "assistant" ? <MessageResponse key={i}>{p.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{p.text}</p>)
+                  ? <MessageContent key={i} className="text-base group-[.is-user]:rounded-2xl group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">{m.role === "assistant" ? <MessageResponse>{p.text}</MessageResponse> : <p className="whitespace-pre-wrap">{p.text}</p>}</MessageContent>
                   : p.type === "tool-create_image"
-                    ? (p.state === "output-available" && p.output && typeof p.output === "object" && "image" in p.output
-                      ? <a key={i} href={String(p.output.image)} download="ventraze-image.png"><img src={String(p.output.image)} alt="Image Created By Ventraze - AI!" className="mt-2 w-full rounded-2xl" /></a>
-                      : p.state === "output-available" || p.state === "output-error" ? <p key={i} className="text-sm text-destructive">{p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Safety/.test(String(p.output.error)) ? "This Image Was Blocked By The Safety Filter. Try A Different Description." : p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Credits|Busy/.test(String(p.output.error)) ? String(p.output.error) : "The Image Could Not Be Created."}</p>
-                      : <Shimmer key={i} className="text-sm">Creating Image...</Shimmer>)
+                    ? <div key={i} className="w-full rounded-2xl border border-glass-edge bg-card p-2">
+                      <p className="px-2 pb-2 text-xs font-medium text-muted-foreground">Generated Media</p>
+                      {p.state === "output-available" && p.output && typeof p.output === "object" && "image" in p.output
+                        ? <a href={String(p.output.image)} download="ventraze-image.png"><img src={String(p.output.image)} alt="Image Created By Ventraze - AI!" className="w-full rounded-xl" /></a>
+                        : p.state === "output-available" || p.state === "output-error" ? <p className="px-2 py-3 text-sm text-destructive">{p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Safety/.test(String(p.output.error)) ? "This Image Was Blocked By The Safety Filter. Try A Different Description." : p.state === "output-available" && p.output && typeof p.output === "object" && "error" in p.output && /Credits|Busy/.test(String(p.output.error)) ? String(p.output.error) : "The Image Could Not Be Created."}</p>
+                        : <Shimmer className="px-2 py-3 text-sm">Creating Image...</Shimmer>}
+                    </div>
                     : null)}
-              </MessageContent>
+              </div>
             </Message>
           ))}
           {status === "submitted" && <Shimmer className="text-sm">Thinking...</Shimmer>}
