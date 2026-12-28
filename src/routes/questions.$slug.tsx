@@ -36,7 +36,7 @@ export const Route = createFileRoute("/questions/$slug")({
 
 function QuestionPage(){
  const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
- const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);
  const isOwnQuestion=!!user&&user.id===q.author_id;
  return <Page title="Community Question"><ContentEngagement type="question" id={q.id} />
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
@@ -52,11 +52,17 @@ function QuestionPage(){
   </section>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Write An Answer</h2>
-   {!ready?null:!user?<p className="mt-3 text-sm text-muted-foreground">Sign In To Share An Answer. <Link to="/auth" className="underline">Sign In</Link></p>:isOwnQuestion?<p className="mt-3 text-sm text-muted-foreground">You Cannot Answer Your Own Question. Other Community Members Can Share Answers.</p>:<form className="mt-4 space-y-3" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{await answer({data:{questionId:q.id,body}});setBody("");await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Answer Could Not Be Posted.");}finally{setBusy(false);}}}>
-    <textarea className="field min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={2} maxLength={8000} required placeholder="Write A Clear And Helpful Answer."/>
-    {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
-    <Button type="submit" disabled={busy}><Send className="h-4 w-4"/>{busy?"Posting...":"Post Answer"}</Button>
-   </form>}
+   {!ready?null:!user?<p className="mt-3 text-sm text-muted-foreground">Sign In To Share An Answer. <Link to="/auth" className="underline">Sign In</Link></p>:isOwnQuestion?<p className="mt-3 text-sm text-muted-foreground">You Cannot Answer Your Own Question. Other Community Members Can Share Answers.</p>:<>
+    <Button className="mt-4" onClick={()=>setShowComposer(true)}><Send className="h-4 w-4"/>Write An Answer</Button>
+    {showComposer&&<form className="fixed inset-0 z-[70] overflow-y-auto bg-background p-5 sm:p-10" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{await answer({data:{questionId:q.id,body}});setBody("");setShowComposer(false);await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Answer Could Not Be Posted.");}finally{setBusy(false);}}}>
+     <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3"><h2 className="text-xl font-semibold">Write Your Answer</h2><Button type="button" variant="ghost" onClick={()=>setShowComposer(false)}>Close</Button></div>
+     <div className="mx-auto mt-5 w-full max-w-3xl space-y-3"><p className="text-sm text-muted-foreground">{q.title}</p>
+      <textarea autoFocus className="field min-h-[55vh] w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={2} maxLength={8000} required placeholder="Write A Clear And Helpful Answer."/>
+      {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
+      <Button type="submit" disabled={busy}><Send className="h-4 w-4"/>{busy?"Posting...":"Post Answer"}</Button>
+     </div>
+    </form>}
+   </>}
   </section>
  </Page>;
 }
