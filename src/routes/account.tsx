@@ -5,7 +5,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState } from 'react';
-import { KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
+import { Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
 import { FriendsPanel } from '@/components/FriendsPanel';
@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
 import { useAccount } from '@/lib/account';
-import { getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
+import { getDeveloperAccess, getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
 import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
@@ -38,8 +38,10 @@ function AccountPage() {
   const cache = useQueryClient();
   const navigate = useNavigate();
   const loadAdminAccess = useServerFn(getAdminAccess);
+  const loadDeveloperAccess = useServerFn(getDeveloperAccess);
   useAccountRealtime(user?.id);
   const adminQuery = useQuery({ queryKey: ['admin-access', user?.id], queryFn: () => loadAdminAccess(), enabled: !!user });
+  const developerQuery = useQuery({ queryKey: ['developer-settings-access', user?.id], queryFn: () => loadDeveloperAccess(), enabled: !!user });
   const profileQuery = useQuery({
     queryKey: ['account-profile', user?.id],
     queryFn: () => user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null),
@@ -98,6 +100,7 @@ function AccountPage() {
               <TabsTrigger value="audio" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
               <TabsTrigger value="ventraze" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Bot className="h-4 w-4" /><span>Ventraze - AI!</span></TabsTrigger>
               <TabsTrigger value="credits" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Award className="h-4 w-4" /><span>Credits</span></TabsTrigger>
+              {developerQuery.data?.allowed && <TabsTrigger value="developer" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Code2 className="h-4 w-4" /><span>Developer Settings</span></TabsTrigger>}
               {adminQuery.data?.allowed && <TabsTrigger value="admin" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><ShieldCheck className="h-4 w-4" /><span>Admin</span></TabsTrigger>}
             </TabsList>
             <TabsContent value="profile" className="mt-5">
@@ -134,6 +137,7 @@ function AccountPage() {
                 <AccountAudios part="list" />
               </section>
             </TabsContent>
+            {developerQuery.data?.allowed && <TabsContent value="developer" className="mt-5"><section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7"><h2 className="flex items-center gap-3 text-xl font-semibold"><Code2 className="h-5 w-5" />Developer Settings</h2><p className="text-sm text-muted-foreground">Restricted Developer Area. Access Is Verified On The Server Against The Approved Account List.</p><div className="rounded-xl border border-glass-edge p-4"><p className="font-medium">Access Status: Approved</p><p className="mt-1 text-sm text-muted-foreground">Your Account Has Permission To Access Developer Settings. Visual Customisation, Animation, Wallpaper, And Profile-Location Controls Are Not Yet Connected.</p></div></section></TabsContent>}
             {adminQuery.data?.allowed && <TabsContent value="admin" className="mt-5"><AdminPanel /></TabsContent>}
           </Tabs>
         </>
