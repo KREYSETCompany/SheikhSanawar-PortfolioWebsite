@@ -10,6 +10,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
 import { Intro } from "./Intro";
+import { Hotboard } from "./Hotboard";
 import { Ventraze } from "./Ventraze";
 
 const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
