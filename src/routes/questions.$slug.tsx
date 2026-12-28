@@ -9,6 +9,7 @@ import { useAccount } from "@/lib/account";
 import { createAnswer, getQuestion } from "@/lib/community.functions";
 import { fullDate } from "@/lib/dates";
 import { ContentEngagement } from "@/components/ContentEngagement";
+import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/questions/$slug")({
   loader: async ({params}) => {
@@ -45,10 +46,11 @@ function QuestionPage(){
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
    <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
+   <div className="mt-2"><ReportContent type="question" id={q.id}/></div>
   </article>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Answers</h2>
-   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article key={a.id} className="card-line rounded-2xl p-5"><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p></article>)}</div>}
+   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article key={a.id} className="card-line rounded-2xl p-5"><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div></article>)}</div>}
   </section>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Write An Answer</h2>
