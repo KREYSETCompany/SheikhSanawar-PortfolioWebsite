@@ -94,7 +94,16 @@ export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:un
  const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,author_id:u.id},u.token);return {slug,id:rows[0].id};
 });
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
- const u=await auth();const rows=await api('/rest/v1/question_answers','POST',{question_id:data.questionId,body:data.body,author_id:u.id},u.token);return {id:rows[0].id};
+ const u=await auth();
+ const question=await api(`/rest/v1/questions?id=eq.${data.questionId}&select=author_id&limit=1`,'GET',undefined,u.token);
+ if(!question[0])throw new Error('This Question Could Not Be Found.');
+ if(question[0].author_id===u.id)throw new Error('You Cannot Answer Your Own Question. Other Community Members Can Answer It.');
+ const rows=await api('/rest/v1/question_answers','POST',{question_id:data.questionId,body:data.body,author_id:u.id},u.token);return {id:rows[0].id};
+});
+export const getDeveloperAccess=createServerFn({method:'GET'}).handler(async()=>{
+ const u=await auth();
+ const rows=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);
+ return {allowed:Array.isArray(rows)&&rows.length===1};
 });
 export const ensureSiteUpdate=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({version:z.string().min(1).max(30),title:z.string().min(1).max(160),message:z.string().min(1).max(2000)}).parse(v)).handler(async({data})=>{
  const u=await auth();if(u.id!=='a30f2156-5ded-4d60-8604-b2a24f48d57d')throw new Error('Not Allowed.');
