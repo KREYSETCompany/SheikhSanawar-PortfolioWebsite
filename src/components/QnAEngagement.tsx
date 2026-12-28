@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Heart, MessageCircle, Send, Trash2 } from "lucide-react";
@@ -13,7 +13,7 @@ export function QnAEngagement({type,id}:{type:"question"|"answer";id:string}){
  const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
  const likes=query.data?.likes||[],comments=query.data?.comments||[],liked=!!user&&likes.includes(user.id);
  async function toggleLike(){if(!user)return;setBusy(true);setError("");try{await like({data:{type,id,remove:liked}});await query.refetch();}catch(e){setError(e instanceof Error?e.message:"Could Not Update Like.");}finally{setBusy(false);}}
- async function submit(e:React.FormEvent){e.preventDefault();if(!user)return;setBusy(true);setError("");try{await add({data:{type,id,body}});setBody("");await query.refetch();}catch(e){setError(e instanceof Error?e.message:"Could Not Add Comment.");}finally{setBusy(false);}}
+ async function submit(e:FormEvent){e.preventDefault();if(!user)return;setBusy(true);setError("");try{await add({data:{type,id,body}});setBody("");await query.refetch();}catch(e){setError(e instanceof Error?e.message:"Could Not Add Comment.");}finally{setBusy(false);}}
  async function del(commentId:string){setBusy(true);try{await remove({data:{id:commentId}});await query.refetch();}catch(e){setError(e instanceof Error?e.message:"Could Not Delete Comment.");}finally{setBusy(false);}}
  return <section className="mt-4 border-t border-glass-edge pt-3">
   <div className="flex flex-wrap items-center gap-3"><Button size="sm" variant="outline" disabled={!user||busy} aria-pressed={liked} onClick={()=>void toggleLike()}><Heart className={liked?"mr-1 h-4 w-4 fill-current":"mr-1 h-4 w-4"}/>{likes.length} Likes</Button><span className="inline-flex items-center gap-1 text-sm text-muted-foreground"><MessageCircle className="h-4 w-4"/>{comments.length} Comments</span></div>
