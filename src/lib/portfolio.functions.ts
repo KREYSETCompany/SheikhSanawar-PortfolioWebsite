@@ -27,7 +27,7 @@ export const getGallery = createServerFn({ method: "GET" }).handler(async (): Pr
 });
 
 export const contactSchema = z.object({
-  category: z.enum(["WorkWithKREYSET", "WorkWithOwlen", "Inquiries"]),
+  category: z.enum(["WorkWithKREYSET", "WorkWithOwlen", "Inquiries", "Email", "Help", "Support"]),
   name: z.string().trim().min(1, "Please Enter Your Name").max(100),
   email: z.string().trim().email("Please Enter A Valid Email").max(255),
   message: z.string().trim().min(1, "Please Write A Message").max(2000),
@@ -40,7 +40,8 @@ export const sendMessage = createServerFn({ method: "POST" })
     const res = await fetch(`${url}/rest/v1/contact_messages`, {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify(data),
+      // The Database Allows Three Categories, So The Others Are Saved As Inquiries With A Tag.
+      body: JSON.stringify(["Email", "Help", "Support"].includes(data.category) ? { ...data, category: "Inquiries", message: `[${data.category}] ${data.message}`.slice(0, 2000) } : data),
     });
     if (!res.ok) return { ok: false as const };
     return { ok: true as const };
