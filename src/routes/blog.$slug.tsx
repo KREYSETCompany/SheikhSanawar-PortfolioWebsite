@@ -8,6 +8,7 @@ import { PostMedia } from "@/components/PostMedia";
 import { PostSocial } from "@/components/PostSocial";
 import { PostEditor } from "@/components/PostEditor";
 import { ContentEngagement } from "@/components/ContentEngagement";
+import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context, params }) => {
@@ -75,6 +76,7 @@ function Post() {
       )}
       <PostEditor post={post} />
       <PostSocial postId={post.id} />
+      <div className="mt-3"><ReportContent type="post" id={post.id}/></div>
     </article>
   );
 }
