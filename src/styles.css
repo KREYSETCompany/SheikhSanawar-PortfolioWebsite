@@ -517,3 +517,8 @@ html:not(.hc) :is([role="dialog"], [data-radix-popper-content-wrapper] > *) { ba
 .note-card:hover { transform: translateY(-2px); }
 li.note-card > * > div:first-child > svg, li.note-card > div > svg:first-child { width: 2.5rem; height: 2.5rem; padding: .6rem; border-radius: 999px; background: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .note-card, .note-card:hover { transition: none; transform: none; } }
+
+/* Film Reel Intro */
+.reel { padding-inline: 18vw; animation: reel 6s ease-in-out forwards; }
+@keyframes reel { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100vw)); } }
+.reel-holes { height: 14px; background: repeating-linear-gradient(90deg, transparent 0 12px, #eee 12px 26px, transparent 26px 38px); }
