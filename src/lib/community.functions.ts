@@ -133,7 +133,7 @@ export const deleteMyActivity=createServerFn({method:'POST'}).inputValidator((v:
  if(data.type==='post') await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);
  if(data.type==='question'){
   const rows=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'GET',undefined,u.token);
-  if(rows[0]){await api(`/rest/v1/question_answers?question_id=eq.${data.id}`,'DELETE',undefined,u.token);await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);}
+  if(rows[0])await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);
  }
  if(data.type==='answer') await api(`/rest/v1/question_answers?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);
  if(data.type==='comment') await api(`/rest/v1/post_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);
