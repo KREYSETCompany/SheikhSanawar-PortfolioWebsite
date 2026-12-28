@@ -114,18 +114,20 @@ export const ensureSiteUpdate=createServerFn({method:'POST'}).inputValidator((v:
 export type ActivityItem = {id:string;type:'post'|'question'|'answer'|'comment';title:string;body:string;slug?:string;created_at:string;parent_id?:string};
 export const getMyActivity=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
- const [posts,questions,answers,comments]=await Promise.all([
+ const [posts,questions,answers,comments,qnaComments]=await Promise.all([
   api(`/rest/v1/blog_posts?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
   api(`/rest/v1/questions?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
   api(`/rest/v1/question_answers?author_id=eq.${u.id}&select=id,question_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+  api(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
+  api(`/rest/v1/content_comments?user_id=eq.${u.id}&select=id,content_type,content_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
  ]);
  const answerItems=await Promise.all((answers as {id:string;question_id:string;body:string;created_at:string}[]).map(async a=>{const q=await api(`/rest/v1/questions?id=eq.${a.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'answer' as const,title:q[0]?.title||'Answer',body:a.body,slug:q[0]?.slug,created_at:a.created_at,parent_id:a.question_id};}));
  const commentItems=await Promise.all((comments as {id:string;post_id:string;body:string;created_at:string}[]).map(async a=>{const p=await api(`/rest/v1/blog_posts?id=eq.${a.post_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'comment' as const,title:p[0]?.title||'Comment',body:a.body,slug:p[0]?.slug,created_at:a.created_at,parent_id:a.post_id};}));
+ const qnaCommentItems=await Promise.all((qnaComments as {id:string;content_type:string;content_id:string;body:string;created_at:string}[]).map(async a=>{const table=a.content_type==='question'?'questions':'question_answers';const target=await api(`/rest/v1/${table}?id=eq.${a.content_id}&select=question_id&limit=1`,'GET',undefined,u.token);const questionId=a.content_type==='question'?a.content_id:target[0]?.question_id;const q=questionId?await api(`/rest/v1/questions?id=eq.${questionId}&select=slug,title&limit=1`,'GET',undefined,u.token):[];return {id:a.id,type:'comment' as const,title:q[0]?.title||'Q&A Comment',body:a.body,slug:q[0]?.slug,created_at:a.created_at,parent_id:a.content_id};}));
  return [
   ...(posts as {id:string;slug:string;title:string;body:string;created_at:string}[]).map(x=>({...x,type:'post' as const})),
   ...(questions as {id:string;slug:string;title:string;body:string;created_at:string}[]).map(x=>({...x,type:'question' as const})),
-  ...answerItems,...commentItems
+  ...answerItems,...commentItems,...qnaCommentItems
  ].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
 });
 export const deleteMyActivity=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),type:z.enum(['post','question','answer','comment'])}).parse(v)).handler(async({data})=>{
@@ -136,7 +138,10 @@ export const deleteMyActivity=createServerFn({method:'POST'}).inputValidator((v:
   if(rows[0])await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);
  }
  if(data.type==='answer') await api(`/rest/v1/question_answers?id=eq.${data.id}&author_id=eq.${u.id}`,'DELETE',undefined,u.token);
- if(data.type==='comment') await api(`/rest/v1/post_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);
+ if(data.type==='comment'){
+  await api(`/rest/v1/post_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);
+  await api(`/rest/v1/content_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);
+ }
  return {ok:true};
 });
 export const updateMyAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
@@ -150,7 +155,8 @@ export const updateMyQuestion=createServerFn({method:'POST'}).inputValidator((v:
 export const reportCommunityContent=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer','comment']),id:z.string().uuid(),reason:z.string().trim().min(5).max(1000)}).parse(v)).handler(async({data})=>{
  const u=await auth();
  const table=data.type==='post'?'blog_posts':data.type==='question'?'questions':data.type==='answer'?'question_answers':'post_comments';
- const found=await api(`/rest/v1/${table}?id=eq.${data.id}&select=id&limit=1`,'GET',undefined,u.token);
+ let found=await api(`/rest/v1/${table}?id=eq.${data.id}&select=id&limit=1`,'GET',undefined,u.token);
+ if(data.type==='comment'&&!found[0])found=await api(`/rest/v1/content_comments?id=eq.${data.id}&select=id&limit=1`,'GET',undefined,u.token);
  if(!found[0])throw new Error('The Reported Content Could Not Be Found.');
  await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
 });
