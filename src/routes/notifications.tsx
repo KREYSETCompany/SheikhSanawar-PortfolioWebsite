@@ -3,7 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect } from 'react';
-import { Bell, Heart, MessageCircle, Phone, ShieldAlert, UserCheck, UserPlus, Video } from 'lucide-react';
+import { Bell, Heart, MessageCircle, Phone, ShieldAlert, UserCheck, UserPlus, Video, Sparkles } from 'lucide-react';
 import { Page } from '@/components/PageIntro';
 import { ProfileIdentity } from '@/components/ProfileIdentity';
 import { useAccount } from '@/lib/account';
@@ -26,9 +26,9 @@ export const Route = createFileRoute('/notifications')({
 const text: Record<Notice['kind'], string> = {
   like: 'Liked Your Post.', comment: 'Commented On Your Post.',
   friend_request: 'Sent You A Friend Request.', friend_accepted: 'Accepted Your Friend Request.',
-  message: 'Sent You A Message.', call: 'Started A Call.', moderation: 'Community Moderation Update.',
+  message: 'Sent You A Message.', call: 'Started A Call.', moderation: 'Community Moderation Update.', site_update: 'A New Website Update Is Available.',
 };
-const icons = { like: Heart, comment: MessageCircle, friend_request: UserPlus, friend_accepted: UserCheck, message: MessageCircle, call: Phone, moderation: ShieldAlert };
+const icons = { like: Heart, comment: MessageCircle, friend_request: UserPlus, friend_accepted: UserCheck, message: MessageCircle, call: Phone, moderation: ShieldAlert, site_update: Sparkles };
 
 function Notifications() {
   const { user, ready } = useAccount();
@@ -61,7 +61,7 @@ function Notifications() {
             const content = <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-glass-edge bg-muted"><Icon className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1">
-                <ProfileIdentity profile={notice.actor} />
+                {notice.kind === 'site_update' ? <p className="font-semibold">Website Update</p> : <ProfileIdentity profile={notice.actor} />}
                 <p className="mt-3 text-base">{notice.message || text[notice.kind]}{notice.post_title ? ` ${notice.post_title}` : ''}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{fullDate(notice.created_at)}</p>
               </div>
@@ -69,7 +69,7 @@ function Notifications() {
             </div>;
             return (
               <li key={notice.id} className={`card-line note-card ${notice.read ? '' : 'border-gold/60 bg-muted'}`}>
-                {notice.post_slug ? <Link to="/blog/$slug" params={{ slug: notice.post_slug }} className="block">{content}</Link> : <Link to="/account" className="block">{content}</Link>}
+                {notice.post_slug ? <Link to="/blog/$slug" params={{ slug: notice.post_slug }} className="block">{content}</Link> : notice.kind === 'site_update' ? <Link to="/" className="block">{content}</Link> : <Link to="/account" className="block">{content}</Link>}
               </li>
             );
           })}
