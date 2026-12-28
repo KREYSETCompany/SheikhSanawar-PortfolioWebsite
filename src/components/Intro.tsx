@@ -1,37 +1,59 @@
 import { useEffect, useRef, useState } from "react";
+import { getGallery } from "@/lib/portfolio.functions";
 
-/** Full-Screen Intro On The First Visit Only. Double-Tap Or Double-Click Skips It. */
+const ORDER = ["childhood in red", "memory 17", "everyday", "navy shirt", "black shirt", "red jacket", "black and white", "signature look", "white polo"];
+
+/** Film Reel, Then A Glass Title Card. First Visit Only. Double Tap, Double Click Or Double Space Skips. */
 export function Intro() {
-  const [gone, setGone] = useState(false);
+  const [show, setShow] = useState(false);
+  const [card, setCard] = useState(false);
+  const [photos, setPhotos] = useState<string[]>([]);
   const last = useRef(0);
+  const skip = () => setShow(false);
+  const tap = () => { if (Date.now() - last.current < 400) skip(); last.current = Date.now(); };
+
   useEffect(() => {
     try {
-      if (localStorage.getItem("ss-intro-seen")) { setGone(true); return; }
+      if (localStorage.getItem("ss-intro-seen")) return;
       localStorage.setItem("ss-intro-seen", "1");
-    } catch { /* storage blocked */ }
-    const t = setTimeout(() => setGone(true), 3300);
-  useEffect(() => {
-    let last = 0;
-    const key = (e: KeyboardEvent) => { if (e.code !== "Space") return; e.preventDefault(); if (Date.now() - last < 500) setGone(true); last = Date.now(); };
-    if (!gone) window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [gone]);
-    return () => clearTimeout(t);
+    } catch { /* Storage Is Blocked */ }
+    setShow(true);
+    getGallery().then((items) => setPhotos(ORDER.flatMap((t) => items.find((i) => i.title.trim().toLowerCase() === t)?.image_url ?? []))).catch(() => setCard(true));
   }, []);
-  if (gone) return null;
-  const tap = () => {
-    const now = Date.now();
-    if (now - last.current < 350) setGone(true);
-    last.current = now;
-  };
+
+  useEffect(() => {
+    if (!show) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = setTimeout(() => setCard(true), still ? 0 : 6000);
+    const b = setTimeout(skip, still ? 3000 : 10500);
+    let pressed = 0;
+    const key = (e: KeyboardEvent) => { if (e.code !== "Space") return; e.preventDefault(); if (Date.now() - pressed < 500) skip(); pressed = Date.now(); };
+    window.addEventListener("keydown", key);
+    return () => { clearTimeout(a); clearTimeout(b); window.removeEventListener("keydown", key); };
+  }, [show]);
+
+  if (!show) return null;
   return (
-    <div className="intro fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 text-center"
-      onClick={tap} onDoubleClick={() => setGone(true)} onTouchEnd={(e) => { const el = e.currentTarget, now = Date.now(); if (now - Number(el.dataset["tap"] || 0) < 400) setGone(true); el.dataset["tap"] = String(now); }} aria-hidden="true">
-      <p className="intro-name font-serif text-5xl font-bold tracking-tight md:text-7xl">Sheikh Sanawar</p>
-      <p className="intro-sub mt-4 text-xl text-muted-foreground md:text-2xl">GamerOwlen</p>
-      <div className="mt-10 h-1 w-40 overflow-hidden rounded-full bg-muted">
-        <div className="intro-line h-full w-full bg-ink" />
-      </div>
+    <div onClick={tap} className="fixed inset-0 z-[110] flex touch-manipulation select-none items-center justify-center overflow-hidden bg-background text-center">
+      {!card ? (
+        <div className="w-full -rotate-3 bg-black py-3">
+          <div className="reel-holes" />
+          {photos.length > 0 && (
+            <div className="reel flex w-max gap-3 py-3">
+              {photos.map((src) => <img key={src} src={src} alt="" className="h-[48vh] w-[64vw] max-w-sm rounded-lg object-cover" />)}
+            </div>
+          )}
+          <div className="reel-holes" />
+        </div>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,#8ec5fc55,#e0c3fc66,#ffd1dc55)]" />
+          <div className="relative mx-5 max-w-2xl rounded-3xl border border-white/40 bg-white/25 p-8 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-700">
+            <h1 className="font-serif text-4xl font-bold md:text-6xl">Sheikh Sanawar - Portfolio Website</h1>
+            <p className="mt-5 text-lg md:text-2xl">Exploring The World Beyond Imagination With Endless Stories.&nbsp;&nbsp;✨</p>
+          </div>
+        </>
+      )}
     </div>
   );
 }
