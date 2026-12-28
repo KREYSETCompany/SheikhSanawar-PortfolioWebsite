@@ -148,7 +148,11 @@ export const updateMyQuestion=createServerFn({method:'POST'}).inputValidator((v:
  if(!rows.length)throw new Error('Question Not Found Or Not Owned By This Account.');return {ok:true};
 });
 export const reportCommunityContent=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer','comment']),id:z.string().uuid(),reason:z.string().trim().min(5).max(1000)}).parse(v)).handler(async({data})=>{
- const u=await auth();await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
+ const u=await auth();
+ const table=data.type==='post'?'blog_posts':data.type==='question'?'questions':data.type==='answer'?'question_answers':'post_comments';
+ const found=await api(`/rest/v1/${table}?id=eq.${data.id}&select=id&limit=1`,'GET',undefined,u.token);
+ if(!found[0])throw new Error('The Reported Content Could Not Be Found.');
+ await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
 });
 export const recordContentEngagement=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer']),id:z.string().uuid(),event:z.enum(['view','dwell']),seconds:z.number().int().min(0).max(3600).default(0)}).parse(v)).handler(async({data})=>{
  const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
@@ -162,8 +166,8 @@ export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
  return {items:items.slice(0,10),profiles:profiles.filter(x=>x.profile)};
 });
 export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>{
- const u=await auth();const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;
+ const u=await auth();const access=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(!access[0])return null;const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;
 });
 export const saveUserPreferences=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({palette:z.enum(['default','ocean','forest','sunset','mono']),animations:z.boolean(),background_animations:z.boolean(),wallpaper:z.enum(['default','soft-grid','stars','gradient']),country:z.string().max(80).nullable(),state:z.string().max(80).nullable(),city:z.string().max(80).nullable(),gender:z.string().max(40).nullable()}).parse(v)).handler(async({data})=>{
- const u=await auth();const existing=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(existing[0])await api(`/rest/v1/user_preferences?user_id=eq.${u.id}`,'PATCH',{...data,updated_at:new Date().toISOString()},u.token);else await api('/rest/v1/user_preferences','POST',{...data,user_id:u.id},u.token);return {ok:true};
+ const u=await auth();const access=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(!access[0])throw new Error('Developer Settings Access Is Restricted.');const existing=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(existing[0])await api(`/rest/v1/user_preferences?user_id=eq.${u.id}`,'PATCH',{...data,updated_at:new Date().toISOString()},u.token);else await api('/rest/v1/user_preferences','POST',{...data,user_id:u.id},u.token);return {ok:true};
 });
