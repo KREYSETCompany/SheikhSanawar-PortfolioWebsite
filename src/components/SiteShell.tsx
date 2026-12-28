@@ -11,6 +11,7 @@ import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
 import { Intro } from "./Intro";
 import { Hotboard } from "./Hotboard";
+import { DeveloperTheme } from "./DeveloperTheme";
 import { Ventraze } from "./Ventraze";
 
 const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
@@ -73,6 +74,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [menu]);
   return (
     <div className="flex min-h-screen flex-col">
+      <DeveloperTheme />
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
