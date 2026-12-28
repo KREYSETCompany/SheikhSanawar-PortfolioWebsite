@@ -28,6 +28,8 @@ import { Route as LegalCommunityGuidelinesRouteImport } from './routes/legal.com
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
+import { Route as QuestionsIndexRouteImport } from './routes/questions.index'
+import { Route as QuestionsSlugRouteImport } from './routes/questions.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -125,6 +127,16 @@ const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
   path: '/profile/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuestionsIndexRoute = QuestionsIndexRouteImport.update({
+  id: '/questions/',
+  path: '/questions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionsSlugRoute = QuestionsSlugRouteImport.update({
+  id: '/questions/$slug',
+  path: '/questions/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,6 +156,8 @@ export interface FileRoutesByFullPath {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
+  '/questions/$slug': typeof QuestionsSlugRoute
+  '/questions/': typeof QuestionsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -165,6 +179,8 @@ export interface FileRoutesByTo {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
+  '/questions/$slug': typeof QuestionsSlugRoute
+  '/questions': typeof QuestionsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/legal': typeof LegalIndexRoute
 }
@@ -210,6 +226,8 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/profile/$username'
+    | '/questions/$slug'
+    | '/questions/'
     | '/blog/'
     | '/legal/'
   fileRoutesByTo: FileRoutesByTo
@@ -231,6 +249,8 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/profile/$username'
+    | '/questions/$slug'
+    | '/questions'
     | '/blog'
     | '/legal'
   id:
@@ -252,6 +272,8 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/profile/$username'
+    | '/questions/$slug'
+    | '/questions/'
     | '/blog/'
     | '/legal/'
   fileRoutesById: FileRoutesById
@@ -274,6 +296,8 @@ export interface RootRouteChildren {
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
+  QuestionsIndexRoute: typeof QuestionsIndexRoute
+  QuestionsSlugRoute: typeof QuestionsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
 }
@@ -411,6 +435,20 @@ declare module '@tanstack/react-router' {
       path: '/profile/$username'
       fullPath: '/profile/$username'
       preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions/': {
+      id: '/questions/'
+      path: '/questions'
+      fullPath: '/questions/'
+      preLoaderRoute: typeof QuestionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions/$slug': {
+      id: '/questions/$slug'
+      path: '/questions/$slug'
+      fullPath: '/questions/$slug'
+      preLoaderRoute: typeof QuestionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
