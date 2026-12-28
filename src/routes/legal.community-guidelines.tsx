@@ -26,7 +26,7 @@ export const Route = createFileRoute("/legal/community-guidelines")({
   component: () => (
     <Page title="Community Guidelines">
       <Link to="/legal" className="mt-4 inline-flex items-center gap-2 hover:underline"><ArrowLeft className="h-4 w-4" /> Legal</Link>
-      <p className="mt-6 text-sm text-muted-foreground">Last Updated: 26 December 2026</p>
+      <p className="mt-6 text-sm text-muted-foreground">Last Updated: 28 December 2026</p>
       <div className="mt-6 space-y-8 text-base leading-relaxed">
         {SECTIONS.map(([heading, paragraphs], i) => (
           <section key={heading} className="space-y-3">
