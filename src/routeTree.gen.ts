@@ -472,6 +472,8 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
+  QuestionsIndexRoute: QuestionsIndexRoute,
+  QuestionsSlugRoute: QuestionsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
 }
