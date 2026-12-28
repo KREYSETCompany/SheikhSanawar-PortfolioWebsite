@@ -154,8 +154,12 @@ export const recordContentEngagement=createServerFn({method:'POST'}).inputValida
  const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
 });
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
- const rows=await api('/rest/v1/hotboard_today?select=*&order=score.desc&limit=10');
- return Promise.all((rows as {content_type:string;id:string;slug:string;title:string;author_id:string;views:number;dwell_seconds:number;likes:number;comments:number;score:number}[]).map(async r=>({...r,author:await publicProfile(r.author_id)})));
+ const rows=await api('/rest/v1/hotboard_today?select=*&score=gt.0&order=score.desc&limit=10');
+ const items=await Promise.all((rows as {content_type:string;id:string;slug:string;title:string;author_id:string;views:number;dwell_seconds:number;likes:number;comments:number;score:number}[]).map(async r=>({...r,author:await publicProfile(r.author_id)})));
+ const totals=new Map<string,{author_id:string;score:number;items:number}>();
+ for(const item of items){const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
+ const profiles=await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row=>({profile:await publicProfile(row.author_id),score:row.score,items:row.items})));
+ return {items,profiles:profiles.filter(x=>x.profile)};
 });
 export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;
