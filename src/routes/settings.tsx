@@ -1,3 +1,5 @@
+import { VersionPanel } from "@/components/Versions";
+import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
@@ -64,6 +66,7 @@ function Toggle({ label, checked, onChange, note }: { label: string; checked: bo
 }
 
 function SettingsPage() {
+  const version = useVersion();
   const s = useSettings();
   const m = useMusic();
   const clicks = useRef<number[]>([]);
@@ -116,7 +119,8 @@ function SettingsPage() {
         ))}
       </div>
       <Label>Menu Style</Label>
-      <LanguagePicker />
+      {version.isLatest && <LanguagePicker />}
+      <VersionPanel />
 
       <hr className="mt-14 border-t-2 border-ink" />
       <Heading icon={<Accessibility className="h-8 w-8" />}>Accessibility</Heading>
