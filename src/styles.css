@@ -522,3 +522,18 @@ li.note-card > * > div:first-child > svg, li.note-card > div > svg:first-child {
 .reel { padding-inline: 18vw; animation: reel 6s ease-in-out forwards; }
 @keyframes reel { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100vw)); } }
 .reel-holes { height: 14px; background: repeating-linear-gradient(90deg, transparent 0 12px, #eee 12px 26px, transparent 26px 38px); }
+
+/* Crystal Glass: Clearer Fill, Bright Edges, And Blur Only Where It Is Needed For Speed */
+html:not(.flat):not(.hc) :is(.card-ink, .card-line, .btn-3d, .btn-soft, .field, .liquid-glass, .liquid-glass-pill) {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: radial-gradient(120% 70% at 15% 0%, rgb(255 255 255 / 14%), transparent 55%), color-mix(in oklab, var(--card) 34%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 30%), inset -1px -1px 0 rgb(255 255 255 / 10%), inset 0 0 18px rgb(255 255 255 / 5%), 0 10px 30px -18px rgb(0 0 0 / 55%);
+}
+html:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel) { backdrop-filter: blur(12px) saturate(190%); -webkit-backdrop-filter: blur(12px) saturate(190%); }
+/* Solid Glass For Pop-Ups, So Text Behind Never Shows Through */
+.solid-glass {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--card) 88%, white), var(--card) 45%);
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 45%), inset -1px -1px 0 rgb(255 255 255 / 12%), 0 30px 60px -20px rgb(0 0 0 / 60%);
+}

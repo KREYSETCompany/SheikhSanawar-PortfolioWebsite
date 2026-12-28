@@ -3,6 +3,19 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
+// Lists Public Pages And Published Posts For Search Engines.
+async function sitemap(origin: string): Promise<Response> {
+  const base = (process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || "").replace(/\/+$/, "");
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "";
+  const paths = ["/", "/about", "/gallery", "/blog", "/community", "/stay-connected", "/help", "/legal"];
+  try {
+    const res = await fetch(`${base}/rest/v1/blog_posts?select=slug&status=eq.published&limit=1000`, { headers: { apikey: key } });
+    if (res.ok) for (const p of (await res.json()) as { slug: string }[]) paths.push(`/blog/${encodeURIComponent(p.slug)}`);
+  } catch (error) { console.error(error); }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join("")}</urlset>`;
+  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } });
+}
+
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
@@ -68,6 +81,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (url.pathname === "/sitemap.xml") return await sitemap(url.origin);
       const handler = await getServerEntry();
       let response = await handler.fetch(request, env, ctx);
       response = await normalizeCatastrophicSsrResponse(response);
