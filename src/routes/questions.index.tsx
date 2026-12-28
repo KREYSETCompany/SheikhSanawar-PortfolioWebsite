@@ -45,16 +45,17 @@ function QuestionsPage() {
       <label className="field flex min-w-[220px] flex-1 items-center gap-2 rounded-full px-4 py-3"><Search className="h-4 w-4 shrink-0"/><input aria-label="Search Questions" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Questions" className="w-full bg-transparent outline-none"/></label>
       {user ? <Button type="button" onClick={()=>setShowForm(v=>!v)}><Send className="h-4 w-4"/>{showForm?"Close":"Ask A Question"}</Button> : <Button asChild><Link to="/auth">Sign In To Ask</Link></Button>}
     </div>
-    {showForm && user && <form className="card-line mt-5 space-y-3 rounded-3xl p-5" onSubmit={async e=>{
+    {showForm && user && <form className="fixed inset-0 z-[70] overflow-y-auto bg-background p-5 sm:p-10" onSubmit={async e=>{
       e.preventDefault();setBusy(true);setMessage("");
       try {const result=await publish({data:{title,body}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
       catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Posted.");}
       finally{setBusy(false);}
-    }}>
+    }}><div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3"><h2 className="text-xl font-semibold">Create A Question</h2><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>Close</Button></div><div className="mx-auto w-full max-w-3xl space-y-3">
       <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-4 py-3" value={title} onChange={e=>setTitle(e.target.value)} minLength={8} maxLength={180} required placeholder="What Would You Like To Know?"/></label>
       <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={10} maxLength={12000} required placeholder="Add The Details That Will Help Others Answer."/></label>
       {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
       <Button type="submit" disabled={busy}>{busy?"Posting...":"Post Question"}</Button>
+      </div>
     </form>}
     <div className="mt-8 space-y-3">
       {isLoading&&<p>Loading Questions...</p>}
