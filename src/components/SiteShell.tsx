@@ -1,18 +1,18 @@
-import { useVersion } from "@/lib/versions";
+import { useVersion, LATEST } from "@/lib/versions";
 import { Translator } from "@/components/LanguagePicker";
 import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useServerFn } from "@tanstack/react-start";
-import { getProfile } from "@/lib/community.functions";
+import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
 import { Intro } from "./Intro";
 import { Ventraze } from "./Ventraze";
 
-const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
+const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 
 export function AccountBar() {
   return <>
@@ -27,6 +27,7 @@ const pages = [
   { to: "/about", label: "About Me", icon: UserRound },
   { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/blog", label: "Blog", icon: BookOpen },
+  { to: "/questions", label: "Q&A", icon: MessageCircleQuestion },
   { to: "/community", label: "Community", icon: Users },
   { to: "/stay-connected", label: "Stay Connected", icon: Send },
   { to: "/legal", label: "Legal", icon: Scale },
@@ -54,7 +55,14 @@ function HeaderProfile() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const version = useVersion();
+  const { user } = useAccount();
+  const publishRelease = useServerFn(ensureSiteUpdate);
   const sidebar = false as boolean;
+  useEffect(() => {
+    if (user?.id === "a30f2156-5ded-4d60-8604-b2a24f48d57d") {
+      void publishRelease({ data: { version: LATEST, title: `Version ${LATEST} Is Live`, message: "The Website Has A New Version With Updated Features And Improvements." } }).catch(() => {});
+    }
+  }, [user?.id, publishRelease]);
   useEffect(() => {
     document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
     if (!menu) return;
@@ -76,7 +84,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
-          {["/about", "/gallery", "/blog", "/community", "/stay-connected", "/help"].map((path) => {
+          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/help"].map((path) => {
             const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
             return (
               <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">
