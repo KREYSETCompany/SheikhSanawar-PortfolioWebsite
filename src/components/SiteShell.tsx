@@ -1,4 +1,3 @@
-import { UpdateNotice } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { Translator } from "@/components/LanguagePicker";
 import { Extras } from "@/components/Extras";
@@ -88,7 +87,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </nav>}
       </header>
       {version.isLatest && <><Extras /><Translator /></>}
-      <UpdateNotice />
       {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         <div className="min-w-0 flex-1">

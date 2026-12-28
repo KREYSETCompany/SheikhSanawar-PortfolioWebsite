@@ -46,7 +46,7 @@ export function AccountSwitcher() {
       <Button variant="outline" size="icon" className="rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => setOpen(true)}><ArrowLeftRight /></Button>
       {open && (
         <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Switch Account" className="glass-panel pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Switch Account" className="solid-glass pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
             <p className="text-xl font-semibold">Accounts</p>
             {list.map((a) => (
               <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft flex w-full items-center gap-3 rounded-full px-3 py-2 text-left">
