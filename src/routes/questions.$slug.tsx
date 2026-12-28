@@ -8,6 +8,7 @@ import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { useAccount } from "@/lib/account";
 import { createAnswer, getQuestion } from "@/lib/community.functions";
 import { fullDate } from "@/lib/dates";
+import { ContentEngagement } from "@/components/ContentEngagement";
 
 export const Route = createFileRoute("/questions/$slug")({
   loader: async ({params}) => {
@@ -37,7 +38,7 @@ function QuestionPage(){
  const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
  const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  const isOwnQuestion=!!user&&user.id===q.author_id;
- return <Page title="Community Question">
+ return <Page title="Community Question"><ContentEngagement type="question" id={q.id} />
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
    <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
