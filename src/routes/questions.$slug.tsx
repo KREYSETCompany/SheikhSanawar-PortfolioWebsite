@@ -1,0 +1,60 @@
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { MessageCircleQuestion, Send } from "lucide-react";
+import { Page } from "@/components/PageIntro";
+import { Button } from "@/components/ui/button";
+import { ProfileIdentity } from "@/components/ProfileIdentity";
+import { useAccount } from "@/lib/account";
+import { createAnswer, getQuestion } from "@/lib/community.functions";
+import { fullDate } from "@/lib/dates";
+
+export const Route = createFileRoute("/questions/$slug")({
+  loader: async ({params}) => {
+    if(!/^[a-z0-9-]{1,140}$/.test(params.slug)) throw notFound();
+    const item=await getQuestion({data:{slug:params.slug}});
+    if(!item) throw notFound();
+    return item;
+  },
+  head: ({loaderData}) => {
+    const q=loaderData;
+    const description=q?.body.slice(0,300)||"A Community Question And Its Answers.";
+    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
+    return {meta:[
+      {title:q? q.title+" — Questions And Answers":"Question — Sheikh Sanawar"},
+      {name:"description",content:description},
+      {name:"robots",content:"index, follow, max-image-preview:large"},
+      {property:"og:title",content:q?.title||"Community Question"},
+      {property:"og:description",content:description},
+      {property:"og:type",content:"article"},
+    ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
+  },
+  component: QuestionPage,
+  notFoundComponent:()=> <Page title="Question Not Found"><p className="mt-6">This Question Does Not Exist.</p><Link to="/questions" className="btn-solid mt-5 inline-flex rounded-2xl px-5 py-3">Back To Questions</Link></Page>,
+});
+
+function QuestionPage(){
+ const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
+ const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ return <Page title="Community Question">
+  <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
+  <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
+   <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
+   <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
+   <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
+   <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
+  </article>
+  <section className="mt-8">
+   <h2 className="text-xl font-semibold">Answers</h2>
+   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article key={a.id} className="card-line rounded-2xl p-5"><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p></article>)}</div>}
+  </section>
+  <section className="mt-8">
+   <h2 className="text-xl font-semibold">Write An Answer</h2>
+   {!ready?null:!user?<p className="mt-3 text-sm text-muted-foreground">Sign In To Share An Answer. <Link to="/auth" className="underline">Sign In</Link></p>:<form className="mt-4 space-y-3" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{await answer({data:{questionId:q.id,body}});setBody("");await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Answer Could Not Be Posted.");}finally{setBusy(false);}}}>
+    <textarea className="field min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={2} maxLength={8000} required placeholder="Write A Clear And Helpful Answer."/>
+    {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
+    <Button type="submit" disabled={busy}><Send className="h-4 w-4"/>{busy?"Posting...":"Post Answer"}</Button>
+   </form>}
+  </section>
+ </Page>;
+}
