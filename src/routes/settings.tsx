@@ -118,7 +118,6 @@ function SettingsPage() {
             className={`btn-3d rounded-full px-6 py-2 text-lg ${s.font === f ? "bg-muted" : ""}`}>{FONT_LABELS[f]}</button>
         ))}
       </div>
-      <Label>Menu Style</Label>
       {version.isLatest && <LanguagePicker />}
       <VersionPanel />
 
