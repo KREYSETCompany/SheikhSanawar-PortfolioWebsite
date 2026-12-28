@@ -6,6 +6,7 @@ import { fullDate } from "@/lib/dates";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { PostMedia } from "@/components/PostMedia";
 import { PostSocial } from "@/components/PostSocial";
+import { PostEditor } from "@/components/PostEditor";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context, params }) => {
@@ -71,6 +72,7 @@ function Post() {
           {post.tags.map((t) => <span key={t} className="btn-soft rounded-full px-3 py-1 text-sm">#{t}</span>)}
         </div>
       )}
+      <PostEditor post={post} />
       <PostSocial postId={post.id} />
     </article>
   );
