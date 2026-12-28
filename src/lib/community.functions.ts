@@ -171,3 +171,23 @@ export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>
 export const saveUserPreferences=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({palette:z.enum(['default','ocean','forest','sunset','mono']),animations:z.boolean(),background_animations:z.boolean(),wallpaper:z.enum(['default','soft-grid','stars','gradient']),country:z.string().max(80).nullable(),state:z.string().max(80).nullable(),city:z.string().max(80).nullable(),gender:z.string().max(40).nullable()}).parse(v)).handler(async({data})=>{
  const u=await auth();const access=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(!access[0])throw new Error('Developer Settings Access Is Restricted.');const existing=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(existing[0])await api(`/rest/v1/user_preferences?user_id=eq.${u.id}`,'PATCH',{...data,updated_at:new Date().toISOString()},u.token);else await api('/rest/v1/user_preferences','POST',{...data,user_id:u.id},u.token);return {ok:true};
 });
+
+export const getQnAInteractions=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({type:z.enum(['question','answer']),id:z.string().uuid()}).parse(v)).handler(async({data})=>{
+ const [likes,comments]=await Promise.all([
+  api(`/rest/v1/content_likes?content_type=eq.${data.type}&content_id=eq.${data.id}&select=user_id`),
+  api(`/rest/v1/content_comments?content_type=eq.${data.type}&content_id=eq.${data.id}&select=id,user_id,body,created_at&order=created_at.asc`)
+ ]);
+ return {likes:(likes as {user_id:string}[]).map(x=>x.user_id),comments:await Promise.all((comments as {id:string;user_id:string;body:string;created_at:string}[]).map(async x=>({...x,profile:await publicProfile(x.user_id)})))};
+});
+export const toggleQnALike=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['question','answer']),id:z.string().uuid(),remove:z.boolean()}).parse(v)).handler(async({data})=>{
+ const u=await auth();
+ if(data.remove)await api(`/rest/v1/content_likes?content_type=eq.${data.type}&content_id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);
+ else await api('/rest/v1/content_likes','POST',{content_type:data.type,content_id:data.id,user_id:u.id},u.token);
+ return {ok:true};
+});
+export const addQnAComment=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['question','answer']),id:z.string().uuid(),body:z.string().trim().min(1).max(2000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();await api('/rest/v1/content_comments','POST',{content_type:data.type,content_id:data.id,user_id:u.id,body:data.body},u.token);return {ok:true};
+});
+export const deleteQnAComment=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{
+ const u=await auth();await api(`/rest/v1/content_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};
+});
