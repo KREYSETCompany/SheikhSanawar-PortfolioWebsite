@@ -28,7 +28,7 @@ export function PostEditor({ post }: { post: EditablePost }) {
       try {
         const cleanTags = parseHashtags(tags);
         if (cleanTags.length > 10) throw new Error("You Can Add Up To 10 Tags.");
-        if (cleanTags.some(tag => !/^[A-Za-z0-9_]{1,40}$/.test(tag))) throw new Error("Tags Can Use Letters, Numbers, And Underscores.");
+        if (cleanTags.some(tag => !/^[A-Za-z0-9_-]{1,40}$/.test(tag))) throw new Error("Tags Can Use Letters, Numbers, Underscores, And Hyphens.");
         await save({ data: { id: post.id, title: title.trim(), body, code, tags: cleanTags } });
         await cache.invalidateQueries({ queryKey: ["blog"] });
         await cache.invalidateQueries({ queryKey: ["blog", post.slug] });
