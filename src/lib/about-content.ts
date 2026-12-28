@@ -31,10 +31,10 @@ export const ABOUT_SECTIONS: AboutSection[] = [
   { title: "Interest In Gaming And Technology", blocks: [
     { p: "I Have A Strong Interest In Gaming And Technology. I Learn About The Gaming Industry, Popular Games, Game Features, Content Creation, And How Successful Gaming Channels Work." },
     { p: "I Follow Indian And International Creators Such As Techno Gamerz, Dream, PewDiePie, Technoblade, BeastBoyShub, And GamerFleet. I Watch Their Content To Learn About Gaming, Online Entertainment, And How Creators Connect With Their Audiences." },
-    { p: "My Interest In Technology Also Includes Software, Artificial Intelligence, Digital Products, Websites, Computers, And Other Areas Of Computing. I Like Learning How These Tools Work And How They can Help People." },
+    { p: "My Interest In Technology Also Includes Software, Artificial Intelligence, Digital Products, Websites, Computers, And Other Areas Of Computing. I Like Learning How These Tools Work And How They Can Help People." },
   ]},
   { title: "Content Creation And GamerOwlen", blocks: [
-    { p: "GamerOwlen Is My Online Name For Gaming And Content Creation. I Started Building This Identity On 8 August 2026 After Learning About Gaming And exploring The Content Creation Industry." },
+    { p: "GamerOwlen Is My Online Name For Gaming And Content Creation. I Started Building This Identity On 8 August 2026 After Learning About Gaming And Exploring The Content Creation Industry." },
     { p: "The Main Types Of Content I Want To Create Include:" },
     { ul: ["Gaming", "Livestreaming", "Technology", "Vlogging"] },
     { p: "I Want To Reach Viewers In India And Other Countries. Hindi And English Are The Main Languages I Plan To Use For My Content." },
@@ -50,7 +50,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
   { title: "Entrepreneurship And KREYSET", blocks: [
     { p: "KREYSET Is A Technology Company That I Founded On 8 August 2026. I Started It Because I Am Interested In Social Media, Artificial Intelligence, Software, And Digital Products." },
     { p: "KREYSET Plans To Work In Many Areas Of Technology. These Include Software, AI, Digital Products, E-Commerce, Gaming Products, Developer Tools, Cloud Services, Digital Content, Search, And Other Technology Services." },
-    { p: "The Aim Is To Build Products That Are modern, useful, affordable, simple To Use, And Available To People Around The World. KREYSET Also Believes That Users Should Have The Freedom To Access And Control Their Own Data." },
+    { p: "The Aim Is To Build Products That Are Modern, Useful, Affordable, And Simple To Use, And Available To People Around The World. KREYSET Also Believes That Users Should Have The Freedom To Access And Control Their Own Data." },
   ]},
   { title: "Mission And Vision", blocks: [
     { p: "My Mission Is To Create Useful Content, Learn New Skills, And Build Products That Can Help People. I Want My Work To Be Clear, Helpful, And Available To A Wide Audience." },
