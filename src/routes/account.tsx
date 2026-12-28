@@ -9,6 +9,7 @@ import { Activity, Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
 import { ActivityPanel } from '@/components/ActivityPanel';
+import { DeveloperSettingsPanel } from '@/components/DeveloperSettingsPanel';
 import { FriendsPanel } from '@/components/FriendsPanel';
 import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
@@ -140,7 +141,7 @@ function AccountPage() {
                 <AccountAudios part="list" />
               </section>
             </TabsContent>
-            {developerQuery.data?.allowed && <TabsContent value="developer" className="mt-5"><section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7"><h2 className="flex items-center gap-3 text-xl font-semibold"><Code2 className="h-5 w-5" />Developer Settings</h2><p className="text-sm text-muted-foreground">Restricted Developer Area. Access Is Verified On The Server Against The Approved Account List.</p><div className="rounded-xl border border-glass-edge p-4"><p className="font-medium">Access Status: Approved</p><p className="mt-1 text-sm text-muted-foreground">Your Account Has Permission To Access Developer Settings. Visual Customisation, Animation, Wallpaper, And Profile-Location Controls Are Not Yet Connected.</p></div></section></TabsContent>}
+            {developerQuery.data?.allowed && <TabsContent value="developer" className="mt-5"><DeveloperSettingsPanel /></TabsContent>}
             {adminQuery.data?.allowed && <TabsContent value="admin" className="mt-5"><AdminPanel /></TabsContent>}
           </Tabs>
         </>
