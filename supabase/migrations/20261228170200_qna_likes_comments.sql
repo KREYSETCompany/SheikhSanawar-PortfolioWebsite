@@ -8,6 +8,7 @@ create table if not exists public.content_likes (
 );
 alter table public.content_likes enable row level security;
 grant select on public.content_likes to anon,authenticated;
+grant select,insert,delete on public.content_likes to authenticated;
 drop policy if exists "Content likes are readable" on public.content_likes;
 drop policy if exists "QnA likes are publicly readable" on public.content_likes;
 create policy "QnA likes are publicly readable" on public.content_likes for select to anon,authenticated using(true);
@@ -27,6 +28,7 @@ create table if not exists public.content_comments (
 create index if not exists content_comments_lookup_idx on public.content_comments(content_type,content_id,created_at);
 alter table public.content_comments enable row level security;
 grant select on public.content_comments to anon,authenticated;
+grant select,insert,delete on public.content_comments to authenticated;
 drop policy if exists "Content comments are readable" on public.content_comments;
 drop policy if exists "QnA comments are publicly readable" on public.content_comments;
 create policy "QnA comments are publicly readable" on public.content_comments for select to anon,authenticated using(true);
