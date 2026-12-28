@@ -24,6 +24,7 @@ export const publishPost = createServerFn({method:'POST'}).inputValidator((v:unk
  const slug=`post-${crypto.randomUUID()}`;
  await api('/rest/v1/blog_posts','POST',{...data,slug,author_id:u.id,excerpt:data.body.slice(0,240),status:'published',published_at:new Date().toISOString()},u.token); return {slug};
 });
+export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(180),body:z.string().trim().max(20000),code:z.string().max(20000),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_]{1,40}$/)).max(10)}).refine(v=>v.body.length>0||v.code.length>0,{message:'Add Text Or Code.'}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published`,'PATCH',{title:data.title,body:data.body,code:data.code,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);return {ok:true};});
 export const getInteractions = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data})=>{
  const likes=await api(`/rest/v1/post_likes?post_id=eq.${data.postId}&select=user_id`);
  const comments=await api(`/rest/v1/post_comments?post_id=eq.${data.postId}&select=*&order=created_at`);
