@@ -113,7 +113,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
             <div className="border-t-2 border-ink">
               <div className="mx-auto max-w-3xl px-[1.15rem] py-6 text-base">
-                <p>© KREYSET - 2026-2026</p>
+                <p>© KREYSET - 2027</p>
                 <p className="mt-1">This Website Is A Product/Service From KREYSET</p>
               </div>
             </div>
