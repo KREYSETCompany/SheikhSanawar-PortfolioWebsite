@@ -118,7 +118,7 @@ function SettingsPage() {
       <h2 className="mt-12 font-serif text-[2.1rem]">Fonts & Language</h2>
       <div className="mt-6 flex items-center gap-4">
         <Type className="h-9 w-9" strokeWidth={2.2} />
-        <button type="button" onClick={onFonts} aria-hidden="true" className="select-none text-lg">Fonts</span>
+        <span className="select-none text-lg">Fonts</span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">Tap Any Font Choice Three Times Quickly To Toggle Every-Word Capitalisation.</p>{writingCaseStatus && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{writingCaseStatus}</p>}
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
