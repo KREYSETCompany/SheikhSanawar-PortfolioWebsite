@@ -35,10 +35,8 @@ export function Intro() {
         <div className="intro-line h-full w-full bg-ink" />
       </div>
       {card && (
-        <div className="absolute inset-0 grid place-items-center overflow-hidden bg-[#dfe6ff] px-6 text-black animate-in fade-in duration-700">
-          <div className="absolute -left-20 -top-20 h-72 w-72 animate-pulse rounded-[45%] bg-[#b9c8ff]" />
-          <div className="absolute -bottom-24 -right-16 h-80 w-80 animate-pulse rounded-[40%] bg-[#e6d0ff]" />
-          <p className="relative max-w-2xl rounded-3xl border border-white/60 bg-white/40 p-8 font-serif text-2xl font-bold backdrop-blur-xl md:text-4xl">Exploring The World Beyond The Imagination With Some Endless Stories!&nbsp;&nbsp;✨</p>
+        <div className="absolute inset-0 grid place-items-center overflow-hidden bg-background px-6 text-foreground animate-in fade-in duration-700">
+          <p className="relative max-w-2xl rounded-3xl border border-border bg-background/40 p-8 font-serif text-2xl font-bold backdrop-blur-xl md:text-4xl">Exploring The World Beyond The Imagination With Some Endless Stories!&nbsp;&nbsp;✨</p>
         </div>
       )}
     </div>
