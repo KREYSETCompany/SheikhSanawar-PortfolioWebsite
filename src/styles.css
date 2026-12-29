@@ -475,7 +475,7 @@ html:not(.flat):not(.hc) nav.header-bar { background: color-mix(in oklab, var(--
 /* Slow Ambient Light For The Glass To Bend */
 html:not(.flat):not(.hc) body::before {
   content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
-  background: radial-gradient(22rem at 25% 35%, rgb(34 211 238 / 20%), transparent), radial-gradient(24rem at 75% 25%, rgb(139 92 246 / 20%), transparent), radial-gradient(22rem at 60% 80%, rgb(245 158 11 / 14%), transparent);
+  background: none;
   animation: lg-drift 24s ease-in-out infinite alternate;
 }
 html.rm body::before { animation: none !important; }
@@ -495,7 +495,7 @@ html.q-saver body::before { display: none; }
 
 /* Liquid Glass Refresh */
 html:not(.flat):not(.hc) body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
-  background: radial-gradient(40% 35% at 15% 20%, oklch(0.75 0.14 260 / .35), transparent), radial-gradient(35% 30% at 85% 30%, oklch(0.75 0.14 340 / .3), transparent), radial-gradient(45% 35% at 50% 85%, oklch(0.8 0.12 190 / .3), transparent);
+  background: none;
   animation: orbs 18s ease-in-out infinite alternate; }
 html:not(.flat):not(.hc) body { isolation: isolate; }
 @keyframes orbs { to { transform: translate3d(3%, -3%, 0) scale(1.08); } }
