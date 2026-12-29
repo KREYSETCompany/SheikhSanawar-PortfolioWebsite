@@ -172,9 +172,8 @@ export function CallPanel({ userId, friend, initialCall, callType, onClose }: Pr
       <audio ref={remoteAudio} autoPlay className="hidden" />
       <div className="mt-auto flex flex-wrap justify-center gap-3 pt-6">
         <p className="w-full text-center text-2xl tabular-nums" aria-label="Call Duration">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</p>
-        <Button variant="outline" onClick={toggleHold}>{held ? <Play /> : <Pause />}{held ? "Resume" : "Hold"}</Button>
-        <Button variant="outline" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}><Maximize />Full Screen</Button>
-        <Button variant="destructive" onClick={() => void endCall()}><PhoneOff />Hang Up</Button>
+        <Button variant="outline" size="icon" aria-label={held ? "Resume Call" : "Hold Call"} title={held ? "Resume" : "Hold"} onClick={toggleHold}>{held ? <Play /> : <Pause />}</Button>
+        <Button variant="outline" size="icon" aria-label="Full Screen" title="Full Screen" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}><Maximize /></Button>
         <Button variant="outline" size="icon" aria-label={muted ? 'Unmute Microphone' : 'Mute Microphone'} onClick={toggleMicrophone}>{muted ? <MicOff /> : <Mic />}</Button>
         {callType === 'video' && <Button variant="outline" size="icon" aria-label={cameraOff ? 'Turn Camera On' : 'Turn Camera Off'} onClick={toggleCamera}>{cameraOff ? <VideoOff /> : <Video />}</Button>}
       </div>
