@@ -78,8 +78,9 @@ export const searchPeople = createServerFn({ method: 'GET' })
       }
     } else if (/^[+0-9()\s-]{7,24}$/.test(needle)) {
       const phone = needle.replace(/[()\s-]/g, '');
+      const phoneCandidates = phone.startsWith('+') ? [phone, phone.slice(1)] : [phone, `+${phone}`];
       const { data: contacts, error } = await supabaseAdmin
-        .from('account_contacts').select('user_id').eq('phone', phone).limit(10);
+        .from('account_contacts').select('user_id').in('phone', phoneCandidates).limit(10);
       if (error) throw new Error('People Search Is Temporarily Unavailable.');
       for (const contact of contacts ?? []) {
         const { data: profile, error: profileError } = await supabaseAdmin
