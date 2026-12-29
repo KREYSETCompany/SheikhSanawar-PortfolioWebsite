@@ -6,25 +6,22 @@ import { brokeredPreviewStorage } from './previewAuthStorage';
 const SUPABASE_URL = "https://aaoimpafsqdzndhnykud.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PErr11wC23_JtiqFceh0Ow_SLgn9pwG";
 
-function getTabStorageKey() {
-  if (typeof window === "undefined") return "sb-aaoimpafsqdzndhnykud-auth-token";
-  try {
-    const key = "__sheikh_sanawar_auth_tab_id";
-    let tabId = sessionStorage.getItem(key);
-    if (!tabId) {
-      tabId = crypto.randomUUID();
-      sessionStorage.setItem(key, tabId);
-    }
-    return `sb-aaoimpafsqdzndhnykud-auth-token-${tabId}`;
-  } catch {
-    return "sb-aaoimpafsqdzndhnykud-auth-token";
-  }
+function getAuthStorage() {
+  if (typeof window === 'undefined') return undefined;
+  const host = window.location.hostname;
+  const previewZones = ['lovableproject.com', 'lovableproject-dev.com', 'lovable.app', 'gpt-eng.com', 'gptengineer.run'];
+  const onLovablePreview = previewZones.some((zone) => host === zone || host.endsWith('.' + zone));
+  const isEmbedded = window.parent !== window;
+  if (onLovablePreview && isEmbedded) return brokeredPreviewStorage();
+  // Use origin-shared persistent storage on published sites. Per-tab sessionStorage
+  // caused a fresh tab to appear signed out even when the account was still active.
+  return window.localStorage;
 }
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: brokeredPreviewStorage(),
-    storageKey: getTabStorageKey(),
+    storage: getAuthStorage(),
+    storageKey: 'sb-aaoimpafsqdzndhnykud-auth-token',
     persistSession: true,
     autoRefreshToken: true,
   }
