@@ -534,3 +534,10 @@ html:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel) { backdr
   border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
   box-shadow: inset 1px 1px 0 rgb(255 255 255 / 45%), inset -1px -1px 0 rgb(255 255 255 / 12%), 0 30px 60px -20px rgb(0 0 0 / 60%);
 }
+
+
+/* User-Defined Colour Palette */
+html body { background-color: var(--user-palette-background, var(--color-background)); }
+html[data-font] body { color: var(--user-palette-text, var(--color-foreground)); }
+html .header-bar, html .glass-panel, html .card-ink, html .card-line { border-color: color-mix(in oklab, var(--user-palette-accent, var(--ink)) 24%, transparent); }
+html .btn-solid, html .btn-3d[aria-pressed="true"], html .social-action[aria-pressed="true"] { background-color: color-mix(in oklab, var(--user-palette-accent, var(--ink)) 24%, var(--user-palette-background, var(--card))); }
