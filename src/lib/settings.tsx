@@ -45,6 +45,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     r.classList.toggle("capitalised", prefs.capitalised);
     r.classList.toggle("not-capitalised", !prefs.capitalised);
     r.setAttribute("data-font", prefs.font);
+    r.dataset.customPalette = prefs.customPaletteEnabled ? "on" : "off";
     r.style.setProperty("--user-palette-background", prefs.customBackground);
     r.style.setProperty("--user-palette-accent", prefs.customAccent);
     r.style.setProperty("--user-palette-text", prefs.customText);
