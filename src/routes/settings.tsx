@@ -99,6 +99,13 @@ function SettingsPage() {
         <Choice on={s.visuals === "2d"} onClick={() => s.set({ visuals: "2d" })} icon={<Layers className="h-5 w-5" />}>2D</Choice>
         <Choice on={s.visuals === "3d"} onClick={() => s.set({ visuals: "3d" })} icon={<Box className="h-5 w-5" />}>3D</Choice>
       </div>
+      <Label>Custom Colour Palette</Label>
+      <p className="mb-3 text-sm text-muted-foreground">Choose A Background, Accent, And Text Colour. Any Valid Hex Colour Combination Is Supported.</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Background<input type="color" aria-label="Palette Background Colour" value={s.customBackground} onChange={e => s.set({ customBackground: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
+        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Accent<input type="color" aria-label="Palette Accent Colour" value={s.customAccent} onChange={e => s.set({ customAccent: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
+        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Text<input type="color" aria-label="Palette Text Colour" value={s.customText} onChange={e => s.set({ customText: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
+      </div>
       <Label>Quality & Effects</Label>
       <Select<Quality> label="Quality & Effects" value={s.quality} options={QUALITY} onChange={(v) => s.set({ quality: v })} />
       <p className="mt-2 text-sm text-muted-foreground">2K And 4K Show Every Effect. 480P To 1080P Remove Blur Effects. 142P To 360P Also Remove Shadows And Animations To Save Battery. Photos Always Load In Their Original Quality.</p>
