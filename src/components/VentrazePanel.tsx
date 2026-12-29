@@ -3,6 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { History, Pencil, Plus, Search, Trash2, X, Maximize2, Minimize2 } from "lucide-react";
 import mark from "@/assets/ventraze-mark.png";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
@@ -118,7 +119,6 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
     setActiveId(t.id); setView("chat");
   };
   const remove = (id: string) => {
-    if (!window.confirm("Delete This Chat? This Cannot Be Undone.")) return;
     const rest = threads.filter((t) => t.id !== id);
     if (id === activeId) { const t = newThread(); setThreads([t, ...rest]); setActiveId(t.id); } else setThreads(rest);
   };
@@ -166,7 +166,7 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
                 <button onClick={() => setRenaming({ id: t.id, value: t.title })} aria-label={`Rename ${t.title}`} className="grid h-8 w-8 place-items-center rounded-lg"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => remove(t.id)} aria-label={`Delete ${t.title}`} className="grid h-8 w-8 place-items-center rounded-lg text-destructive"><Trash2 className="h-4 w-4" /></button>
+                <ConfirmAction trigger={<button aria-label={`Delete ${t.title}`} className="grid h-8 w-8 place-items-center rounded-lg text-destructive"><Trash2 className="h-4 w-4" /></button>} title="Delete This Chat?" description="This Action Cannot Be Undone." confirmLabel="Delete Chat" onConfirm={() => remove(t.id)}/>
               </li>
             ))}
           </ul>

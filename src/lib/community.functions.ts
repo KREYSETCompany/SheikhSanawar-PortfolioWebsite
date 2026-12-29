@@ -4,6 +4,35 @@ import { audioNameSchema, ownedPath, postSchema, profileSchema } from './communi
 import { api, auth, publicProfile, signed, type Profile } from './community.server';
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
+export type AccountActivityEvent = {
+ id: string;
+ event_type: string;
+ event_data: Record<string, unknown>;
+ created_at: string;
+ city: string | null;
+ state: string | null;
+ country: string | null;
+ device: string | null;
+ operating_system: string | null;
+ browser: string | null;
+};
+export const getAccountActivity = createServerFn({method:'GET'}).handler(async():Promise<AccountActivityEvent[]>=>{
+ const u=await auth();
+ return await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
+});
+export const recordAccountSession = createServerFn({method:'POST'})
+ .inputValidator((v:unknown)=>z.object({device:z.string().min(1).max(80),operatingSystem:z.string().min(1).max(80),browser:z.string().min(1).max(80)}).parse(v))
+ .handler(async({data})=>{
+  const u=await auth();
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {error}=await supabaseAdmin.from('account_activity').insert({
+   user_id:u.id,event_type:'session_started',
+   device:data.device,operating_system:data.operatingSystem,browser:data.browser
+  });
+  if(error)throw new Error('Account Session Could Not Be Recorded.');
+  return {ok:true};
+ });
+
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
 export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
  const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?username=in.(SheikhSanawar,GamerOwlen,KREYSETCompany)&select=id,username');

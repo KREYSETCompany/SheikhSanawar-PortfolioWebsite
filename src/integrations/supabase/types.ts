@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_activity: {
+        Row: {
+          browser: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          device: string | null
+          event_data: NonNullable<Json>
+          event_type: string
+          id: string
+          operating_system: string | null
+          state: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          event_data?: NonNullable<Json>
+          event_type: string
+          id?: string
+          operating_system?: string | null
+          state?: string | null
+          user_id: string
+        }
+        Update: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          event_data?: NonNullable<Json>
+          event_type?: string
+          id?: string
+          operating_system?: string | null
+          state?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       account_audios: {
         Row: {
           created_at: string
@@ -326,6 +369,137 @@ export type Database = {
         }
         Relationships: []
       }
+      content_comments: {
+        Row: {
+          body: string
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      content_engagement: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          dwell_seconds: number
+          event_type: string
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          dwell_seconds?: number
+          event_type: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          dwell_seconds?: number
+          event_type?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      content_likes: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      developer_settings_access: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       friend_requests: {
         Row: {
           addressee_id: string
@@ -541,6 +715,8 @@ export type Database = {
         Row: {
           avatar_path: string | null
           created_at: string
+          discoverable_by_email: boolean
+          discoverable_by_phone: boolean
           id: string
           name: string
           updated_at: string
@@ -550,6 +726,8 @@ export type Database = {
         Insert: {
           avatar_path?: string | null
           created_at?: string
+          discoverable_by_email?: boolean
+          discoverable_by_phone?: boolean
           id: string
           name?: string
           updated_at?: string
@@ -558,10 +736,186 @@ export type Database = {
         Update: {
           avatar_path?: string | null
           created_at?: string
+          discoverable_by_email?: boolean
+          discoverable_by_phone?: boolean
           id?: string
           name?: string
           updated_at?: string
           username?: string
+        }
+        Relationships: []
+      }
+      question_answers: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          question_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          question_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          question_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_answers_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "question_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      questions: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_update_reads: {
+        Row: {
+          read_at: string
+          update_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          read_at?: string
+          update_id: string
+          user_id: string
+        }
+        Update: {
+          read_at?: string
+          update_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_update_reads_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "site_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_updates: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          title: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          title: string
+          version: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          title?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      user_preferences: {
+        Row: {
+          animations: boolean
+          background_animations: boolean
+          city: string | null
+          country: string | null
+          gender: string | null
+          palette: string
+          state: string | null
+          updated_at: string
+          user_id: string
+          wallpaper: string
+        }
+        ComputedFields: never
+        Insert: {
+          animations?: boolean
+          background_animations?: boolean
+          city?: string | null
+          country?: string | null
+          gender?: string | null
+          palette?: string
+          state?: string | null
+          updated_at?: string
+          user_id: string
+          wallpaper?: string
+        }
+        Update: {
+          animations?: boolean
+          background_animations?: boolean
+          city?: string | null
+          country?: string | null
+          gender?: string | null
+          palette?: string
+          state?: string | null
+          updated_at?: string
+          user_id?: string
+          wallpaper?: string
         }
         Relationships: []
       }
@@ -589,7 +943,23 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      hotboard_today: {
+        Row: {
+          author_id: string | null
+          comments: number | null
+          content_type: string | null
+          created_at: string | null
+          dwell_seconds: number | null
+          id: string | null
+          likes: number | null
+          score: number | null
+          slug: string | null
+          title: string | null
+          views: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       are_friends_with: {

@@ -33,6 +33,7 @@ export function FriendAction({ targetId, relationship }: { targetId: string; rel
     try {
       await action();
       await queryClient.invalidateQueries({ queryKey: ['friends'] });
+      await queryClient.invalidateQueries({ queryKey: ['account-activity'] });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The Friend Request Could Not Be Updated.');
     } finally {

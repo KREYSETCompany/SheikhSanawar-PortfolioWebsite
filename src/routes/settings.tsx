@@ -7,6 +7,7 @@ import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, P
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
 import { AccountAudios } from "@/components/AccountAudios";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
 
 export const Route = createFileRoute("/settings")({
@@ -122,7 +123,7 @@ function SettingsPage() {
       {writingCaseStatus && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{writingCaseStatus}</p>}
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
-          <button key={f} onClick={() => s.set({ font: f })} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
+          <button key={f} onClick={() => { s.set({ font: f }); onFonts(); }} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
             className={`btn-3d rounded-full px-6 py-2 text-lg ${s.font === f ? "bg-muted" : ""}`}>{FONT_LABELS[f]}</button>
         ))}
       </div>
@@ -177,8 +178,7 @@ function TrackRow({ id }: { id: string }) {
       <button onClick={() => m.setDefault(t.id)} aria-label={`Make ${t.name} The Default Track`} aria-pressed={m.defaultId === t.id}
         title="Default Track" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl">
         <Star className={`h-5 w-5 ${m.defaultId === t.id ? "fill-current" : ""}`} /></button>
-      {t.local && <button onClick={() => { if (window.confirm(`Remove ${t.name} From This Device?`)) void m.removeLocal(t.id); }}
-        aria-label={`Remove ${t.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-destructive"><Trash2 className="h-5 w-5" /></button>}
+      {t.local && <ConfirmAction trigger={<button aria-label={`Remove ${t.name}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-destructive"><Trash2 className="h-5 w-5" /></button>} title={`Remove ${t.name}?`} description="This Removes The Track From This Device." confirmLabel="Remove Track" onConfirm={() => void m.removeLocal(t.id)}/>}
     </div>
   );
 }

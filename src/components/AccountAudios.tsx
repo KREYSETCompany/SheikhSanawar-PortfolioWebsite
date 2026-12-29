@@ -10,6 +10,7 @@ import { audioNameSchema } from "@/lib/community-schemas";
 import { checkAudioFile } from "@/lib/music-library";
 import { ownedPath } from "@/lib/community-schemas";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ConfirmAction";
 
 export function AccountAudios({ part }: { part: "upload" | "list" }) {
   const { user } = useAccount();
@@ -108,7 +109,7 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
             {edit?.id === r.id
               ? <Button variant="ghost" size="icon" aria-label="Save Name" onClick={async () => { try{const named=audioNameSchema.safeParse(edit.name);if(!named.success){setMsg("Please Enter An Audio Name.");return;}await rename({ data: { id: r.id, name: named.data } });await m.refreshSaved();setEdit(null);}catch(e){setMsg(e instanceof Error?e.message:"Could Not Rename Music.");} }}><Check className="h-4 w-4" /></Button>
               : <Button variant="ghost" size="icon" aria-label={`Rename ${r.name}`} onClick={() => setEdit({ id: r.id, name: r.name })}><Pencil className="h-4 w-4" /></Button>}
-            <Button variant="ghost" size="icon" aria-label={`Delete ${r.name}`} className="text-destructive" onClick={async () => { if (window.confirm("Delete This Audio?")) { try{if(m.current.id===r.id&&m.playing)m.toggle();await remove({ data: { id: r.id } });await m.refreshSaved();}catch(e){setMsg(e instanceof Error?e.message:"Could Not Delete Music.");} } }}><Trash2 className="h-4 w-4" /></Button>
+            <ConfirmAction trigger={<Button variant="ghost" size="icon" aria-label={`Delete ${r.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>} title="Delete This Audio?" description="This Removes The Saved Audio From Your Account." confirmLabel="Delete Audio" onConfirm={async () => { try{if(m.current.id===r.id&&m.playing)m.toggle();await remove({ data: { id: r.id } });await m.refreshSaved();}catch(e){setMsg(e instanceof Error?e.message:"Could Not Delete Music.");} }}/>
           </div>
           <Button disabled={!m.enabled} variant="outline" onClick={()=>m.play(r.id)} aria-label={`${m.current.id===r.id&&m.playing?'Pause':'Play'} ${r.name}`}>
             {m.current.id===r.id&&m.playing?<Pause/>:<Play/>}{m.current.id===r.id&&m.playing?'Pause':'Play'}

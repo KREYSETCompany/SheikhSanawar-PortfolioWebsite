@@ -2,16 +2,17 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, Pencil, Trash2 } from "lucide-react";
+import { Activity, CalendarClock, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getMyActivity, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
+import { ConfirmAction } from "@/components/ConfirmAction";
+import { getAccountActivity, getMyActivity, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
 
 export function ActivityPanel() {
  const load=useServerFn(getMyActivity), remove=useServerFn(deleteMyActivity), editAnswer=useServerFn(updateMyAnswer), editQuestion=useServerFn(updateMyQuestion);
  const cache=useQueryClient(); const {data=[],isLoading,error}=useQuery({queryKey:["my-activity"],queryFn:()=>load()});
+ const loadEvents=useServerFn(getAccountActivity); const eventsQuery=useQuery({queryKey:["account-activity"],queryFn:()=>loadEvents()});
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
-  if(!window.confirm("Delete This Item? This Action Cannot Be Undone."))return;
   try{await remove({data:{id:item.id,type:item.type}});await cache.invalidateQueries({queryKey:["my-activity"]});}
   catch(e){setMessage(e instanceof Error?e.message:"Could Not Delete This Item.");}
  }
@@ -22,7 +23,28 @@ export function ActivityPanel() {
    setEditing(null);setMessage("Changes Saved.");await cache.invalidateQueries({queryKey:["my-activity"]});
   } catch(e){setMessage(e instanceof Error?e.message:"Could Not Save Changes.");}
  }
- return <section className="glass-panel rounded-2xl p-5 sm:p-7">
+ return <div className="space-y-5">
+ <section className="glass-panel rounded-2xl p-5 sm:p-7">
+  <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Account Security & Activity</h2>
+  <p className="mt-2 text-sm text-muted-foreground">A Timeline Of Account Creation, Verification, Publishing, Likes, Comments, Friend Requests, And Sign-In Sessions.</p>
+  {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Account Events...</p>}
+  {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Account Events Could Not Be Loaded.</p>}
+  {!eventsQuery.isLoading&&!eventsQuery.error&&!eventsQuery.data?.length&&<p className="mt-4 text-sm text-muted-foreground">No Account Events Have Been Recorded Yet.</p>}
+  <div className="mt-4 space-y-3">{eventsQuery.data?.map((event)=>{
+   const labels:Record<string,string>={account_created:"Account Created",email_confirmed:"Email Confirmed",phone_confirmed:"Phone Confirmed",post_published:"Post Published",post_liked:"Post Liked",comment_created:"Comment Published",friend_request_sent:"Friend Request Sent",friend_request_accepted:"Friend Request Accepted",session_started:"Signed In"};
+   const place=[event.city,event.state,event.country].filter(Boolean).join(", ");
+   const details=[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ");
+   return <article key={event.id} className="card-line rounded-xl p-4">
+    <div className="flex items-start gap-3"><CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0 flex-1">
+     <p className="font-semibold">{labels[event.event_type]??"Account Activity"}</p>
+     <p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>
+     <p className="mt-2 text-xs text-muted-foreground">Location: {place||"Not Collected"}</p>
+     <p className="mt-1 text-xs text-muted-foreground">Device: {details||"Not Available"}</p>
+    </div></div>
+   </article>;
+  })}</div>
+ </section>
+ <section className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><Activity className="h-5 w-5"/>Your Activity</h2>
   <p className="mt-2 text-sm text-muted-foreground">Manage Your Published Posts, Questions, Answers, And Comments.</p>
   {message&&<p role="status" className="mt-3 text-sm">{message}</p>}
@@ -40,9 +62,10 @@ export function ActivityPanel() {
     <div className="mt-3 flex flex-wrap gap-2">
      {(item.type==="post"||item.type==="question"||item.type==="answer")&&item.slug&&<Button asChild size="sm" variant="outline"><Link to={item.type==="post"?"/blog/$slug":"/questions/$slug"} params={{slug:item.slug}}>View</Link></Button>}
      {(item.type==="question"||item.type==="answer")&&<Button size="sm" variant="outline" onClick={()=>{setEditing(item.id);setTitle(item.title);setBody(item.body);}}><Pencil className="mr-1 h-3 w-3"/>Edit</Button>}
-     <Button size="sm" variant="destructive" onClick={()=>void del(item)}><Trash2 className="mr-1 h-3 w-3"/>Delete</Button>
+     <ConfirmAction trigger={<Button size="sm" variant="destructive"><Trash2 className="mr-1 h-3 w-3"/>Delete</Button>} title="Delete This Item?" description="This Action Cannot Be Undone." confirmLabel="Delete" onConfirm={()=>void del(item)}/>
     </div>
    </>}
   </article>)}</div>
- </section>;
+ </section>
+ </div>;
 }

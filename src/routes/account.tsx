@@ -96,15 +96,15 @@ function AccountPage() {
 
           <Tabs defaultValue="profile" className="mt-7">
             <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl p-1">
-              <TabsTrigger value="activity" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Activity className="h-4 w-4"/><span>Activity</span></TabsTrigger>
-              <TabsTrigger value="profile" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UserRound className="h-4 w-4" /><span>Profile</span></TabsTrigger>
-              <TabsTrigger value="friends" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UsersRound className="h-4 w-4" /><span>Friends & Contacts</span></TabsTrigger>
-              <TabsTrigger value="security" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><KeyRound className="h-4 w-4" /><span>Sign-In</span></TabsTrigger>
-              <TabsTrigger value="audio" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Music2 className="h-4 w-4" /><span>Your Audio</span></TabsTrigger>
-              <TabsTrigger value="ventraze" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Bot className="h-4 w-4" /><span>Ventraze - AI!</span></TabsTrigger>
-              <TabsTrigger value="credits" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Award className="h-4 w-4" /><span>Credits</span></TabsTrigger>
-              {developerQuery.data?.allowed && <TabsTrigger value="developer" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Code2 className="h-4 w-4" /><span>Developer Settings</span></TabsTrigger>}
-              {adminQuery.data?.allowed && <TabsTrigger value="admin" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><ShieldCheck className="h-4 w-4" /><span>Admin</span></TabsTrigger>}
+              <TabsTrigger value="activity" title="Activity" aria-label="Activity" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Activity className="h-4 w-4"/><span className="sr-only">Activity</span></TabsTrigger>
+              <TabsTrigger value="profile" title="Profile" aria-label="Profile" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UserRound className="h-4 w-4" /><span className="sr-only">Profile</span></TabsTrigger>
+              <TabsTrigger value="friends" title="Friends & Contacts" aria-label="Friends & Contacts" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><UsersRound className="h-4 w-4" /><span className="sr-only">Friends & Contacts</span></TabsTrigger>
+              <TabsTrigger value="security" title="Sign-In" aria-label="Sign-In" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><KeyRound className="h-4 w-4" /><span className="sr-only">Sign-In</span></TabsTrigger>
+              <TabsTrigger value="audio" title="Your Audio" aria-label="Your Audio" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Music2 className="h-4 w-4" /><span className="sr-only">Your Audio</span></TabsTrigger>
+              <TabsTrigger value="ventraze" title="Ventraze - AI!" aria-label="Ventraze - AI!" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Bot className="h-4 w-4" /><span className="sr-only">Ventraze - AI!</span></TabsTrigger>
+              <TabsTrigger value="credits" title="Credits" aria-label="Credits" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Award className="h-4 w-4" /><span className="sr-only">Credits</span></TabsTrigger>
+              {developerQuery.data?.allowed && <TabsTrigger value="developer" title="Developer Settings" aria-label="Developer Settings" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><Code2 className="h-4 w-4" /><span className="sr-only">Developer Settings</span></TabsTrigger>}
+              {adminQuery.data?.allowed && <TabsTrigger value="admin" title="Admin" aria-label="Admin" className="min-h-14 flex-col gap-1 whitespace-normal px-1 text-center text-xs sm:flex-row sm:text-sm"><ShieldCheck className="h-4 w-4" /><span className="sr-only">Admin</span></TabsTrigger>}
             </TabsList>
             <TabsContent value="profile" className="mt-5">
               <ProfileEditor
