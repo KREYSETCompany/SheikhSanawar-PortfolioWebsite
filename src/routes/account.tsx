@@ -122,7 +122,7 @@ function AccountPage() {
                 <p>UI/UX Designer: Sheikh Sanawar</p>
                 <p>Publisher: Sheikh Sanawar</p>
                 <p>Product/Service Of: KREYSET</p>
-                <p>© All Rights Reserved 2026</p>
+                <p>© KREYSET - 2027</p>
               </div>
             </TabsContent>
             <TabsContent value="ventraze" className="mt-5"><VentrazeHistory /></TabsContent>
