@@ -101,6 +101,7 @@ function SettingsPage() {
       </div>
       <Label>Custom Colour Palette</Label>
       <p className="mb-3 text-sm text-muted-foreground">Choose A Background, Accent, And Text Colour. Any Valid Hex Colour Combination Is Supported.</p>
+      <Toggle label="Enable Custom Colour Palette" checked={s.customPaletteEnabled} onChange={v => s.set({ customPaletteEnabled: v })} note="Turn This Off To Return To The Default Theme Colours."/>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Background<input type="color" aria-label="Palette Background Colour" value={s.customBackground} onChange={e => s.set({ customBackground: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
         <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Accent<input type="color" aria-label="Palette Accent Colour" value={s.customAccent} onChange={e => s.set({ customAccent: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
