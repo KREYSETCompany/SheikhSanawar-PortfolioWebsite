@@ -537,7 +537,6 @@ html:not(.flat):not(.hc) :is(.header-bar, .glass-sidebar, .glass-panel) { backdr
 
 
 /* User-Defined Colour Palette */
-html body { background-color: var(--user-palette-background, var(--color-background)); }
-html[data-font] body { color: var(--user-palette-text, var(--color-foreground)); }
-html .header-bar, html .glass-panel, html .card-ink, html .card-line { border-color: color-mix(in oklab, var(--user-palette-accent, var(--ink)) 24%, transparent); }
-html .btn-solid, html .btn-3d[aria-pressed="true"], html .social-action[aria-pressed="true"] { background-color: color-mix(in oklab, var(--user-palette-accent, var(--ink)) 24%, var(--user-palette-background, var(--card))); }
+html[data-custom-palette="on"] body { background-color: var(--user-palette-background); color: var(--user-palette-text); }
+html[data-custom-palette="on"] :is(.header-bar, .glass-panel, .card-ink, .card-line) { border-color: color-mix(in oklab, var(--user-palette-accent) 24%, transparent); }
+html[data-custom-palette="on"] :is(.btn-solid, .btn-3d[aria-pressed="true"], .social-action[aria-pressed="true"]) { background-color: color-mix(in oklab, var(--user-palette-accent) 24%, var(--user-palette-background)); }
