@@ -2,7 +2,7 @@ import { VersionPanel } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
@@ -71,14 +71,12 @@ function SettingsPage() {
   const s = useSettings();
   const m = useMusic();
   const clicks = useRef<number[]>([]);
-  const [writingCaseStatus, setWritingCaseStatus] = useState("");
   const onFonts = () => {
     const now = Date.now();
     clicks.current = [...clicks.current.filter((t) => now - t < 1000), now];
     if (clicks.current.length >= 3) {
       const enabled = !s.capitalised;
       s.set({ capitalised: enabled });
-      setWritingCaseStatus(enabled ? "Every-Word Capitalisation Enabled." : "Natural Writing Case Restored.");
       clicks.current = [];
     }
   };
@@ -100,14 +98,6 @@ function SettingsPage() {
         <Choice on={s.visuals === "2d"} onClick={() => s.set({ visuals: "2d" })} icon={<Layers className="h-5 w-5" />}>2D</Choice>
         <Choice on={s.visuals === "3d"} onClick={() => s.set({ visuals: "3d" })} icon={<Box className="h-5 w-5" />}>3D</Choice>
       </div>
-      <Label>Custom Colour Palette</Label>
-      <p className="mb-3 text-sm text-muted-foreground">Choose A Background, Accent, And Text Colour. Any Valid Hex Colour Combination Is Supported.</p>
-      <Toggle label="Enable Custom Colour Palette" checked={s.customPaletteEnabled} onChange={v => s.set({ customPaletteEnabled: v })} note="Turn This Off To Return To The Default Theme Colours."/>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Background<input type="color" aria-label="Palette Background Colour" value={s.customBackground} onChange={e => s.set({ customBackground: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
-        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Accent<input type="color" aria-label="Palette Accent Colour" value={s.customAccent} onChange={e => s.set({ customAccent: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
-        <label className="field flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm">Text<input type="color" aria-label="Palette Text Colour" value={s.customText} onChange={e => s.set({ customText: e.target.value })} className="h-9 w-12 cursor-pointer border-0 bg-transparent p-0"/></label>
-      </div>
       <Label>Quality & Effects</Label>
       <Select<Quality> label="Quality & Effects" value={s.quality} options={QUALITY} onChange={(v) => s.set({ quality: v })} />
       <p className="mt-2 text-sm text-muted-foreground">2K And 4K Show Every Effect. 480P To 1080P Remove Blur Effects. 142P To 360P Also Remove Shadows And Animations To Save Battery. Photos Always Load In Their Original Quality.</p>
@@ -120,7 +110,6 @@ function SettingsPage() {
         <Type className="h-9 w-9" strokeWidth={2.2} />
         <span className="select-none text-lg">Fonts</span>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">Tap Any Font Choice Three Times Quickly To Toggle Every-Word Capitalisation.</p>{writingCaseStatus && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{writingCaseStatus}</p>}
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
           <button key={f} onClick={() => { s.set({ font: f }); onFonts(); }} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
