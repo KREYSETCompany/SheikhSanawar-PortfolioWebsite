@@ -35,6 +35,74 @@ export const getFriendData = createServerFn({ method: 'GET' }).handler(async ():
   };
 });
 
+export const getFriendSearchVisibility = createServerFn({ method: 'GET' }).handler(async () => {
+  const user = await auth();
+  const rows = await api(`/rest/v1/profiles?id=eq.${user.id}&select=discoverable_by_email,discoverable_by_phone&limit=1`, 'GET', undefined, user.token) as { discoverable_by_email: boolean; discoverable_by_phone: boolean }[];
+  return { email: rows[0]?.discoverable_by_email ?? false, phone: rows[0]?.discoverable_by_phone ?? false };
+});
+
+export const saveFriendSearchVisibility = createServerFn({ method: 'POST' })
+  .inputValidator((value: unknown) => z.object({ email: z.boolean(), phone: z.boolean() }).parse(value))
+  .handler(async ({ data }) => {
+    const user = await auth();
+    const rows = await api(`/rest/v1/profiles?id=eq.${user.id}&select=id`, 'PATCH', {
+      discoverable_by_email: data.email,
+      discoverable_by_phone: data.phone,
+    }, user.token) as unknown[];
+    if (!rows.length) throw new Error('Your Discovery Preferences Could Not Be Saved.');
+    return { ok: true };
+  });
+
+export const searchPeople = createServerFn({ method: 'GET' })
+  .inputValidator((value: unknown) => z.object({ query: z.string().trim().min(2).max(100) }).parse(value))
+  .handler(async ({ data }): Promise<Profile[]> => {
+    const user = await auth();
+    const needle = data.query.trim();
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const ids = new Set<string>();
+
+    if (needle.includes('@')) {
+      const targetEmail = needle.toLowerCase();
+      for (let page = 1; page <= 20; page += 1) {
+        const { data: pageData, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (error) throw new Error('People Search Is Temporarily Unavailable.');
+        const match = pageData.users.find((item) => item.email?.toLowerCase() === targetEmail);
+        if (match) {
+          const { data: profile, error: profileError } = await supabaseAdmin
+            .from('profiles').select('id,discoverable_by_email').eq('id', match.id).maybeSingle();
+          if (profileError) throw new Error('People Search Is Temporarily Unavailable.');
+          if (profile?.discoverable_by_email) ids.add(profile.id);
+          break;
+        }
+        if (pageData.users.length < 1000) break;
+      }
+    } else if (/^[+0-9()\s-]{7,24}$/.test(needle)) {
+      const phone = needle.replace(/[()\s-]/g, '');
+      const { data: contacts, error } = await supabaseAdmin
+        .from('account_contacts').select('user_id').eq('phone', phone).limit(10);
+      if (error) throw new Error('People Search Is Temporarily Unavailable.');
+      for (const contact of contacts ?? []) {
+        const { data: profile, error: profileError } = await supabaseAdmin
+          .from('profiles').select('id,discoverable_by_phone').eq('id', contact.user_id).maybeSingle();
+        if (profileError) throw new Error('People Search Is Temporarily Unavailable.');
+        if (profile?.discoverable_by_phone) ids.add(profile.id);
+      }
+    } else {
+      const safe = needle.replace(/[%_]/g, '').trim();
+      if (safe.length < 2) return [];
+      const [byName, byUsername] = await Promise.all([
+        supabaseAdmin.from('profiles').select('id').ilike('name', `%${safe}%`).limit(12),
+        supabaseAdmin.from('profiles').select('id').ilike('username', `%${safe}%`).limit(12),
+      ]);
+      if (byName.error || byUsername.error) throw new Error('People Search Is Temporarily Unavailable.');
+      for (const row of [...(byName.data ?? []), ...(byUsername.data ?? [])]) ids.add(row.id);
+    }
+
+    ids.delete(user.id);
+    const profiles = await Promise.all([...ids].slice(0, 20).map((id) => publicProfile(id)));
+    return profiles.filter((profile): profile is Profile => profile !== null);
+  });
+
 export const sendFriendRequest = createServerFn({ method: 'POST' })
   .inputValidator((value: unknown) => z.object({ targetId: z.string().uuid() }).parse(value))
   .handler(async ({ data }) => {
