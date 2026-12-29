@@ -37,7 +37,7 @@ export function FriendsPanel({ userId }: { userId: string }) {
 
   async function update(action: () => Promise<unknown>) {
     setMessage('');
-    try { await action(); await queryClient.invalidateQueries({ queryKey: ['friends'] }); }
+    try { await action(); await queryClient.invalidateQueries({ queryKey: ['friends'] }); await queryClient.invalidateQueries({ queryKey: ['account-activity'] }); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'The Request Could Not Be Updated.'); }
   }
   const friends = query.data?.friends ?? [];
