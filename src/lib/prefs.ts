@@ -44,6 +44,9 @@ export type Prefs = {
   capitalised: boolean;
   seasonalEffects: boolean;
   nav: "sidebar" | "header";
+  customBackground: string;
+  customAccent: string;
+  customText: string;
 };
 
 export const TEXT_MIN = 64;
@@ -52,6 +55,7 @@ export const TEXT_MAX = 130;
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
   textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, seasonalEffects: true, nav: "sidebar",
+  customBackground: "#111111", customAccent: "#ffffff", customText: "#ffffff",
 };
 
 /** Cleans Saved Preferences So Old Or Broken Values Fall Back To Defaults. */
@@ -77,5 +81,8 @@ export function sanitizePrefs(raw: unknown): Prefs {
     capitalised: bool(s.capitalised, d.capitalised),
     seasonalEffects: bool(s.seasonalEffects, d.seasonalEffects),
     nav: pick(s.nav, ["sidebar", "header"] as const, d.nav),
+    customBackground: typeof s.customBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(s.customBackground) ? s.customBackground : d.customBackground,
+    customAccent: typeof s.customAccent === "string" && /^#[0-9a-fA-F]{6}$/.test(s.customAccent) ? s.customAccent : d.customAccent,
+    customText: typeof s.customText === "string" && /^#[0-9a-fA-F]{6}$/.test(s.customText) ? s.customText : d.customText,
   };
 }
