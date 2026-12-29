@@ -45,6 +45,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     r.classList.toggle("capitalised", prefs.capitalised);
     r.classList.toggle("not-capitalised", !prefs.capitalised);
     r.setAttribute("data-font", prefs.font);
+    r.style.setProperty("--user-palette-background", prefs.customBackground);
+    r.style.setProperty("--user-palette-accent", prefs.customAccent);
+    r.style.setProperty("--user-palette-text", prefs.customText);
     r.style.fontSize = `${prefs.textSize}%`;
     if (ready) localStorage.setItem(KEY, JSON.stringify(prefs));
   }, [prefs, ready, systemDark]);
