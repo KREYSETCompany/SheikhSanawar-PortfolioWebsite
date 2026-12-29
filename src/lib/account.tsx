@@ -23,10 +23,18 @@ export function AccountProvider({children}:{children:ReactNode}) {
  const recordSession=useServerFn(recordAccountSession);
  useEffect(()=>{
   let active=true;
-  void supabase.auth.getUser().then(({data,error})=>{
+  void supabase.auth.getSession().then(async({data:{session}})=>{
    if(!active)return;
-   if(!error)setUser(data.user);
-   setReady(true);
+   if(session)setUser(session.user);
+   try {
+    const {data,error}=await supabase.auth.getUser();
+    if(!active)return;
+    if(!error)setUser(data.user);
+    else if(!session)setUser(null);
+   } catch {
+    if(!session)setUser(null);
+   }
+   if(active)setReady(true);
   }).catch(()=>{if(active)setReady(true);});
   const {data}=supabase.auth.onAuthStateChange((event,session)=>{
    if(!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))return;
