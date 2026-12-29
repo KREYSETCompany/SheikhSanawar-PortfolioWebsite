@@ -44,7 +44,7 @@ export function FriendsPanel({ userId }: { userId: string }) {
 
       {incomingCalls.map((incoming) => {
         const caller = profileForCall(incoming);
-        return caller ? <section key={incoming.id} className="glass-panel rounded-2xl border-gold/60 p-5"><ProfileIdentity profile={caller} /><p className="mt-3">Incoming {incoming.call_type === 'video' ? 'Video' : 'Voice'} Call</p><div className="mt-3 flex gap-2"><Button onClick={() => setCall({ friend: caller, initialCall: incoming, callType: incoming.call_type })}><Phone />Answer</Button><DeclineCall id={incoming.id} onDone={() => void queryClient.invalidateQueries({ queryKey: ['friends'] })} /></div></section> : null;
+        return caller ? <section key={incoming.id} className="glass-panel rounded-2xl border-gold/60 p-5"><ProfileIdentity profile={caller} /><p className="mt-3">Incoming {incoming.call_type === 'video' ? 'Video' : 'Voice'} Call</p><div className="mt-3 flex gap-2"><Button size="icon" aria-label={`Answer ${incoming.call_type} call from ${caller.name || caller.username}`} title="Answer Call" onClick={() => setCall({ friend: caller, initialCall: incoming, callType: incoming.call_type })}><Phone /></Button><DeclineCall id={incoming.id} onDone={() => void queryClient.invalidateQueries({ queryKey: ['friends'] })} /></div></section> : null;
       })}
 
       <section className="glass-panel rounded-2xl p-5 sm:p-7">
@@ -69,5 +69,5 @@ export function FriendsPanel({ userId }: { userId: string }) {
 
 function DeclineCall({ id, onDone }: { id: string; onDone: () => void }) {
   const respond = useServerFn(respondCall);
-  return <Button variant="outline" onClick={() => void respond({ data: { id, action: 'decline', answer: null } }).then(onDone)}><X />Decline</Button>;
+  return <Button size="icon" variant="outline" aria-label="Decline Call" title="Decline Call" onClick={() => void respond({ data: { id, action: 'decline', answer: null } }).then(onDone)}><X /></Button>;
 }
