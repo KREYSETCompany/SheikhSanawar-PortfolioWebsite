@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Activity, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { getMyActivity, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
 
 export function ActivityPanel() {
@@ -11,7 +12,6 @@ export function ActivityPanel() {
  const cache=useQueryClient(); const {data=[],isLoading,error}=useQuery({queryKey:["my-activity"],queryFn:()=>load()});
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
-  if(!window.confirm("Delete This Item? This Action Cannot Be Undone."))return;
   try{await remove({data:{id:item.id,type:item.type}});await cache.invalidateQueries({queryKey:["my-activity"]});}
   catch(e){setMessage(e instanceof Error?e.message:"Could Not Delete This Item.");}
  }
@@ -40,7 +40,7 @@ export function ActivityPanel() {
     <div className="mt-3 flex flex-wrap gap-2">
      {(item.type==="post"||item.type==="question"||item.type==="answer")&&item.slug&&<Button asChild size="sm" variant="outline"><Link to={item.type==="post"?"/blog/$slug":"/questions/$slug"} params={{slug:item.slug}}>View</Link></Button>}
      {(item.type==="question"||item.type==="answer")&&<Button size="sm" variant="outline" onClick={()=>{setEditing(item.id);setTitle(item.title);setBody(item.body);}}><Pencil className="mr-1 h-3 w-3"/>Edit</Button>}
-     <Button size="sm" variant="destructive" onClick={()=>void del(item)}><Trash2 className="mr-1 h-3 w-3"/>Delete</Button>
+     <ConfirmAction trigger={<Button size="sm" variant="destructive"><Trash2 className="mr-1 h-3 w-3"/>Delete</Button>} title="Delete This Item?" description="This Action Cannot Be Undone." confirmLabel="Delete" onConfirm={()=>void del(item)}/>
     </div>
    </>}
   </article>)}</div>
