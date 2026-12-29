@@ -80,6 +80,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
+            <Hotboard />
             <HeaderProfile />
             {<button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
               {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
