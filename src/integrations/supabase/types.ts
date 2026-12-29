@@ -541,6 +541,8 @@ export type Database = {
         Row: {
           avatar_path: string | null
           created_at: string
+          discoverable_by_email: boolean
+          discoverable_by_phone: boolean
           id: string
           name: string
           updated_at: string
@@ -550,6 +552,8 @@ export type Database = {
         Insert: {
           avatar_path?: string | null
           created_at?: string
+          discoverable_by_email?: boolean
+          discoverable_by_phone?: boolean
           id: string
           name?: string
           updated_at?: string
@@ -558,6 +562,8 @@ export type Database = {
         Update: {
           avatar_path?: string | null
           created_at?: string
+          discoverable_by_email?: boolean
+          discoverable_by_phone?: boolean
           id?: string
           name?: string
           updated_at?: string
