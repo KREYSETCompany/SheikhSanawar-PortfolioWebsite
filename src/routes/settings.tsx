@@ -122,7 +122,7 @@ function SettingsPage() {
       {writingCaseStatus && <p role="status" aria-live="polite" className="mt-2 text-sm text-muted-foreground">{writingCaseStatus}</p>}
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
-          <button key={f} onClick={() => s.set({ font: f })} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
+          <button key={f} onClick={() => { s.set({ font: f }); onFonts(); }} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
             className={`btn-3d rounded-full px-6 py-2 text-lg ${s.font === f ? "bg-muted" : ""}`}>{FONT_LABELS[f]}</button>
         ))}
       </div>
