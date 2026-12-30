@@ -211,7 +211,8 @@ export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():
  }));
  const others=await Promise.all((otherLikes as {content_type:'question'|'answer';content_id:string;created_at:string}[]).map(async like=>{
   const table=like.content_type==='question'?'questions':'question_answers';
-  const rows=await api(`/rest/v1/${table}?id=eq.${like.content_id}&select=id,question_id,body,slug,title&limit=1`,'GET',undefined,u.token);
+  const columns=like.content_type==='question'?'id,slug,title':'id,question_id';
+  const rows=await api(`/rest/v1/${table}?id=eq.${like.content_id}&select=${columns}&limit=1`,'GET',undefined,u.token);
   const item=rows[0];if(!item)return null;
   if(like.content_type==='question')return {id:item.id,type:'question' as const,title:item.title,slug:item.slug,created_at:like.created_at};
   const parent=await api(`/rest/v1/questions?id=eq.${item.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);
