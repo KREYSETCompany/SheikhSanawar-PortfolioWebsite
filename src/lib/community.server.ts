@@ -17,7 +17,17 @@ export async function api(path: string, method = 'GET', body?: unknown, token?: 
     headers: { apikey: key, ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json', Prefer: 'return=representation' },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
-  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Sign In To Continue Or Check Your Permissions.' : 'This Action Could Not Be Saved. Please Try Again.');
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const payload = await response.clone().json() as { message?: string; msg?: string; error_description?: string; code?: string };
+      detail = payload.message || payload.msg || payload.error_description || '';
+    } catch { /* Keep A Safe Fallback When The API Does Not Return JSON. */ }
+    if (response.status === 401 || response.status === 403) throw new Error(detail || 'Sign In To Continue Or Check Your Permissions.');
+    if (response.status === 409) throw new Error(detail || 'This Information Is Already In Use. Check For A Duplicate Username Or Record.');
+    if (response.status === 400 || response.status === 422) throw new Error(detail || 'Some Information Was Rejected. Check The Details And Try Again.');
+    throw new Error(detail || `The Account Service Returned Error ${response.status}. Please Try Again.`);
+  }
   return response.status === 204 ? null : response.json();
 }
 

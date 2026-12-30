@@ -14,14 +14,22 @@ export function Extras() {
       if (event === "SIGNED_OUT") return localStorage.removeItem("ss-active");
       const u = session?.user;
       if (!u || event !== "SIGNED_IN" || localStorage.getItem("ss-active") === u.id) return;
-      localStorage.setItem("ss-active", u.id);
       const back = !!localStorage.getItem("ss-seen-" + u.id) || Date.now() - Date.parse(u.created_at) > 86400000;
-      localStorage.setItem("ss-seen-" + u.id, "1");
       setTimeout(async () => {
-        const p = await getProfile({ data: { id: u.id } }).catch(() => null);
-        const row = (p ?? {}) as Record<string, string>;
-        setStep(0);
-        setWho({ back, email: u.email ?? "", username: row["username"] ?? "", avatar: row["avatar_url"] ?? "", name: row["display_name"] || row["name"] || row["username"] || "Friend" });
+        try {
+          const p = await getProfile({ data: { id: u.id } }).catch(() => null);
+          const row = (p ?? {}) as Record<string, string>;
+          const metadata = (u.user_metadata ?? {}) as Record<string, unknown>;
+          const username = row["username"] || (typeof metadata["preferred_username"] === "string" ? metadata["preferred_username"] : "");
+          const metadataName = typeof metadata["full_name"] === "string" ? metadata["full_name"] : typeof metadata["name"] === "string" ? metadata["name"] : "";
+          const name = row["name"] || metadataName || username || (u.email ? u.email.split("@")[0] : "Your Account");
+          localStorage.setItem("ss-active", u.id);
+          localStorage.setItem("ss-seen-" + u.id, "1");
+          setStep(0);
+          setWho({ back, email: u.email ?? "", username, avatar: row["avatar_url"] || "", name });
+        } catch {
+          // Do Not Mark The Welcome As Shown Until Account Details Have Been Read.
+        }
       }, 0);
     });
     const pick = (e: Event) => {
