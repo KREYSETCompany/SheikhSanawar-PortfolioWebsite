@@ -1,5 +1,9 @@
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { getProfileFollowState, setProfileFollow } from "@/lib/friends.functions";
 import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
@@ -37,10 +41,27 @@ function ProfilePage() {
   const { username } = Route.useParams();
   const { user } = useAccount();
   const { data: p } = useSuspenseQuery(profileQuery(username));
+  const cache = useQueryClient();
+  const loadFollowState = useServerFn(getProfileFollowState);
+  const updateFollow = useServerFn(setProfileFollow);
+  const followQuery = useQuery({ queryKey: ["profile-follows", p?.id, user?.id], queryFn: () => loadFollowState({ data: { profileId: p!.id } }), enabled: !!user && !!p && user.id !== p.id });
+  const [followBusy, setFollowBusy] = useState(false);
+  async function toggleFollow() {
+    if (!p || !followQuery.data || followBusy) return;
+    setFollowBusy(true);
+    try {
+      await updateFollow({ data: { profileId: p.id, follow: !followQuery.data.isFollowing } });
+      await cache.invalidateQueries({ queryKey: ["profile-follows", p.id] });
+    } finally { setFollowBusy(false); }
+  }
   if (!p) return null;
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-10">
       <div className="card-ink rounded-[1.6rem] px-6 py-6 text-2xl [&_img]:h-20 [&_img]:w-20"><ProfileIdentity profile={p} /></div>
+      {user && user.id !== p.id && followQuery.data && <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-muted-foreground">{followQuery.data.followers} Followers · {followQuery.data.following} Following</p>
+        <Button size="sm" disabled={followBusy} onClick={() => void toggleFollow()}>{followQuery.data.isFollowing ? "Following" : followQuery.data.followsYou ? "Follow Back" : "Follow"}</Button>
+      </div>}
       {p.bio?.trim() && <p className="mt-4 whitespace-pre-line text-base text-muted-foreground">{p.bio}</p>}
       <h2 className="mt-8 font-serif text-3xl font-bold tracking-tight">Posts ({p.posts.length})</h2>
       <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
