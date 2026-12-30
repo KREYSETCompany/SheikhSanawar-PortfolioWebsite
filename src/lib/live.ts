@@ -33,7 +33,7 @@ export function useProfileRealtime(profileId: string | undefined) {
     if (!profileId) return;
     const channel = supabase.channel(`profile-live-${profileId}-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `follower_id=eq.${profileId}` }, () => { void queryClient.invalidateQueries({ queryKey: ['profile-follows'] }); void queryClient.invalidateQueries({ queryKey: ['profile-follow-counts'] }); })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `following_id=eq.${profileId}` }, () => { void queryClient.invalidateQueries({ queryKey: ['profile-follows'] }); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `following_id=eq.${profileId}` }, () => { void queryClient.invalidateQueries({ queryKey: ['profile-follows'] }); void queryClient.invalidateQueries({ queryKey: ['profile-follow-counts'] }); })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${profileId}` }, () => { void queryClient.invalidateQueries({ queryKey: ['profile'] }); })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
