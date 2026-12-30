@@ -80,6 +80,8 @@ function SignIn() {
   const [gender, setGender] = useState('');
   const [country, setCountry] = useState('');
   const [username, setUsername] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -89,6 +91,8 @@ function SignIn() {
     setResetMode(false);
     setMsg('');
     setPassword('');
+    setAvatarFile(null);
+    setAvatarPreview('');
   }
 
   function openReset() {
@@ -166,14 +170,21 @@ function SignIn() {
             username,
             avatar_path: null,
           });
-          if (profile.success) {
-            await supabase.from('profiles').upsert({
-              id: data.user!.id,
-              name: profile.data.name,
-              username: profile.data.username,
-              avatar_path: null,
-            });
+          if (!profile.success || !data.user) throw new Error('Your Account Was Created, But Your Profile Details Are Invalid. Please Contact Support.');
+          let avatarPath: string | null = null;
+          if (avatarFile) {
+            const path = `${data.user.id}/avatar-${crypto.randomUUID()}`;
+            const { error: uploadError } = await supabase.storage.from('blog-media').upload(path, avatarFile, { upsert: false });
+            if (uploadError) throw new Error(`Account Created, But Profile Picture Upload Failed: ${uploadError.message}`);
+            avatarPath = path;
           }
+          const { error: profileError } = await supabase.from('profiles').upsert({
+            id: data.user.id,
+            name: profile.data.name,
+            username: profile.data.username,
+            avatar_path: avatarPath,
+          }, { onConflict: 'id' });
+          if (profileError) throw new Error(`Account Created, But Profile Details Could Not Be Saved: ${profileError.message}`);
           setMsg('Account Created Successfully.');
         }
       }
@@ -293,6 +304,22 @@ function SignIn() {
                   </Field>
                   <Field label="Country" icon={<Globe2 className="h-5 w-5" />}>
                     <PlacePicker onChange={setCountry} />
+                  </Field>
+                  <Field label="Profile Picture (Optional)" icon={<Upload className="h-5 w-5" />}>
+                    <input aria-label="Choose Profile Picture" type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="field min-h-14 w-full px-3 py-3" disabled={busy} onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      if (!file) { setAvatarFile(null); setAvatarPreview(''); return; }
+                      if (!file.type.startsWith('image/') || file.size === 0 || file.size > 5 * 1024 * 1024) {
+                        setMsg('Choose A PNG, JPG, WEBP, Or GIF Image Up To 5 MB.');
+                        event.target.value = '';
+                        return;
+                      }
+                      setAvatarFile(file);
+                      setAvatarPreview(URL.createObjectURL(file));
+                      setMsg('');
+                    }} />
+                    {avatarPreview && <div className="mt-3 flex items-center gap-3"><img src={avatarPreview} alt="Selected Profile Picture" className="h-16 w-16 rounded-full object-cover" /><span className="text-sm text-muted-foreground">Selected Picture</span><button type="button" className="text-sm underline" onClick={() => { setAvatarFile(null); setAvatarPreview(''); }}>Remove</button></div>}
+                    <p className="mt-2 text-xs text-muted-foreground">Optional. PNG, JPG, WEBP, Or GIF. Maximum 5 MB.</p>
                   </Field>
                 </>
               )}
