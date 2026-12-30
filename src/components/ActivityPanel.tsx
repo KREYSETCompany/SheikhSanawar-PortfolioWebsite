@@ -5,12 +5,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { Activity, CalendarClock, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ConfirmAction";
-import { getAccountActivity, getMyActivity, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
+import { getAccountActivity, getMyActivity, getMyContentReports, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
 
 export function ActivityPanel() {
  const load=useServerFn(getMyActivity), remove=useServerFn(deleteMyActivity), editAnswer=useServerFn(updateMyAnswer), editQuestion=useServerFn(updateMyQuestion);
  const cache=useQueryClient(); const {data=[],isLoading,error}=useQuery({queryKey:["my-activity"],queryFn:()=>load()});
  const loadEvents=useServerFn(getAccountActivity); const eventsQuery=useQuery({queryKey:["account-activity"],queryFn:()=>loadEvents()});
+ const loadReports=useServerFn(getMyContentReports); const reportsQuery=useQuery({queryKey:["my-content-reports"],queryFn:()=>loadReports()});
+ const [section,setSection]=useState<"account"|"content">("account");
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
   try{await remove({data:{id:item.id,type:item.type}});await cache.invalidateQueries({queryKey:["my-activity"]});}
@@ -24,7 +26,8 @@ export function ActivityPanel() {
   } catch(e){setMessage(e instanceof Error?e.message:"Could Not Save Changes.");}
  }
  return <div className="space-y-5">
- <section className="glass-panel rounded-2xl p-5 sm:p-7">
+ <div className="grid grid-cols-2 gap-2 rounded-2xl border border-glass-edge p-1"><button type="button" aria-pressed={section==="account"} onClick={()=>setSection("account")} className={`rounded-xl px-3 py-3 text-sm font-semibold ${section==="account"?"btn-solid":"btn-soft"}`}>Account Activity</button><button type="button" aria-pressed={section==="content"} onClick={()=>setSection("content")} className={`rounded-xl px-3 py-3 text-sm font-semibold ${section==="content"?"btn-solid":"btn-soft"}`}>Posts & Reports</button></div>
+ <section hidden={section!=="account"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Account Security & Activity</h2>
   <p className="mt-2 text-sm text-muted-foreground">A Timeline Of Account Creation, Verification, Publishing, Likes, Comments, Friend Requests, And Sign-In Sessions.</p>
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Account Events...</p>}
@@ -44,7 +47,7 @@ export function ActivityPanel() {
    </article>;
   })}</div>
  </section>
- <section className="glass-panel rounded-2xl p-5 sm:p-7">
+ <section hidden={section!=="content"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><Activity className="h-5 w-5"/>Your Activity</h2>
   <p className="mt-2 text-sm text-muted-foreground">Manage Your Published Posts, Questions, Answers, And Comments.</p>
   {message&&<p role="status" className="mt-3 text-sm">{message}</p>}
@@ -66,6 +69,11 @@ export function ActivityPanel() {
     </div>
    </>}
   </article>)}</div>
+  <h3 className="mt-7 text-lg font-semibold">Reports You Sent</h3>
+  {reportsQuery.isLoading&&<p className="mt-3 text-sm text-muted-foreground">Loading Reports...</p>}
+  {reportsQuery.error&&<p role="alert" className="mt-3 text-sm text-destructive">Report History Could Not Be Loaded.</p>}
+  {!reportsQuery.isLoading&&!reportsQuery.error&&!reportsQuery.data?.length&&<p className="mt-3 text-sm text-muted-foreground">You Have Not Sent Any Reports.</p>}
+  <div className="mt-3 space-y-2">{reportsQuery.data?.map(report=><article key={report.id} className="card-line rounded-xl p-3"><div className="flex items-center justify-between gap-3"><span className="text-xs uppercase text-muted-foreground">{report.content_type}</span><span className="text-xs font-semibold">{report.status}</span></div><p className="mt-2 text-sm">{report.reason}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(report.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p></article>)}</div>
  </section>
  </div>;
 }
