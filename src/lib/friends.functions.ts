@@ -328,6 +328,21 @@ export const adminAction = createServerFn({ method: 'POST' })
       if (roleError) throw new Error('Administrator Protection Could Not Be Verified.');
       if (protectedRoles?.length) throw new Error('Another Administrator Account Cannot Be Deleted.');
 
+      // Remove profile-linked content first because these legacy foreign keys do not cascade.
+      const { data: authoredPosts, error: postsReadError } = await supabaseAdmin.from('blog_posts').select('id').eq('author_id', data.id);
+      if (postsReadError) throw new Error('The Account Content Could Not Be Checked For Deletion.');
+      const postIds = (authoredPosts ?? []).map((post) => post.id);
+      const { error: ownCommentsError } = await supabaseAdmin.from('post_comments').delete().eq('user_id', data.id);
+      if (ownCommentsError) throw new Error('The Account Comments Could Not Be Removed.');
+      if (postIds.length) {
+        const { error: relatedCommentsError } = await supabaseAdmin.from('post_comments').delete().in('post_id', postIds);
+        if (relatedCommentsError) throw new Error('Comments On The Account Posts Could Not Be Removed.');
+      }
+      const { error: postsDeleteError } = await supabaseAdmin.from('blog_posts').delete().eq('author_id', data.id);
+      if (postsDeleteError) throw new Error('The Account Posts Could Not Be Removed.');
+      const { error: engagementError } = await supabaseAdmin.from('content_engagement').delete().eq('user_id', data.id);
+      if (engagementError) throw new Error('The Account Activity Could Not Be Removed.');
+
       // Remove the account's uploaded media through the Storage API before deleting Auth.
       // Direct SQL deletion from storage.objects only removes metadata and can orphan files.
       for (const bucket of ['blog-media', 'friend-media']) {
