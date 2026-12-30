@@ -33,6 +33,15 @@ export const recordAccountSession = createServerFn({method:'POST'})
   return {ok:true};
  });
 
+export const recordAccountSecurityEvent = createServerFn({method:'POST'})
+ .inputValidator((v:unknown)=>z.object({eventType:z.enum(['email_change_requested','password_changed','privacy_settings_changed'])}).parse(v))
+ .handler(async({data})=>{
+  const u=await auth();
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {error}=await supabaseAdmin.from('account_activity').insert({user_id:u.id,event_type:data.eventType,event_data:{source:'account_settings'}});
+  if(error)throw new Error('The Security Activity Could Not Be Recorded.');
+  return {ok:true};
+ });
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
 export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
  const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?username=in.(SheikhSanawar,GamerOwlen,KREYSETCompany)&select=id,username');
