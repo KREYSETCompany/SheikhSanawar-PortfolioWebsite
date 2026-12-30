@@ -23,7 +23,7 @@ export function Hotboard() {
    {!!data?.profiles?.length&&<section className="mt-4 border-t border-glass-edge pt-3"><h3 className="text-sm font-semibold">Top 3 Profiles</h3><ol className="mt-3 grid grid-cols-3 items-end gap-2">{data.profiles.slice(0,3).map((entry,index)=><li key={entry.profile.id} className={`min-w-0 rounded-xl border border-glass-edge p-2 text-center ${index===0?"-translate-y-1":""}`}>
     <Link onClick={()=>setOpen(false)} to="/profile/$username" params={{username:entry.profile.username}} className="block">
      <div className="relative mx-auto w-fit">{entry.profile.avatar_url?<img src={entry.profile.avatar_url} alt="" className={`rounded-full object-cover ${index===0?"h-14 w-14":"h-11 w-11"}`}/>:<span className={`grid place-items-center rounded-full bg-muted ${index===0?"h-14 w-14":"h-11 w-11"}`}>{entry.profile.name?.slice(0,1)||"?"}</span>}
-      {index===0&&<Crown className="absolute -right-2 -top-3 h-6 w-6 fill-yellow-400 text-yellow-500"/>}
+      <Crown className="absolute -right-2 -top-3 h-6 w-6 fill-yellow-400 text-yellow-500"/>
      </div>
      <span className="mt-2 block text-xs font-semibold">#{index+1} {index===0?"Champion":index===1?"Runner-Up":"Third"}</span>
      <span className="mt-1 block truncate text-xs">{entry.profile.name||entry.profile.username}</span>
