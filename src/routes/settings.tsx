@@ -70,7 +70,23 @@ function SettingsPage() {
   const version = useVersion();
   const s = useSettings();
   const m = useMusic();
-  const clicks = useRef<number[]>([]);\n  const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {\n    if (!s.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {\n      const rect = event.currentTarget.getBoundingClientRect();\n      const x = event.clientX || rect.left + rect.width / 2;\n      const y = event.clientY || rect.top + rect.height / 2;\n      const overlay = document.createElement("div");\n      const nextDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);\n      overlay.setAttribute("aria-hidden", "true");\n      Object.assign(overlay.style, { position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none", background: nextDark ? "#ffffff" : "#080808", clipPath: `circle(0px at ${x}px ${y}px)` });\n      document.body.appendChild(overlay);\n      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) * 1.15;\n      const animation = overlay.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${radius}px at ${x}px ${y}px)` }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)" });\n      animation.onfinish = () => overlay.remove();\n    }\n    s.set({ theme });\n  };
+  const clicks = useRef<number[]>([]);
+  const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {
+    if (!s.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = event.clientX || rect.left + rect.width / 2;
+      const y = event.clientY || rect.top + rect.height / 2;
+      const overlay = document.createElement("div");
+      const nextDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      overlay.setAttribute("aria-hidden", "true");
+      Object.assign(overlay.style, { position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none", background: nextDark ? "#ffffff" : "#080808", clipPath: `circle(0px at ${x}px ${y}px)` });
+      document.body.appendChild(overlay);
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) * 1.15;
+      const animation = overlay.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${radius}px at ${x}px ${y}px)` }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)" });
+      animation.onfinish = () => overlay.remove();
+    }
+    s.set({ theme });
+  };
   const onFonts = () => {
     const now = Date.now();
     clicks.current = [...clicks.current.filter((t) => now - t < 450), now];
@@ -89,9 +105,9 @@ function SettingsPage() {
       <Heading icon={<SlidersHorizontal className="h-8 w-8" />}>Appearance</Heading>
       <Label>Theme</Label>
       <div className="flex flex-wrap gap-4">
-        <Choice on={s.theme === "light"} onClick={(event) => changeTheme("light", event)}} icon={<Sun className="h-5 w-5" />}>Light</Choice>
-        <Choice on={s.theme === "dark"} onClick={(event) => changeTheme("dark", event)}} icon={<Moon className="h-5 w-5" />}>Dark</Choice>
-        <Choice on={s.theme === "system"} onClick={(event) => changeTheme("system", event)}} icon={<Monitor className="h-5 w-5" />}>System</Choice>
+        <Choice on={s.theme === "light"} onClick={(event) => changeTheme("light", event)} icon={<Sun className="h-5 w-5" />}>Light</Choice>
+        <Choice on={s.theme === "dark"} onClick={(event) => changeTheme("dark", event)} icon={<Moon className="h-5 w-5" />}>Dark</Choice>
+        <Choice on={s.theme === "system"} onClick={(event) => changeTheme("system", event)} icon={<Monitor className="h-5 w-5" />}>System</Choice>
       </div>
       <Label>Website Visuals</Label>
       <div className="flex flex-wrap gap-4">
