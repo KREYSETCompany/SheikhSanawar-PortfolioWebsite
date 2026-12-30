@@ -18,6 +18,7 @@ export function useAccountRealtime(userId: string | undefined) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'call_sessions', filter: `caller_id=eq.${userId}` }, () => invalidate(['friends']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'call_sessions', filter: `callee_id=eq.${userId}` }, () => invalidate(['friends']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, () => invalidate(['notifications']))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'account_activity', filter: `user_id=eq.${userId}` }, () => invalidate(['account-activity']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `follower_id=eq.${userId}` }, () => { invalidate(['profile-follows']); invalidate(['profile']); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `following_id=eq.${userId}` }, () => { invalidate(['profile-follows']); invalidate(['profile']); })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` }, () => invalidate(['account-profile', userId]))
