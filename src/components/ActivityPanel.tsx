@@ -33,7 +33,7 @@ export function ActivityPanel() {
  <div className="grid grid-cols-3 gap-2 rounded-2xl border border-glass-edge p-1"><button type="button" aria-pressed={section==="account"} onClick={()=>setSection("account")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="account"?"btn-solid":"btn-soft"}`}>Account</button><button type="button" aria-pressed={section==="security"} onClick={()=>setSection("security")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="security"?"btn-solid":"btn-soft"}`}>Security & Privacy</button><button type="button" aria-pressed={section==="content"} onClick={()=>setSection("content")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="content"?"btn-solid":"btn-soft"}`}>Posts & Reports</button></div>
  <section hidden={section!=="account"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Account Activity</h2>
-  <p className="mt-2 text-sm text-muted-foreground">A Timeline Of Account Creation, Verification, Publishing, Likes, Comments, Friend Requests, And Sign-In Sessions.</p>
+  <p className="mt-2 text-sm text-muted-foreground">Account Creation, Verification, And Other Account-Level Events.</p>
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Account Events...</p>}
   {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Account Events Could Not Be Loaded.</p>}
   {!eventsQuery.isLoading&&!eventsQuery.error&&!accountEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Account Events Have Been Recorded Yet.</p>}
