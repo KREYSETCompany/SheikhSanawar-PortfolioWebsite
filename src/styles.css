@@ -592,3 +592,124 @@ html.hc main :is(.glass-panel,.card-ink,.card-line) {
 @media (prefers-reduced-motion: reduce) {
   main :is(.glass-panel,.card-ink,.card-line) { animation: none !important; filter: none !important; translate: none !important; }
 }
+
+
+/* Crystal Glass — Ambient Light, Scroll Response, And Image-Aware Surfaces */
+html:not(.flat):not(.hc):not(.q-hd):not(.q-saver) body::before {
+  background:
+    radial-gradient(42rem 34rem at 12% 18%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 72%),
+    radial-gradient(38rem 30rem at 86% 26%, color-mix(in oklab, var(--metal) 18%, transparent), transparent 70%),
+    radial-gradient(44rem 36rem at 54% 88%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 72%);
+  background-size: 120% 120%;
+  background-position: 0% 0%;
+  opacity: .88;
+  filter: saturate(1.18);
+}
+@supports (animation-timeline: scroll()) {
+  html:not(.flat):not(.rm):not(.hc):not(.q-hd):not(.q-saver) body::before {
+    animation: crystal-ambient-scroll linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0% 100%;
+  }
+}
+@keyframes crystal-ambient-scroll {
+  0% { background-position: 0% 0%; transform: translate3d(-1%, 0, 0) scale(1); opacity: .68; }
+  50% { background-position: 50% 50%; transform: translate3d(1%, -1%, 0) scale(1.045); opacity: .9; }
+  100% { background-position: 100% 100%; transform: translate3d(-1%, -2%, 0) scale(1.08); opacity: .76; }
+}
+
+/* Clearer Refraction: The Backdrop Picks Up Colours From Nearby Images And Content */
+html:not(.flat):not(.hc):not(.q-hd):not(.q-saver) :is(
+  .glass-panel, .header-bar, .glass-sidebar, .card-ink, .card-line,
+  .liquid-glass, .liquid-glass-pill, .field, .social-action
+) {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 100% at 10% 0%, rgb(255 255 255 / 22%), transparent 54%),
+    linear-gradient(145deg,
+      color-mix(in oklab, var(--card) 25%, transparent),
+      color-mix(in oklab, var(--background) 14%, transparent));
+  border-color: color-mix(in oklab, white 30%, var(--glass-edge));
+  -webkit-backdrop-filter: blur(24px) saturate(215%) brightness(1.1) contrast(1.04);
+  backdrop-filter: blur(24px) saturate(215%) brightness(1.1) contrast(1.04);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 42%),
+    inset 1px 0 0 rgb(255 255 255 / 15%),
+    inset 0 -1px 0 rgb(255 255 255 / 12%),
+    0 16px 38px -24px rgb(0 0 0 / 48%);
+  transition:
+    border-color .28s ease,
+    box-shadow .28s ease,
+    background-color .28s ease,
+    backdrop-filter .28s ease;
+}
+html.dark:not(.flat):not(.hc):not(.q-hd):not(.q-saver) :is(
+  .glass-panel, .header-bar, .glass-sidebar, .card-ink, .card-line,
+  .liquid-glass, .liquid-glass-pill, .field, .social-action
+) {
+  background:
+    radial-gradient(120% 100% at 10% 0%, rgb(255 255 255 / 13%), transparent 54%),
+    linear-gradient(145deg,
+      color-mix(in oklab, var(--card) 28%, transparent),
+      color-mix(in oklab, var(--background) 26%, transparent));
+  border-color: color-mix(in oklab, white 19%, var(--glass-edge));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    inset 1px 0 0 rgb(255 255 255 / 9%),
+    inset 0 -1px 0 rgb(255 255 255 / 8%),
+    0 18px 42px -24px rgb(0 0 0 / 72%);
+}
+
+/* Image-Adjacent Glass Uses A Slightly Brighter Refraction Layer */
+@supports selector(.glass-panel:has(img)) {
+  html:not(.flat):not(.hc):not(.q-hd):not(.q-saver) :is(.glass-panel, .card-ink, .card-line):has(img) {
+    background:
+      radial-gradient(130% 100% at 12% 0%, rgb(255 255 255 / 25%), transparent 56%),
+      linear-gradient(145deg, color-mix(in oklab, var(--card) 31%, transparent), color-mix(in oklab, var(--background) 19%, transparent));
+    -webkit-backdrop-filter: blur(26px) saturate(225%) brightness(1.12);
+    backdrop-filter: blur(26px) saturate(225%) brightness(1.12);
+  }
+}
+html:not(.q-saver) :is(.glass-panel, .card-ink, .card-line) img {
+  transition: filter .35s ease, transform .45s cubic-bezier(.2,.7,.2,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(.flat):not(.hc) :is(.glass-panel, .card-ink, .card-line):hover {
+    border-color: color-mix(in oklab, white 42%, var(--metal));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 48%),
+      inset 1px 0 0 rgb(255 255 255 / 18%),
+      0 22px 48px -24px color-mix(in oklab, var(--metal) 34%, transparent);
+  }
+  html:not(.q-saver) :is(.glass-panel, .card-ink, .card-line):hover img {
+    filter: saturate(1.12) contrast(1.04);
+    transform: scale(1.012);
+  }
+}
+
+/* Scroll-Responsive Crystal Highlight */
+@supports (animation-timeline: view()) {
+  html:not(.flat):not(.rm):not(.hc):not(.q-hd):not(.q-saver) main :is(.glass-panel, .card-ink, .card-line) {
+    animation: crystal-surface-scroll linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+  @keyframes crystal-surface-scroll {
+    from { opacity: .78; translate: 0 20px; filter: blur(2.5px) saturate(.88); }
+    55% { opacity: .96; filter: blur(.4px) saturate(1.06); }
+    to { opacity: 1; translate: 0 0; filter: blur(0) saturate(1.12); }
+  }
+}
+html.flat :is(.glass-panel, .header-bar, .glass-sidebar, .card-ink, .card-line, .liquid-glass, .liquid-glass-pill, .field, .social-action),
+html.hc :is(.glass-panel, .header-bar, .glass-sidebar, .card-ink, .card-line, .liquid-glass, .liquid-glass-pill, .field, .social-action) {
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html.rm body::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body::before { animation: none !important; }
+  :is(.glass-panel, .card-ink, .card-line) img { transition: none !important; transform: none !important; }
+}
