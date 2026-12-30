@@ -57,7 +57,7 @@ function Toggle({ label, checked, onChange, note }: { label: string; checked: bo
       <div className="flex items-center justify-between gap-4">
         <span className="text-lg">{label}</span>
         <button role="checkbox" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 ${checked ? "border-ink bg-ink text-background" : "border-muted-foreground/60 bg-card"}`}>
+          data-check-animated className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 ${checked ? "border-ink bg-ink text-background" : "border-muted-foreground/60 bg-card"}`}>
           {checked && <Check className="h-6 w-6" strokeWidth={3.5} />}
         </button>
       </div>
