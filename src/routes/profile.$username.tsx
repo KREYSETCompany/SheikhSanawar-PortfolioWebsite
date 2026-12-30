@@ -3,7 +3,6 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useProfileRealtime } from "@/lib/live";
-import { useAccountRealtime } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { getProfileFollowState, getPublicProfileFollowCounts, setProfileFollow } from "@/lib/friends.functions";
 import { getFullProfile } from "@/lib/community.functions";
@@ -42,7 +41,6 @@ function ProfileError() {
 function ProfilePage() {
   const { username } = Route.useParams();
   const { user } = useAccount();
-  useAccountRealtime(user?.id);
   const { data: p } = useSuspenseQuery(profileQuery(username));
   useProfileRealtime(p?.id);
   const cache = useQueryClient();
