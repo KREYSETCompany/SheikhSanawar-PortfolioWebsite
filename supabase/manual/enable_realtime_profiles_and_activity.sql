@@ -13,8 +13,3 @@ BEGIN
   END IF;
 END $$;
 
-DROP POLICY IF EXISTS account_activity_read_own_realtime ON public.account_activity;
-CREATE POLICY account_activity_read_own_realtime
-  ON public.account_activity
-  FOR SELECT TO authenticated
-  USING (user_id = (SELECT auth.uid()));
