@@ -345,7 +345,7 @@ export const adminAction = createServerFn({ method: 'POST' })
 
       // Remove the account's uploaded media through the Storage API before deleting Auth.
       // Direct SQL deletion from storage.objects only removes metadata and can orphan files.
-      for (const bucket of ['blog-media', 'friend-media']) {
+      for (const bucket of ['blog-media', 'friend-media', 'account-audio']) {
         const paths: string[] = [];
         for (let offset = 0; ; offset += 1000) {
           const { data: files, error: listError } = await supabaseAdmin.storage.from(bucket).list(data.id, { limit: 1000, offset });
