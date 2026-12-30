@@ -189,6 +189,27 @@ export const reportCommunityContent=createServerFn({method:'POST'}).inputValidat
  if(!found[0])throw new Error('The Reported Content Could Not Be Found.');
  await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
 });
+export type MyLikedContent = { id: string; type: 'post'|'question'|'answer'; title: string; slug: string; created_at: string };
+export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():Promise<MyLikedContent[]>=>{
+ const u=await auth();
+ const [postLikes,otherLikes]=await Promise.all([
+  api(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
+  api(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+ ]);
+ const posts=await Promise.all((postLikes as {post_id:string;created_at:string}[]).map(async like=>{
+  const rows=await api(`/rest/v1/blog_posts?id=eq.${like.post_id}&select=id,title,slug&limit=1`,'GET',undefined,u.token);
+  const post=rows[0];return post?{id:post.id,type:'post' as const,title:post.title,slug:post.slug,created_at:like.created_at}:null;
+ }));
+ const others=await Promise.all((otherLikes as {content_type:'question'|'answer';content_id:string;created_at:string}[]).map(async like=>{
+  const table=like.content_type==='question'?'questions':'question_answers';
+  const rows=await api(`/rest/v1/${table}?id=eq.${like.content_id}&select=id,question_id,body,slug,title&limit=1`,'GET',undefined,u.token);
+  const item=rows[0];if(!item)return null;
+  if(like.content_type==='question')return {id:item.id,type:'question' as const,title:item.title,slug:item.slug,created_at:like.created_at};
+  const parent=await api(`/rest/v1/questions?id=eq.${item.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);
+  return parent[0]?{id:item.id,type:'answer' as const,title:parent[0].title,slug:parent[0].slug,created_at:like.created_at}:null;
+ }));
+ return [...posts,...others].filter((item):item is MyLikedContent=>item!==null).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+});
 export type MyContentReport = { id: string; content_type: 'post'|'question'|'answer'|'comment'; content_id: string; reason: string; status: 'open'|'reviewing'|'resolved'|'dismissed'; created_at: string };
 export const getMyContentReports = createServerFn({method:'GET'}).handler(async():Promise<MyContentReport[]>=>{
  const u=await auth();
