@@ -68,8 +68,12 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
         )}
       </div>
       <div className="flex justify-center border-t border-border bg-card px-6 py-3">
-        <p className="text-base" aria-live="polite">{index + 1} / {n}</p>
+        <p className="text-base" aria-live="polite"><OdometerValue value={index + 1} /> / <OdometerValue value={n} /></p>
       </div>
     </div>
   );
+}
+
+function OdometerValue({ value }: { value: number }) {
+  return <span data-odometer aria-label={String(value)}>{String(value).split("").map((digit, i) => <span className="odometer-digit" key={i}><span key={`${i}-${digit}`}>{digit}</span></span>)}</span>;
 }
