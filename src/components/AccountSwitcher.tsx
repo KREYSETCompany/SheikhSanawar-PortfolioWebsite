@@ -51,7 +51,7 @@ export function AccountSwitcher() {
             {list.map((a) => (
               <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft flex w-full items-center gap-3 rounded-full px-3 py-2 text-left">
                 {people[a.id]?.avatar_url ? <img src={people[a.id]?.avatar_url ?? ""} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted"><UserRound className="h-5 w-5" /></span>}
-                <span className="min-w-0 flex-1 truncate">{people[a.id]?.name ?? a.email}</span>{a.id === user?.id ? "✓" : ""}
+                <span className="min-w-0 flex-1 text-left"><span className="block truncate font-medium">{people[a.id]?.name ?? a.email}</span><span className="block truncate text-xs text-muted-foreground">{a.email}</span></span>{a.id === user?.id ? "✓" : ""}
               </button>
             ))}
             <form className="space-y-2 pt-3" onSubmit={async (e) => {
