@@ -2,7 +2,7 @@ import { VersionPanel } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type MouseEvent } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
@@ -33,7 +33,7 @@ function Label({ children }: { children: ReactNode }) { return <p className="mb-
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return <h2 className="mt-12 flex items-center gap-4 font-serif text-[2.1rem]">{icon}{children}</h2>;
 }
-function Choice({ on, onClick, icon, children }: { on: boolean; onClick: () => void; icon: ReactNode; children: ReactNode }) {
+function Choice({ on, onClick, icon, children }: { on: boolean; onClick: (event: MouseEvent<HTMLButtonElement>) => void; icon: ReactNode; children: ReactNode }) {
   return (
     <button onClick={onClick} aria-pressed={on} className={`flex items-center gap-3 rounded-2xl px-6 py-3 text-lg ${on ? "btn-solid" : "btn-3d"}`}>
       {icon}{children}
@@ -57,7 +57,7 @@ function Toggle({ label, checked, onChange, note }: { label: string; checked: bo
       <div className="flex items-center justify-between gap-4">
         <span className="text-lg">{label}</span>
         <button role="checkbox" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 ${checked ? "border-ink bg-ink text-background" : "border-muted-foreground/60 bg-card"}`}>
+          data-check-animated className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 ${checked ? "border-ink bg-ink text-background" : "border-muted-foreground/60 bg-card"}`}>
           {checked && <Check className="h-6 w-6" strokeWidth={3.5} />}
         </button>
       </div>
@@ -70,10 +70,10 @@ function SettingsPage() {
   const version = useVersion();
   const s = useSettings();
   const m = useMusic();
-  const clicks = useRef<number[]>([]);
+  const clicks = useRef<number[]>([]);\n  const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {\n    if (!s.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {\n      const rect = event.currentTarget.getBoundingClientRect();\n      const x = event.clientX || rect.left + rect.width / 2;\n      const y = event.clientY || rect.top + rect.height / 2;\n      const overlay = document.createElement("div");\n      const nextDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);\n      overlay.setAttribute("aria-hidden", "true");\n      Object.assign(overlay.style, { position: "fixed", inset: "0", zIndex: "9999", pointerEvents: "none", background: nextDark ? "#ffffff" : "#080808", clipPath: `circle(0px at ${x}px ${y}px)` });\n      document.body.appendChild(overlay);\n      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) * 1.15;\n      const animation = overlay.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${radius}px at ${x}px ${y}px)` }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)" });\n      animation.onfinish = () => overlay.remove();\n    }\n    s.set({ theme });\n  };
   const onFonts = () => {
     const now = Date.now();
-    clicks.current = [...clicks.current.filter((t) => now - t < 1000), now];
+    clicks.current = [...clicks.current.filter((t) => now - t < 450), now];
     if (clicks.current.length >= 3) {
       const enabled = !s.capitalised;
       s.set({ capitalised: enabled });
@@ -89,9 +89,9 @@ function SettingsPage() {
       <Heading icon={<SlidersHorizontal className="h-8 w-8" />}>Appearance</Heading>
       <Label>Theme</Label>
       <div className="flex flex-wrap gap-4">
-        <Choice on={s.theme === "light"} onClick={() => s.set({ theme: "light" })} icon={<Sun className="h-5 w-5" />}>Light</Choice>
-        <Choice on={s.theme === "dark"} onClick={() => s.set({ theme: "dark" })} icon={<Moon className="h-5 w-5" />}>Dark</Choice>
-        <Choice on={s.theme === "system"} onClick={() => s.set({ theme: "system" })} icon={<Monitor className="h-5 w-5" />}>System</Choice>
+        <Choice on={s.theme === "light"} onClick={(event) => changeTheme("light", event)}} icon={<Sun className="h-5 w-5" />}>Light</Choice>
+        <Choice on={s.theme === "dark"} onClick={(event) => changeTheme("dark", event)}} icon={<Moon className="h-5 w-5" />}>Dark</Choice>
+        <Choice on={s.theme === "system"} onClick={(event) => changeTheme("system", event)}} icon={<Monitor className="h-5 w-5" />}>System</Choice>
       </div>
       <Label>Website Visuals</Label>
       <div className="flex flex-wrap gap-4">

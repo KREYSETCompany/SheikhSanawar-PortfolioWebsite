@@ -34,7 +34,7 @@ export function ActivityPanel() {
    const labels:Record<string,string>={account_created:"Account Created",email_confirmed:"Email Confirmed",phone_confirmed:"Phone Confirmed",post_published:"Post Published",post_liked:"Post Liked",comment_created:"Comment Published",friend_request_sent:"Friend Request Sent",friend_request_accepted:"Friend Request Accepted",session_started:"Signed In"};
    const place=[event.city,event.state,event.country].filter(Boolean).join(", ");
    const details=[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ");
-   return <article key={event.id} className="card-line rounded-xl p-4">
+   return <article key={event.id} data-lift-row className="card-line rounded-xl p-4">
     <div className="flex items-start gap-3"><CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"/><div className="min-w-0 flex-1">
      <p className="font-semibold">{labels[event.event_type]??"Account Activity"}</p>
      <p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>
@@ -51,7 +51,7 @@ export function ActivityPanel() {
   {isLoading&&<p className="mt-5">Loading Your Activity...</p>}
   {error&&<p role="alert" className="mt-5 text-sm text-destructive">Your Activity Could Not Be Loaded.</p>}
   {!isLoading&&data.length===0&&<p className="mt-5 text-sm text-muted-foreground">You Have Not Published Any Activity Yet.</p>}
-  <div className="mt-5 space-y-3">{data.map(item=><article key={item.type+item.id} className="rounded-xl border border-glass-edge p-4">
+  <div className="mt-5 space-y-3">{data.map(item=><article key={item.type+item.id} data-lift-row className="rounded-xl border border-glass-edge p-4">
    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs uppercase tracking-wide text-muted-foreground">{item.type}</span><span className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString("en-IN")}</span></div>
    {editing===item.id? <div className="mt-3 space-y-3">
     {item.type==="question"&&<input className="field w-full px-3 py-2" value={title} onChange={e=>setTitle(e.target.value)} maxLength={180}/>}
