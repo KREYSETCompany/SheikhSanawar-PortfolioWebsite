@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { useProfileRealtime } from "@/lib/live";
 import { useAccountRealtime } from "@/lib/live";
 import { Button } from "@/components/ui/button";
 import { getProfileFollowState, setProfileFollow } from "@/lib/friends.functions";
@@ -43,6 +44,7 @@ function ProfilePage() {
   const { user } = useAccount();
   useAccountRealtime(user?.id);
   const { data: p } = useSuspenseQuery(profileQuery(username));
+  useProfileRealtime(p?.id);
   const cache = useQueryClient();
   const loadFollowState = useServerFn(getProfileFollowState);
   const updateFollow = useServerFn(setProfileFollow);
