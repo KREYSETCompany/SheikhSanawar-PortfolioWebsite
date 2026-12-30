@@ -41,6 +41,7 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-10">
       <div className="card-ink rounded-[1.6rem] px-6 py-6 text-2xl [&_img]:h-20 [&_img]:w-20"><ProfileIdentity profile={p} /></div>
+      {p.bio?.trim() && <p className="mt-4 whitespace-pre-line text-base text-muted-foreground">{p.bio}</p>}
       <h2 className="mt-8 font-serif text-3xl font-bold tracking-tight">Posts ({p.posts.length})</h2>
       <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
         {p.posts.length ? p.posts.map((post) => (
