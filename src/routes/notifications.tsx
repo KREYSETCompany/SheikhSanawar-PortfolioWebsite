@@ -8,7 +8,6 @@ import { Page } from '@/components/PageIntro';
 import { ProfileIdentity } from '@/components/ProfileIdentity';
 import { useAccount } from '@/lib/account';
 import { getNotifications, markNotificationsRead, type Notice } from '@/lib/community.functions';
-import { useAccountRealtime } from '@/lib/live';
 import { fullDate } from '@/lib/dates';
 
 export const Route = createFileRoute('/notifications')({
@@ -36,7 +35,6 @@ function Notifications() {
   const mark = useServerFn(markNotificationsRead);
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['notifications', user?.id], queryFn: () => load(), enabled: !!user });
-  useAccountRealtime(user?.id);
   useEffect(() => {
     if (query.data?.some((notice) => !notice.read)) {
       void mark().then(() => queryClient.invalidateQueries({ queryKey: ['notifications'] }));
