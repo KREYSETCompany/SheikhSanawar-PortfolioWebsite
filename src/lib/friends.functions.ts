@@ -9,6 +9,18 @@ export type CallSession = { id: string; caller_id: string; callee_id: string; ca
 export type FriendData = { incoming: FriendRequest[]; outgoing: FriendRequest[]; friends: FriendRequest[]; calls: CallSession[] };
 type RequestRow = { id: string; requester_id: string; addressee_id: string; status: string; created_at: string };
 export type ProfileFollowState = { followers: number; following: number; isFollowing: boolean; followsYou: boolean };
+export const getPublicProfileFollowCounts = createServerFn({ method: 'GET' })
+  .inputValidator((value: unknown) => z.object({ profileId: z.string().uuid() }).parse(value))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const [followers, following] = await Promise.all([
+      supabaseAdmin.from('profile_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', data.profileId),
+      supabaseAdmin.from('profile_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', data.profileId),
+    ]);
+    if (followers.error || following.error) throw new Error('Profile Follow Counts Could Not Be Loaded.');
+    return { followers: followers.count ?? 0, following: following.count ?? 0 };
+  });
+
 export const getProfileFollowState = createServerFn({ method: 'GET' })
   .inputValidator((value: unknown) => z.object({ profileId: z.string().uuid() }).parse(value))
   .handler(async ({ data }): Promise<ProfileFollowState> => {
