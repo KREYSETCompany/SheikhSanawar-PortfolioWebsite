@@ -57,6 +57,7 @@ function ProfilePage() {
     try {
       await updateFollow({ data: { profileId: p.id, follow: !followQuery.data.isFollowing } });
       await cache.invalidateQueries({ queryKey: ["profile-follows", p.id] });
+      await cache.invalidateQueries({ queryKey: ["profile-follow-counts", p.id] });
     } finally { setFollowBusy(false); }
   }
   if (!p) return null;
