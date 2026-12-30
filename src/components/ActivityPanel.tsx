@@ -14,8 +14,9 @@ export function ActivityPanel() {
  const loadReports=useServerFn(getMyContentReports); const reportsQuery=useQuery({queryKey:["my-content-reports"],queryFn:()=>loadReports()});
  const loadLikes=useServerFn(getMyLikedContent); const likesQuery=useQuery({queryKey:["my-liked-content"],queryFn:()=>loadLikes()});
  const [section,setSection]=useState<"account"|"security"|"content">("account");
- const accountEvents=eventsQuery.data?.filter(event=>event.event_type!=="session_started")??[];
- const securityEvents=eventsQuery.data?.filter(event=>event.event_type==="session_started")??[];
+ const securityTypes=["session_started","email_change_requested","password_changed","privacy_settings_changed"];
+ const accountEvents=eventsQuery.data?.filter(event=>!securityTypes.includes(event.event_type))??[];
+ const securityEvents=eventsQuery.data?.filter(event=>securityTypes.includes(event.event_type))??[];
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
   try{await remove({data:{id:item.id,type:item.type}});await cache.invalidateQueries({queryKey:["my-activity"]});}
@@ -52,11 +53,11 @@ export function ActivityPanel() {
  </section>
  <section hidden={section!=="security"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Security & Privacy</h2>
-  <p className="mt-2 text-sm text-muted-foreground">Recorded Sign-In Sessions. Email And Password Change Events Are Not Yet Connected To The Activity Log.</p>
+  <p className="mt-2 text-sm text-muted-foreground">Sign-Ins, Email Change Requests, Password Updates, And Privacy Preference Changes.</p>
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Security Events...</p>}
   {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Security Events Could Not Be Loaded.</p>}
   {!eventsQuery.isLoading&&!eventsQuery.error&&!securityEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Sign-In Events Have Been Recorded Yet.</p>}
-  <div className="mt-4 space-y-3">{securityEvents.map(event=><article key={event.id} className="card-line rounded-xl p-4"><p className="font-semibold">Signed In</p><p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p><p className="mt-2 text-xs text-muted-foreground">{[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ")||"Device Details Not Available"}</p></article>)}</div>
+  <div className="mt-4 space-y-3">{securityEvents.map(event=><article key={event.id} className="card-line rounded-xl p-4"><p className="font-semibold">{({session_started:"Signed In",email_change_requested:"Email Change Requested",password_changed:"Password Updated",privacy_settings_changed:"Privacy Settings Updated"} as Record<string,string>)[event.event_type]??"Security Activity"}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p><p className="mt-2 text-xs text-muted-foreground">{[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ")||"Device Details Not Available"}</p></article>)}</div>
  </section>
  <section hidden={section!=="content"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><Activity className="h-5 w-5"/>Your Activity</h2>
