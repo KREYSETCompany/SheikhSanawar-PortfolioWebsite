@@ -324,8 +324,26 @@ export const adminAction = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     if (data.kind === 'delete_account') {
       if (data.id === admin.id) throw new Error('You Cannot Delete Your Own Administrator Account Here.');
-      const { data: protectedRoles } = await supabaseAdmin.from('user_roles').select('role').eq('user_id', data.id).eq('role', 'admin').limit(1);
+      const { data: protectedRoles, error: roleError } = await supabaseAdmin.from('user_roles').select('role').eq('user_id', data.id).eq('role', 'admin').limit(1);
+      if (roleError) throw new Error('Administrator Protection Could Not Be Verified.');
       if (protectedRoles?.length) throw new Error('Another Administrator Account Cannot Be Deleted.');
+
+      // Remove the account's uploaded media through the Storage API before deleting Auth.
+      // Direct SQL deletion from storage.objects only removes metadata and can orphan files.
+      for (const bucket of ['blog-media', 'friend-media']) {
+        const paths: string[] = [];
+        for (let offset = 0; ; offset += 1000) {
+          const { data: files, error: listError } = await supabaseAdmin.storage.from(bucket).list(data.id, { limit: 1000, offset });
+          if (listError) throw new Error('The Account Media Could Not Be Checked For Deletion.');
+          paths.push(...(files ?? []).filter((file) => file.name).map((file) => `${data.id}/${file.name}`));
+          if (!files || files.length < 1000) break;
+        }
+        for (let offset = 0; offset < paths.length; offset += 1000) {
+          const { error: removeError } = await supabaseAdmin.storage.from(bucket).remove(paths.slice(offset, offset + 1000));
+          if (removeError) throw new Error('The Account Media Could Not Be Removed.');
+        }
+      }
+
       const { error } = await supabaseAdmin.auth.admin.deleteUser(data.id);
       if (error) throw new Error('The Account Could Not Be Deleted.');
       return { ok: true };
