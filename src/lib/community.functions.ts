@@ -54,8 +54,13 @@ export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=
  return profiles.filter(p=>p!==null).sort((a,b)=>order.indexOf(a.username)-order.indexOf(b.username));
 });
 export const saveProfile = createServerFn({method:'POST'}).inputValidator((v:unknown)=>profileSchema.parse(v)).handler(async({data})=>{
- const u=await auth(); if(data.avatar_path && !ownedPath(data.avatar_path,u.id)) throw new Error('Invalid Profile Photo.');
- await api(`/rest/v1/profiles?id=eq.${u.id}`,'PATCH',data,u.token); return {ok:true};
+ const u=await auth();
+ if(data.avatar_path && !ownedPath(data.avatar_path,u.id)) throw new Error('Invalid Profile Photo.');
+ const updated = await api(`/rest/v1/profiles?id=eq.${u.id}&select=id,name,username,bio,avatar_path`,'PATCH',data,u.token) as {id:string;name:string;username:string;bio:string|null;avatar_path:string|null}[];
+ if(!Array.isArray(updated) || updated.length !== 1 || updated[0]?.id !== u.id) {
+  throw new Error('Your Profile Was Not Saved. Your Account Profile Record Is Missing. Please Sign Out And Create A New Account, Or Contact Support.');
+ }
+ return {ok:true,profile:updated[0]};
 });
 export const publishPost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>postSchema.parse(v)).handler(async({data})=>{
  const u=await auth(); if(data.media.some(m=>!ownedPath(m.path,u.id))) throw new Error('Invalid Media File.');
