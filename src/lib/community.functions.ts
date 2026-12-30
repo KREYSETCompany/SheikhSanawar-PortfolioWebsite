@@ -189,6 +189,11 @@ export const reportCommunityContent=createServerFn({method:'POST'}).inputValidat
  if(!found[0])throw new Error('The Reported Content Could Not Be Found.');
  await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
 });
+export type MyContentReport = { id: string; content_type: 'post'|'question'|'answer'|'comment'; content_id: string; reason: string; status: 'open'|'reviewing'|'resolved'|'dismissed'; created_at: string };
+export const getMyContentReports = createServerFn({method:'GET'}).handler(async():Promise<MyContentReport[]>=>{
+ const u=await auth();
+ return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
+});
 export const recordContentEngagement=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer']),id:z.string().uuid(),event:z.enum(['view','dwell']),seconds:z.number().int().min(0).max(3600).default(0)}).parse(v)).handler(async({data})=>{
  const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
 });
