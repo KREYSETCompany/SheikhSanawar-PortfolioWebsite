@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
+import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
@@ -58,6 +59,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const version = useVersion();
   const { user } = useAccount();
+  useAccountRealtime(user?.id);
   const publishRelease = useServerFn(ensureSiteUpdate);
   const sidebar = false as boolean;
   useEffect(() => {
@@ -78,7 +80,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
-          <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
+          <Link to="/" onClick={() => setMenu(false)} className="liquid-text-glow truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
             <Hotboard />
             <HeaderProfile />

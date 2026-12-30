@@ -118,6 +118,7 @@ export function FriendsPanel({ userId }: { userId: string }) {
       {message && <p role="status">{message}</p>}
       {call && <CallPanel key={`${call.friend.id}-${call.initialCall?.id ?? call.callType}`} userId={userId} friend={call.friend} {...(call.initialCall ? { initialCall: call.initialCall } : {})} callType={call.callType} onClose={() => { setCall(null); void queryClient.invalidateQueries({ queryKey: ['friends'] }); }} />}
       {selected && <ChatPanel key={selected.id} friend={selected} onClose={() => setSelected(null)} />}
+
     </div>
   );
 }

@@ -713,3 +713,25 @@ html.rm body::before { animation: none !important; }
   html body::before { animation: none !important; }
   :is(.glass-panel, .card-ink, .card-line) img { transition: none !important; transform: none !important; }
 }
+
+
+/* Theme-Aware Liquid Text And Friendship Celebration */
+.liquid-text-glow {
+  color: var(--foreground);
+  text-shadow: 0 0 .35rem color-mix(in srgb, currentColor 42%, transparent), 0 0 1.15rem color-mix(in srgb, currentColor 22%, transparent);
+  filter: drop-shadow(0 0 .55rem color-mix(in srgb, currentColor 18%, transparent));
+}
+.friend-celebration-glow {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--foreground) 12%, transparent), transparent 65%);
+  animation: friend-glow-breathe 3.2s ease-in-out infinite alternate;
+}
+.friend-avatar-enter { animation: friend-avatar-arrive .85s cubic-bezier(.2,.8,.2,1) both; }
+.friend-avatar-enter-late { animation-delay: .16s; }
+@keyframes friend-avatar-arrive {
+  from { opacity: 0; transform: translateX(-3rem) scale(.55); filter: blur(10px); }
+  to { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+@keyframes friend-glow-breathe { from { opacity: .45; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .friend-celebration-glow, .friend-avatar-enter { animation: none !important; }
+}

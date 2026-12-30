@@ -2,8 +2,9 @@ import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-rout
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { useProfileRealtime } from "@/lib/live";
 import { Button } from "@/components/ui/button";
-import { getProfileFollowState, setProfileFollow } from "@/lib/friends.functions";
+import { getProfileFollowState, getPublicProfileFollowCounts, setProfileFollow } from "@/lib/friends.functions";
 import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
@@ -41,10 +42,12 @@ function ProfilePage() {
   const { username } = Route.useParams();
   const { user } = useAccount();
   const { data: p } = useSuspenseQuery(profileQuery(username));
+  useProfileRealtime(p?.id);
   const cache = useQueryClient();
   const loadFollowState = useServerFn(getProfileFollowState);
   const updateFollow = useServerFn(setProfileFollow);
   const followQuery = useQuery({ queryKey: ["profile-follows", p?.id, user?.id], queryFn: () => loadFollowState({ data: { profileId: p!.id } }), enabled: !!user && !!p });
+  const countsQuery = useQuery({ queryKey: ["profile-follow-counts", p?.id], queryFn: () => getPublicProfileFollowCounts({ data: { profileId: p!.id } }), enabled: !!p });
   const [followBusy, setFollowBusy] = useState(false);
   async function toggleFollow() {
     if (!p || !followQuery.data || followBusy) return;
@@ -52,17 +55,24 @@ function ProfilePage() {
     try {
       await updateFollow({ data: { profileId: p.id, follow: !followQuery.data.isFollowing } });
       await cache.invalidateQueries({ queryKey: ["profile-follows", p.id] });
+      await cache.invalidateQueries({ queryKey: ["profile-follow-counts", p.id] });
     } finally { setFollowBusy(false); }
   }
   if (!p) return null;
   return (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-10">
       <div className="card-ink rounded-[1.6rem] px-6 py-6 text-2xl [&_img]:h-20 [&_img]:w-20"><ProfileIdentity profile={p} /></div>
-      {user && followQuery.data && <div className="mt-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted-foreground">{followQuery.data.followers} Followers · {followQuery.data.following} Following</p>
-        {user.id !== p.id && <Button size="sm" disabled={followBusy} onClick={() => void toggleFollow()}>{followQuery.data.isFollowing ? "Following" : followQuery.data.followsYou ? "Follow Back" : "Follow"}</Button>}
-      </div>}
-      {p.bio?.trim() && <p className="mt-4 whitespace-pre-line text-base text-muted-foreground">{p.bio}</p>}
+      <section className="glass-panel mt-4 rounded-[1.5rem] p-5 sm:p-6">
+        <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-3">
+          <div className="rounded-xl bg-muted/40 px-3 py-4"><p className="text-2xl font-bold tabular-nums">{countsQuery.data?.followers ?? 0}</p><p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">Followers</p></div>
+          <div className="rounded-xl bg-muted/40 px-3 py-4"><p className="text-2xl font-bold tabular-nums">{countsQuery.data?.following ?? 0}</p><p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">Following</p></div>
+          <div className="col-span-2 flex items-center justify-center sm:col-span-1">{user && user.id !== p.id && followQuery.data ? <Button size="sm" disabled={followBusy} onClick={() => void toggleFollow()}>{followQuery.data.isFollowing ? "Following" : followQuery.data.followsYou ? "Follow Back" : "Follow"}</Button> : <span className="text-sm text-muted-foreground">Community Profile</span>}</div>
+        </div>
+        <div className="mt-5 border-t border-glass-edge pt-5">
+          <h2 className="liquid-text-glow text-lg font-semibold">About</h2>
+          <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-muted-foreground">{p.bio?.trim() || "No Bio Added Yet."}</p>
+        </div>
+      </section>
       <h2 className="mt-8 font-serif text-3xl font-bold tracking-tight">Posts ({p.posts.length})</h2>
       <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
         {p.posts.length ? p.posts.map((post) => (
