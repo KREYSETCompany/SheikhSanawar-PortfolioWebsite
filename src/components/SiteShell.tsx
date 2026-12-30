@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
+import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
@@ -58,6 +59,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const version = useVersion();
   const { user } = useAccount();
+  useAccountRealtime(user?.id);
   const publishRelease = useServerFn(ensureSiteUpdate);
   const sidebar = false as boolean;
   useEffect(() => {
