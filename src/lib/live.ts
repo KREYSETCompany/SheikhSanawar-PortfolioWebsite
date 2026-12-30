@@ -15,7 +15,10 @@ export function useAccountRealtime(userId: string | undefined) {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'friend_requests', filter: `or=(requester_id.eq.${userId},addressee_id.eq.${userId})` }, () => invalidate(['friends']))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'call_sessions', filter: `or=(caller_id.eq.${userId},callee_id.eq.${userId})` }, () => invalidate(['friends']))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, () => invalidate(['notifications']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, () => invalidate(['notifications']))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `follower_id=eq.${userId}` }, () => { invalidate(['profile-follows']); invalidate(['profile']); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profile_follows', filter: `following_id=eq.${userId}` }, () => { invalidate(['profile-follows']); invalidate(['profile']); })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` }, () => invalidate(['account-profile', userId]))
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [queryClient, userId]);
