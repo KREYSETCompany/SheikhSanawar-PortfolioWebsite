@@ -76,6 +76,9 @@ export const saveFriendSearchVisibility = createServerFn({ method: 'POST' })
       discoverable_by_phone: data.phone,
     }, user.token) as unknown[];
     if (!rows.length) throw new Error('Your Discovery Preferences Could Not Be Saved.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { error: activityError } = await supabaseAdmin.from('account_activity').insert({ user_id: user.id, event_type: 'privacy_settings_changed', event_data: { source: 'discovery_preferences' } });
+    if (activityError) throw new Error('Your Privacy Settings Were Saved, But The Activity Could Not Be Recorded.');
     return { ok: true };
   });
 
