@@ -5,13 +5,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { Activity, CalendarClock, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/ConfirmAction";
-import { getAccountActivity, getMyActivity, getMyContentReports, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
+import { getAccountActivity, getMyActivity, getMyContentReports, getMyLikedContent, deleteMyActivity, updateMyAnswer, updateMyQuestion } from "@/lib/community.functions";
 
 export function ActivityPanel() {
  const load=useServerFn(getMyActivity), remove=useServerFn(deleteMyActivity), editAnswer=useServerFn(updateMyAnswer), editQuestion=useServerFn(updateMyQuestion);
  const cache=useQueryClient(); const {data=[],isLoading,error}=useQuery({queryKey:["my-activity"],queryFn:()=>load()});
  const loadEvents=useServerFn(getAccountActivity); const eventsQuery=useQuery({queryKey:["account-activity"],queryFn:()=>loadEvents()});
  const loadReports=useServerFn(getMyContentReports); const reportsQuery=useQuery({queryKey:["my-content-reports"],queryFn:()=>loadReports()});
+ const loadLikes=useServerFn(getMyLikedContent); const likesQuery=useQuery({queryKey:["my-liked-content"],queryFn:()=>loadLikes()});
  const [section,setSection]=useState<"account"|"content">("account");
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
@@ -69,6 +70,11 @@ export function ActivityPanel() {
     </div>
    </>}
   </article>)}</div>
+  <h3 className="mt-7 text-lg font-semibold">Content You Liked</h3>
+  {likesQuery.isLoading&&<p className="mt-3 text-sm text-muted-foreground">Loading Likes...</p>}
+  {likesQuery.error&&<p role="alert" className="mt-3 text-sm text-destructive">Likes Could Not Be Loaded.</p>}
+  {!likesQuery.isLoading&&!likesQuery.error&&!likesQuery.data?.length&&<p className="mt-3 text-sm text-muted-foreground">You Have Not Liked Any Content Yet.</p>}
+  <div className="mt-3 space-y-2">{likesQuery.data?.map(like=><Link key={like.type+like.id} to={like.type==="post"?"/blog/$slug":"/questions/$slug"} params={{slug:like.slug}} className="card-line block rounded-xl p-3"><span className="text-xs uppercase text-muted-foreground">{like.type}</span><span className="mt-1 block text-sm font-semibold">{like.title}</span><span className="mt-1 block text-xs text-muted-foreground">{new Date(like.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</span></Link>)}</div>
   <h3 className="mt-7 text-lg font-semibold">Reports You Sent</h3>
   {reportsQuery.isLoading&&<p className="mt-3 text-sm text-muted-foreground">Loading Reports...</p>}
   {reportsQuery.error&&<p role="alert" className="mt-3 text-sm text-destructive">Report History Could Not Be Loaded.</p>}
