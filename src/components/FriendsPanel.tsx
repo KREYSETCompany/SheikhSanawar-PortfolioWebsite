@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Check, MessageCircle, Phone, Search, Video, X } from 'lucide-react';
@@ -8,7 +8,7 @@ import { FriendAction } from '@/components/FriendAction';
 import { ChatPanel } from '@/components/ChatPanel';
 import { CallPanel } from '@/components/CallPanel';
 import { answerFriendRequest, getFriendData, getFriendSearchVisibility, removeFriendRequest, respondCall, saveFriendSearchVisibility, searchPeople, type CallSession, type Relationship } from '@/lib/friends.functions';
-import { getProfile, type Profile } from '@/lib/community.functions';
+import type { Profile } from '@/lib/community.functions';
 
 export function FriendsPanel({ userId }: { userId: string }) {
   const load = useServerFn(getFriendData);
@@ -19,20 +19,6 @@ export function FriendsPanel({ userId }: { userId: string }) {
   const saveVisibility = useServerFn(saveFriendSearchVisibility);
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['friends'], queryFn: () => load() });
-  const ownProfileQuery = useQuery({ queryKey: ['account-profile', userId], queryFn: () => getProfile({ data: { id: userId } }) });
-  const initialFriends = useRef(false);
-  const previousFriendIds = useRef<Set<string>>(new Set());
-  const [celebratedFriend, setCelebratedFriend] = useState<Profile | null>(null);
-  useEffect(() => {
-    if (!query.data) return;
-    const current = new Map(query.data.friends.flatMap((item) => item.profile ? [[item.profile.id, item.profile] as const] : []));
-    if (initialFriends.current) {
-      const added = [...current.entries()].find(([id]) => !previousFriendIds.current.has(id));
-      if (added) setCelebratedFriend(added[1]);
-    }
-    previousFriendIds.current = new Set(current.keys());
-    initialFriends.current = true;
-  }, [query.data]);
   const [selected, setSelected] = useState<Profile | null>(null);
   const [call, setCall] = useState<{ friend: Profile; initialCall?: CallSession; callType: 'voice' | 'video' } | null>(null);
   const [message, setMessage] = useState('');
@@ -132,22 +118,7 @@ export function FriendsPanel({ userId }: { userId: string }) {
       {message && <p role="status">{message}</p>}
       {call && <CallPanel key={`${call.friend.id}-${call.initialCall?.id ?? call.callType}`} userId={userId} friend={call.friend} {...(call.initialCall ? { initialCall: call.initialCall } : {})} callType={call.callType} onClose={() => { setCall(null); void queryClient.invalidateQueries({ queryKey: ['friends'] }); }} />}
       {selected && <ChatPanel key={selected.id} friend={selected} onClose={() => setSelected(null)} />}
-      {celebratedFriend && <div role="dialog" aria-modal="true" aria-label="Friendship Accepted" className="fixed inset-0 z-[110] grid place-items-center overflow-hidden bg-background/90 p-5 text-center backdrop-blur-2xl" onClick={() => setCelebratedFriend(null)}>
-        <div className="friend-celebration-glow absolute inset-0 pointer-events-none" />
-        <div className="relative w-full max-w-xl rounded-[2rem] border border-glass-edge bg-card/70 p-7 shadow-2xl backdrop-blur-2xl sm:p-10" onClick={(event) => event.stopPropagation()}>
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-metal">Friendship Connected</p>
-          <div className="mt-8 flex items-center justify-center gap-3 sm:gap-8">
-            <div className="friend-avatar-enter">{ownProfileQuery.data?.avatar_url ? <img src={ownProfileQuery.data.avatar_url} alt={ownProfileQuery.data.name || "Your Profile Picture"} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(ownProfileQuery.data?.name || "Y").slice(0,1)}</div>}</div>
-            <span className="text-3xl text-metal">+</span>
-            <div className="friend-avatar-enter friend-avatar-enter-late">{celebratedFriend.avatar_url ? <img src={celebratedFriend.avatar_url} alt={celebratedFriend.name || celebratedFriend.username} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebratedFriend.name || celebratedFriend.username).slice(0,1)}</div>}</div>
-          </div>
-          <h2 className="liquid-text-glow mt-8 text-2xl font-bold sm:text-3xl">Hey, {ownProfileQuery.data?.name || "Welcome"}!</h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">Start Your Conversation With <strong className="text-foreground">{celebratedFriend.name || celebratedFriend.username}</strong>.</p>
-          <p className="mt-2 text-sm text-muted-foreground">{ownProfileQuery.data?.name || "You"} And {celebratedFriend.name || celebratedFriend.username} Are Now Friends.</p>
-          <Button className="mt-7" onClick={() => { setSelected(celebratedFriend); setCelebratedFriend(null); }}>Start Conversation</Button>
-          <button type="button" aria-label="Close Friendship Celebration" className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground hover:bg-muted" onClick={() => setCelebratedFriend(null)}><X className="h-5 w-5" /></button>
-        </div>
-      </div>}
+
     </div>
   );
 }
