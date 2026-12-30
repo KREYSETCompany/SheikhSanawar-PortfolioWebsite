@@ -88,13 +88,13 @@ export function FriendsPanel({ userId }: { userId: string }) {
       <section className="glass-panel rounded-2xl p-5 sm:p-7">
         <h2 className="text-xl font-semibold">Friend Requests</h2>
         <div className="mt-4 space-y-3">
-          {query.data?.incoming.map((request) => <div key={request.id} className="card-line rounded-xl p-4">
+          {query.data?.incoming.map((request) => <div key={request.id} data-lift-row data-lift-row className="card-line rounded-xl p-4">
             <ProfileIdentity profile={request.profile} />
             <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => void update(() => answer({ data: { id: request.id, accept: true } }))}><Check />Accept</Button><Button size="sm" variant="outline" onClick={() => void update(() => answer({ data: { id: request.id, accept: false } }))}><X />Decline</Button></div>
           </div>)}
           {!query.isLoading && !query.data?.incoming.length && <p className="text-sm text-muted-foreground">No Incoming Friend Requests.</p>}
         </div>
-        {!!query.data?.outgoing.length && <div className="mt-6"><h3 className="font-semibold">Sent Requests</h3><div className="mt-3 space-y-3">{query.data.outgoing.map((request) => <div key={request.id} className="card-line flex flex-wrap items-center justify-between gap-3 rounded-xl p-4"><ProfileIdentity profile={request.profile} /><Button size="sm" variant="outline" onClick={() => void update(() => remove({ data: { id: request.id } }))}>Cancel Request</Button></div>)}</div></div>}
+        {!!query.data?.outgoing.length && <div className="mt-6"><h3 className="font-semibold">Sent Requests</h3><div className="mt-3 space-y-3">{query.data.outgoing.map((request) => <div key={request.id} data-lift-row className="card-line flex flex-wrap items-center justify-between gap-3 rounded-xl p-4"><ProfileIdentity profile={request.profile} /><Button size="sm" variant="outline" onClick={() => void update(() => remove({ data: { id: request.id } }))}>Cancel Request</Button></div>)}</div></div>}
       </section>
 
       {incomingCalls.map((incoming) => {
