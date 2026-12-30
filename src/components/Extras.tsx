@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getProfile } from "@/lib/community.functions";
+import { getProfile, type Profile } from "@/lib/community.functions";
+import { getFriendData } from "@/lib/friends.functions";
 import { providerIcon } from "@/components/IdHint";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -10,12 +11,46 @@ export function Extras() {
   const [step, setStep] = useState(0);
   const [images, setImages] = useState<string[]>([]);
   const [pendingFiles, setPendingFiles] = useState<{ input: HTMLInputElement; files: File[] } | null>(null);
+  const [celebration, setCelebration] = useState<{ friend: Profile; me: Profile | null } | null>(null);
   const skipNextChange = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
+    let activeUserId: string | null = null;
+    let friendChannel: ReturnType<typeof supabase.channel> | null = null;
+    let knownFriendIds = new Set<string>();
+    let friendBaselineReady = false;
+    const refreshFriends = async (userId: string, baseline = false) => {
+      try {
+        const data = await getFriendData();
+        const nextIds = new Set(data.friends.flatMap((item) => item.profile ? [item.profile.id] : []));
+        if (!baseline && friendBaselineReady) {
+          const added = data.friends.find((item) => item.profile && !knownFriendIds.has(item.profile.id));
+          if (added?.profile) {
+            const me = await getProfile({ data: { id: userId } }).catch(() => null);
+            setCelebration({ friend: added.profile, me });
+          }
+        }
+        knownFriendIds = nextIds;
+        friendBaselineReady = true;
+      } catch { /* The Normal Friends Query Will Surface Any Loading Or Permission Error. */ }
+    };
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") return localStorage.removeItem("ss-active");
+      if (event === "SIGNED_OUT") {
+        if (friendChannel) void supabase.removeChannel(friendChannel);
+        friendChannel = null; activeUserId = null; knownFriendIds = new Set(); friendBaselineReady = false;
+        localStorage.removeItem("ss-active"); setWho(null); setCelebration(null);
+        return;
+      }
       const u = session?.user;
-      if (!u || event !== "SIGNED_IN" || localStorage.getItem("ss-active") === u.id) return;
+      if (!u) return;
+      if (activeUserId !== u.id) {
+        if (friendChannel) void supabase.removeChannel(friendChannel);
+        activeUserId = u.id; knownFriendIds = new Set(); friendBaselineReady = false;
+        friendChannel = supabase.channel(`friend-celebration-${u.id}-${Math.random().toString(36).slice(2)}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "friend_requests", filter: `requester_id=eq.${u.id}` }, () => { void refreshFriends(u.id); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "friend_requests", filter: `addressee_id=eq.${u.id}` }, () => { void refreshFriends(u.id); })
+          .subscribe((status) => { if (status === "SUBSCRIBED") void refreshFriends(u.id, true); });
+      }
+      if (event !== "SIGNED_IN" || localStorage.getItem("ss-active") === u.id) return;
       const back = !!localStorage.getItem("ss-seen-" + u.id) || Date.now() - Date.parse(u.created_at) > 86400000;
       setTimeout(async () => {
         try {
@@ -40,14 +75,12 @@ export function Extras() {
       if (skipNextChange.current === input) { skipNextChange.current = null; return; }
       const selected = Array.from(input.files);
       if (!selected.every((file) => file.type.startsWith("image/") && file.type !== "image/svg+xml" && file.size > 0 && file.size <= 10 * 1024 * 1024)) return;
-      const list = selected;
-      if (!list.length) return;
       e.stopImmediatePropagation();
-      setPendingFiles({ input, files: list });
-      setImages(list.map((file) => URL.createObjectURL(file)));
+      setPendingFiles({ input, files: selected });
+      setImages(selected.map((file) => URL.createObjectURL(file)));
     };
     document.addEventListener("change", pick, true);
-    return () => { data.subscription.unsubscribe(); document.removeEventListener("change", pick, true); };
+    return () => { data.subscription.unsubscribe(); if (friendChannel) void supabase.removeChannel(friendChannel); document.removeEventListener("change", pick, true); };
   }, []);
   useEffect(() => {
     if (!who) return;
@@ -71,6 +104,22 @@ export function Extras() {
           </div>
         </div>
       )}
+      {celebration && <div role="dialog" aria-modal="true" aria-label="Friendship Accepted" className="fixed inset-0 z-[115] grid place-items-center overflow-hidden bg-background/90 p-5 text-center backdrop-blur-2xl" onClick={() => setCelebration(null)}>
+        <div className="friend-celebration-glow pointer-events-none absolute inset-0" />
+        <div className="relative w-full max-w-xl rounded-[2rem] border border-glass-edge bg-card/70 p-7 shadow-2xl backdrop-blur-2xl sm:p-10" onClick={(event) => event.stopPropagation()}>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-metal">Friendship Connected</p>
+          <div className="mt-8 flex items-center justify-center gap-3 sm:gap-8">
+            <div className="friend-avatar-enter">{celebration.me?.avatar_url ? <img src={celebration.me.avatar_url} alt={celebration.me.name || "Your Profile Picture"} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.me?.name || "Y").slice(0,1)}</div>}</div>
+            <span className="text-3xl text-metal">+</span>
+            <div className="friend-avatar-enter friend-avatar-enter-late">{celebration.friend.avatar_url ? <img src={celebration.friend.avatar_url} alt={celebration.friend.name || celebration.friend.username} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.friend.name || celebration.friend.username).slice(0,1)}</div>}</div>
+          </div>
+          <h2 className="liquid-text-glow mt-8 text-2xl font-bold sm:text-3xl">Hey, {celebration.me?.name || "Welcome"}!</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">Start Your Conversation With <strong className="text-foreground">{celebration.friend.name || celebration.friend.username}</strong>.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{celebration.me?.name || "You"} And {celebration.friend.name || celebration.friend.username} Are Now Friends.</p>
+          <button type="button" className="btn-solid mt-7 rounded-full px-7 py-3" onClick={() => setCelebration(null)}>Continue</button>
+          <button type="button" aria-label="Close Friendship Celebration" className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground hover:bg-muted" onClick={() => setCelebration(null)}>×</button>
+        </div>
+      </div>}
       {who && (
         <div className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-background p-6 text-center" onClick={() => setWho(null)}>
           {who.avatar && <img src={who.avatar} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-3xl" />}
