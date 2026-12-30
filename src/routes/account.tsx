@@ -19,7 +19,6 @@ import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/Accou
 import { useAccount } from '@/lib/account';
 import { getDeveloperAccess, getFullProfile, getProfile, recordAccountSecurityEvent, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
-import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
 
 export const Route = createFileRoute('/account')({
@@ -41,7 +40,6 @@ function AccountPage() {
   const navigate = useNavigate();
   const loadAdminAccess = useServerFn(getAdminAccess);
   const loadDeveloperAccess = useServerFn(getDeveloperAccess);
-  useAccountRealtime(user?.id);
   const adminQuery = useQuery({ queryKey: ['admin-access', user?.id], queryFn: () => loadAdminAccess(), enabled: !!user });
   const developerQuery = useQuery({ queryKey: ['developer-settings-access', user?.id], queryFn: () => loadDeveloperAccess(), enabled: !!user });
   const profileQuery = useQuery({
