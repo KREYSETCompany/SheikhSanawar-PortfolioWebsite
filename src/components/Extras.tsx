@@ -38,7 +38,9 @@ export function Extras() {
       const input = e.target as HTMLInputElement;
       if (input.type !== "file" || !input.files?.length) return;
       if (skipNextChange.current === input) { skipNextChange.current = null; return; }
-      const list = Array.from(input.files).filter((file) => file.type.startsWith("image/") && file.type !== "image/svg+xml" && file.size > 0 && file.size <= 10 * 1024 * 1024);
+      const selected = Array.from(input.files);
+      if (!selected.every((file) => file.type.startsWith("image/") && file.type !== "image/svg+xml" && file.size > 0 && file.size <= 10 * 1024 * 1024)) return;
+      const list = selected;
       if (!list.length) return;
       e.stopImmediatePropagation();
       setPendingFiles({ input, files: list });
