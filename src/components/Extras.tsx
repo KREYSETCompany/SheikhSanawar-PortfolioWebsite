@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getProfile } from "@/lib/community.functions";
 import { providerIcon } from "@/components/IdHint";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,8 @@ export function Extras() {
   const [who, setWho] = useState<Who | null>(null);
   const [step, setStep] = useState(0);
   const [images, setImages] = useState<string[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<{ input: HTMLInputElement; files: File[] } | null>(null);
+  const skipNextChange = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") return localStorage.removeItem("ss-active");
@@ -34,9 +36,13 @@ export function Extras() {
     });
     const pick = (e: Event) => {
       const input = e.target as HTMLInputElement;
-      if (input.type !== "file") return;
-      const list = Array.from(input.files ?? []).filter((f) => f.type.startsWith("image/"));
-      if (list.length) setImages(list.map((f) => URL.createObjectURL(f)));
+      if (input.type !== "file" || !input.files?.length) return;
+      if (skipNextChange.current === input) { skipNextChange.current = null; return; }
+      const list = Array.from(input.files).filter((file) => file.type.startsWith("image/") && file.type !== "image/svg+xml" && file.size > 0 && file.size <= 10 * 1024 * 1024);
+      if (!list.length) return;
+      e.stopImmediatePropagation();
+      setPendingFiles({ input, files: list });
+      setImages(list.map((file) => URL.createObjectURL(file)));
     };
     document.addEventListener("change", pick, true);
     return () => { data.subscription.unsubscribe(); document.removeEventListener("change", pick, true); };
@@ -48,10 +54,19 @@ export function Extras() {
   }, [who]);
   return (
     <>
-      {images.length > 0 && (
-        <div role="dialog" aria-label="Selected Images" className="fixed bottom-4 left-4 right-4 z-[95] mx-auto max-w-sm space-y-2 bg-background p-3">
-          {images.map((src) => <img key={src} src={src} alt="Selected" className="max-h-[40vh] w-full object-contain" />)}
-          <button type="button" className="btn-3d w-full rounded-full px-4 py-2" onClick={() => { images.forEach(URL.revokeObjectURL); setImages([]); }}>Close Preview</button>
+      {images.length > 0 && pendingFiles && (
+        <div role="dialog" aria-modal="true" aria-label="Confirm Image Upload" className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-background/95 p-4 backdrop-blur-2xl">
+          <div className="flex w-full max-w-4xl items-center justify-between gap-4">
+            <div><p className="text-xl font-semibold">Preview Your Images</p><p className="text-sm text-muted-foreground">{pendingFiles.files.length} Image{pendingFiles.files.length === 1 ? "" : "s"} Selected. Confirm To Upload.</p></div>
+            <button type="button" aria-label="Cancel Image Selection" className="rounded-full border border-glass-edge p-3" onClick={() => { images.forEach(URL.revokeObjectURL); pendingFiles.input.value = ""; setImages([]); setPendingFiles(null); }}><span className="text-xl">×</span></button>
+          </div>
+          <div className="my-5 grid max-h-[72vh] w-full max-w-4xl grid-cols-1 gap-3 overflow-y-auto sm:grid-cols-2">
+            {images.map((src) => <div key={src} className="grid min-h-0 place-items-center overflow-hidden rounded-2xl border border-glass-edge bg-card/50 p-2"><img src={src} alt="Selected Image Preview" className="max-h-[62vh] w-full object-contain" /></div>)}
+          </div>
+          <div className="flex w-full max-w-4xl justify-end gap-3">
+            <button type="button" className="rounded-full border border-glass-edge px-6 py-3" onClick={() => { images.forEach(URL.revokeObjectURL); pendingFiles.input.value = ""; setImages([]); setPendingFiles(null); }}>✕ Cancel</button>
+            <button type="button" className="btn-solid rounded-full px-7 py-3" onClick={() => { const transfer = new DataTransfer(); pendingFiles.files.forEach((file) => transfer.items.add(file)); pendingFiles.input.files = transfer.files; skipNextChange.current = pendingFiles.input; const input = pendingFiles.input; images.forEach(URL.revokeObjectURL); setImages([]); setPendingFiles(null); input.dispatchEvent(new Event("change", { bubbles: true })); }}>✓ Confirm & Upload</button>
+          </div>
         </div>
       )}
       {who && (
