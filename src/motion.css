@@ -1,0 +1,38 @@
+/* Portfolio interaction motion primitives */
+@keyframes motion-decode-in { 0% { opacity: .35; filter: blur(5px); letter-spacing: .12em; } 55% { opacity: .8; filter: blur(1.5px); } 100% { opacity: 1; filter: none; letter-spacing: inherit; } }
+[data-decode] { animation: motion-decode-in .72s cubic-bezier(.2,.7,.2,1) both; }
+[data-odometer] { font-variant-numeric: tabular-nums; display: inline-block; }
+[data-odometer] .odometer-digit { display: inline-block; overflow: hidden; vertical-align: bottom; }
+[data-odometer] .odometer-digit > span { display: inline-block; animation: odometer-roll .48s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes odometer-roll { from { transform: translateY(115%); opacity: .25; } to { transform: translateY(0); opacity: 1; } }
+.card-line, .note-card, [data-lift-row] { transform: translateZ(0); transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease, opacity .22s ease; }
+[data-lift-row]:active { transform: translateY(-3px) scale(1.012); box-shadow: 0 16px 32px -18px var(--metal); }
+[data-removing="true"] { overflow: hidden; pointer-events: none; animation: row-collapse .28s ease forwards; }
+@keyframes row-collapse { to { opacity: 0; transform: translateX(18px) scale(.96); max-height: 0; margin-block: 0; padding-block: 0; border-width: 0; } }
+[data-swipe-actions] { position: relative; touch-action: pan-y; }
+[data-swipe-actions]::before { content: attr(data-swipe-label); position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; padding-inline: 1rem; color: white; background: #475569; border-radius: inherit; opacity: 0; }
+[data-swipe-actions].swipe-revealed::before { opacity: 1; }
+[data-check-animated] svg { stroke-dasharray: 28; stroke-dashoffset: 28; }
+[data-check-animated][aria-checked="true"] svg, [data-check-animated][data-checked="true"] svg { animation: check-draw .36s ease-out forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+.carousel-depth { perspective: 1100px; }
+.carousel-depth > * { transition: transform .35s ease, filter .35s ease, opacity .35s ease; }
+.carousel-depth > :not(:nth-child(2)) { transform: scale(.88); filter: blur(1.5px); opacity: .72; }
+.carousel-depth > :nth-child(2) { transform: scale(1); filter: none; opacity: 1; }
+[data-avatar-fan] { display: flex; align-items: center; }
+[data-avatar-fan] > * + * { margin-left: -0.65rem; }
+[data-avatar-fan] > * { position: relative; border: 2px solid var(--card); transition: transform .25s ease; }
+[data-avatar-fan]:hover > *:nth-child(1) { transform: translateX(-3px) rotate(-8deg); }
+[data-avatar-fan]:hover > *:nth-child(2) { transform: translateX(3px) rotate(8deg); }
+[data-toast-stack] { display: grid; gap: .45rem; }
+[data-toast-stack][data-compact="true"] > :not(:first-child) { transform: translateY(-.4rem) scale(.97); opacity: .68; }
+[data-viewer-case] { text-transform: none; }
+.viewer-title-case [data-viewer-case] { text-transform: capitalize; }
+@media (hover: hover) and (pointer: fine) {
+  [data-lift-row]:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-decode], [data-odometer] .odometer-digit > span, [data-removing="true"], [data-check-animated][aria-checked="true"] svg { animation: none !important; }
+  [data-lift-row], .carousel-depth > *, .card-line, .note-card { transition: none !important; transform: none !important; }
+}
+html.rm [data-decode], html.rm [data-odometer] .odometer-digit > span { animation: none !important; }
