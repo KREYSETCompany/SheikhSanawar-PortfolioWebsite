@@ -89,7 +89,7 @@ function SettingsPage() {
   };
   const onFonts = () => {
     const now = Date.now();
-    clicks.current = [...clicks.current.filter((t) => now - t < 450), now];
+    clicks.current = [...clicks.current.filter((t) => now - t < 2000), now];
     if (clicks.current.length >= 3) {
       const enabled = !s.capitalised;
       s.set({ capitalised: enabled });

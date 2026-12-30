@@ -33,6 +33,15 @@ export const recordAccountSession = createServerFn({method:'POST'})
   return {ok:true};
  });
 
+export const recordAccountSecurityEvent = createServerFn({method:'POST'})
+ .inputValidator((v:unknown)=>z.object({eventType:z.enum(['email_change_requested','password_changed','privacy_settings_changed'])}).parse(v))
+ .handler(async({data})=>{
+  const u=await auth();
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {error}=await supabaseAdmin.from('account_activity').insert({user_id:u.id,event_type:data.eventType,event_data:{source:'account_settings'}});
+  if(error)throw new Error('The Security Activity Could Not Be Recorded.');
+  return {ok:true};
+ });
 export const getProfile = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(({data})=>publicProfile(data.id));
 export const getPinnedProfiles = createServerFn({method:'GET'}).handler(async()=>{
  const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?username=in.(SheikhSanawar,GamerOwlen,KREYSETCompany)&select=id,username');
@@ -188,6 +197,33 @@ export const reportCommunityContent=createServerFn({method:'POST'}).inputValidat
  if(data.type==='comment'&&!found[0])found=await api(`/rest/v1/content_comments?id=eq.${data.id}&select=id&limit=1`,'GET',undefined,u.token);
  if(!found[0])throw new Error('The Reported Content Could Not Be Found.');
  await api('/rest/v1/content_reports','POST',{reporter_id:u.id,content_type:data.type,content_id:data.id,reason:data.reason},u.token);return {ok:true};
+});
+export type MyLikedContent = { id: string; type: 'post'|'question'|'answer'; title: string; slug: string; created_at: string };
+export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():Promise<MyLikedContent[]>=>{
+ const u=await auth();
+ const [postLikes,otherLikes]=await Promise.all([
+  api(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
+  api(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+ ]);
+ const posts=await Promise.all((postLikes as {post_id:string;created_at:string}[]).map(async like=>{
+  const rows=await api(`/rest/v1/blog_posts?id=eq.${like.post_id}&select=id,title,slug&limit=1`,'GET',undefined,u.token);
+  const post=rows[0];return post?{id:post.id,type:'post' as const,title:post.title,slug:post.slug,created_at:like.created_at}:null;
+ }));
+ const others=await Promise.all((otherLikes as {content_type:'question'|'answer';content_id:string;created_at:string}[]).map(async like=>{
+  const table=like.content_type==='question'?'questions':'question_answers';
+  const columns=like.content_type==='question'?'id,slug,title':'id,question_id';
+  const rows=await api(`/rest/v1/${table}?id=eq.${like.content_id}&select=${columns}&limit=1`,'GET',undefined,u.token);
+  const item=rows[0];if(!item)return null;
+  if(like.content_type==='question')return {id:item.id,type:'question' as const,title:item.title,slug:item.slug,created_at:like.created_at};
+  const parent=await api(`/rest/v1/questions?id=eq.${item.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);
+  return parent[0]?{id:item.id,type:'answer' as const,title:parent[0].title,slug:parent[0].slug,created_at:like.created_at}:null;
+ }));
+ return [...posts,...others].filter((item):item is MyLikedContent=>item!==null).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+});
+export type MyContentReport = { id: string; content_type: 'post'|'question'|'answer'|'comment'; content_id: string; reason: string; status: 'open'|'reviewing'|'resolved'|'dismissed'; created_at: string };
+export const getMyContentReports = createServerFn({method:'GET'}).handler(async():Promise<MyContentReport[]>=>{
+ const u=await auth();
+ return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
 });
 export const recordContentEngagement=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer']),id:z.string().uuid(),event:z.enum(['view','dwell']),seconds:z.number().int().min(0).max(3600).default(0)}).parse(v)).handler(async({data})=>{
  const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};

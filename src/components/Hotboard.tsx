@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Flame, Trophy, X } from "lucide-react";
+import { Crown, Flame, Trophy, X } from "lucide-react";
 import { getHotboard } from "@/lib/community.functions";
 
 export function Hotboard() {
@@ -20,7 +20,16 @@ export function Hotboard() {
      <p className="mt-1 text-xs text-muted-foreground">{item.author?.name||item.author?.username||"Community Member"} · {item.views} Views · {item.likes} Likes · {item.comments} Comments</p>
     </div></div>
    </li>)}</ol>}
-   {!!data?.profiles?.length&&<section className="mt-4 border-t border-glass-edge pt-3"><h3 className="text-sm font-semibold">Top Profiles</h3><ol className="mt-2 space-y-2">{data.profiles.map((entry,index)=><li key={entry.profile.id} className="flex items-center gap-2 text-sm"><span className="w-5 text-xs text-muted-foreground">{index+1}.</span>{entry.profile.avatar_url?<img src={entry.profile.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover"/>:null}<span className="min-w-0 flex-1 truncate">{entry.profile.name||entry.profile.username}</span><span className="text-xs text-muted-foreground">{Math.round(entry.score)} Pts</span></li>)}</ol></section>}
+   {!!data?.profiles?.length&&<section className="mt-4 border-t border-glass-edge pt-3"><h3 className="text-sm font-semibold">Top 3 Profiles</h3><ol className="mt-3 grid grid-cols-3 items-end gap-2">{data.profiles.slice(0,3).map((entry,index)=><li key={entry.profile.id} className={`min-w-0 rounded-xl border border-glass-edge p-2 text-center ${index===0?"-translate-y-1":""}`}>
+    <Link onClick={()=>setOpen(false)} to="/profile/$username" params={{username:entry.profile.username}} className="block">
+     <div className="relative mx-auto w-fit">{entry.profile.avatar_url?<img src={entry.profile.avatar_url} alt="" className={`rounded-full object-cover ${index===0?"h-14 w-14":"h-11 w-11"}`}/>:<span className={`grid place-items-center rounded-full bg-muted ${index===0?"h-14 w-14":"h-11 w-11"}`}>{entry.profile.name?.slice(0,1)||"?"}</span>}
+      <Crown className="absolute -right-2 -top-3 h-6 w-6 fill-yellow-400 text-yellow-500"/>
+     </div>
+     <span className="mt-2 block text-xs font-semibold">#{index+1} {index===0?"Champion":index===1?"Runner-Up":"Third"}</span>
+     <span className="mt-1 block truncate text-xs">{entry.profile.name||entry.profile.username}</span>
+     <span className="block text-[10px] text-muted-foreground">{Math.round(entry.score)} Pts</span>
+    </Link>
+   </li>)}</ol></section>}
   </div>}
  </div>;
 }

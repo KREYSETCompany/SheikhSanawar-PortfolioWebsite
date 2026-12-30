@@ -8,6 +8,32 @@ export type FriendRequest = { id: string; profile: Profile | null; status: Relat
 export type CallSession = { id: string; caller_id: string; callee_id: string; call_type: 'voice' | 'video'; status: 'ringing' | 'accepted' | 'declined' | 'ended'; offer: RTCSessionDescriptionInit; answer: RTCSessionDescriptionInit | null; created_at: string };
 export type FriendData = { incoming: FriendRequest[]; outgoing: FriendRequest[]; friends: FriendRequest[]; calls: CallSession[] };
 type RequestRow = { id: string; requester_id: string; addressee_id: string; status: string; created_at: string };
+export type ProfileFollowState = { followers: number; following: number; isFollowing: boolean; followsYou: boolean };
+export const getProfileFollowState = createServerFn({ method: 'GET' })
+  .inputValidator((value: unknown) => z.object({ profileId: z.string().uuid() }).parse(value))
+  .handler(async ({ data }): Promise<ProfileFollowState> => {
+    const user = await auth();
+    const [followers, following, mine, theirs] = await Promise.all([
+      api(`/rest/v1/profile_follows?following_id=eq.${data.profileId}&select=follower_id`, 'GET', undefined, user.token),
+      api(`/rest/v1/profile_follows?follower_id=eq.${data.profileId}&select=following_id`, 'GET', undefined, user.token),
+      api(`/rest/v1/profile_follows?follower_id=eq.${user.id}&following_id=eq.${data.profileId}&select=follower_id&limit=1`, 'GET', undefined, user.token),
+      api(`/rest/v1/profile_follows?follower_id=eq.${data.profileId}&following_id=eq.${user.id}&select=follower_id&limit=1`, 'GET', undefined, user.token),
+    ]);
+    return { followers: followers.length, following: following.length, isFollowing: mine.length > 0, followsYou: theirs.length > 0 };
+  });
+export const setProfileFollow = createServerFn({ method: 'POST' })
+  .inputValidator((value: unknown) => z.object({ profileId: z.string().uuid(), follow: z.boolean() }).parse(value))
+  .handler(async ({ data }) => {
+    const user = await auth();
+    if (data.profileId === user.id) throw new Error('You Cannot Follow Your Own Profile.');
+    if (data.follow) {
+      await api('/rest/v1/profile_follows', 'POST', { follower_id: user.id, following_id: data.profileId }, user.token);
+    } else {
+      await api(`/rest/v1/profile_follows?follower_id=eq.${user.id}&following_id=eq.${data.profileId}`, 'DELETE', undefined, user.token);
+    }
+    return { ok: true };
+  });
+
 
 async function requestView(row: RequestRow, userId: string): Promise<FriendRequest> {
   const otherId = row.requester_id === userId ? row.addressee_id : row.requester_id;
@@ -50,6 +76,9 @@ export const saveFriendSearchVisibility = createServerFn({ method: 'POST' })
       discoverable_by_phone: data.phone,
     }, user.token) as unknown[];
     if (!rows.length) throw new Error('Your Discovery Preferences Could Not Be Saved.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { error: activityError } = await supabaseAdmin.from('account_activity').insert({ user_id: user.id, event_type: 'privacy_settings_changed', event_data: { source: 'discovery_preferences' } });
+    if (activityError) throw new Error('Your Privacy Settings Were Saved, But The Activity Could Not Be Recorded.');
     return { ok: true };
   });
 

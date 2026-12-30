@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
 import { useAccount } from '@/lib/account';
-import { getDeveloperAccess, getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
+import { getDeveloperAccess, getFullProfile, getProfile, recordAccountSecurityEvent, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
 import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
@@ -155,6 +155,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
   const [name, setName] = useState(profile?.name ?? '');
   const [username, setUsername] = useState(profile?.username ?? '');
   const [avatarPath, setAvatarPath] = useState<string | null>(profile?.avatar_path ?? null);
+  const [bio, setBio] = useState(profile?.bio ?? '');
   const [preview, setPreview] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -163,6 +164,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
     setName(profile?.name ?? '');
     setUsername(profile?.username ?? '');
     setAvatarPath(profile?.avatar_path ?? null);
+    setBio(profile?.bio ?? '');
   }, [profile]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -190,7 +192,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = profileSchema.safeParse({ name, username, avatar_path: avatarPath });
+    const parsed = profileSchema.safeParse({ name, username, avatar_path: avatarPath, bio });
     if (!parsed.success) {
       setMessage(parsed.error.issues[0]?.message ?? 'Check Your Profile Details.');
       return;
@@ -228,6 +230,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
       </div>
       <label className="block space-y-2"><span className="text-sm font-medium">Name</span><input aria-label="Name" autoComplete="name" className="field w-full px-4 py-3" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
       <label className="block space-y-2"><span className="text-sm font-medium">Username</span><input aria-label="Username" autoComplete="username" className="field w-full px-4 py-3" value={username} onChange={(event) => setUsername(event.target.value)} maxLength={40} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Bio</span><textarea aria-label="Bio" className="field min-h-24 w-full px-4 py-3" value={bio} onChange={(event) => setBio(event.target.value)} maxLength={300} placeholder="Tell People A Little About Yourself (300 Characters Maximum)." /></label>
       <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save Profile'}</Button>
       {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
     </form>
@@ -235,6 +238,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
 }
 
 function EmailEditor({ email }: { email: string }) {
+  const logSecurityEvent = useServerFn(recordAccountSecurityEvent);
   const [nextEmail, setNextEmail] = useState(email);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -249,6 +253,7 @@ function EmailEditor({ email }: { email: string }) {
     setBusy(true);
     setMessage('');
     const { error } = await supabase.auth.updateUser({ email: parsed.data.toLowerCase() }, { emailRedirectTo: `${window.location.origin}/account` });
+    if (!error) await logSecurityEvent({ data: { eventType: 'email_change_requested' } }).catch(() => {});
     setMessage(error ? error.message : 'Check Your Email To Confirm The Change.');
     setBusy(false);
   }
@@ -265,6 +270,7 @@ function EmailEditor({ email }: { email: string }) {
 }
 
 function PasswordEditor() {
+  const logSecurityEvent = useServerFn(recordAccountSecurityEvent);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -279,6 +285,7 @@ function PasswordEditor() {
     setBusy(true);
     setMessage('');
     const { error } = await supabase.auth.updateUser({ password: parsed.data.next, current_password: parsed.data.current });
+    if (!error) await logSecurityEvent({ data: { eventType: 'password_changed' } }).catch(() => {});
     setMessage(error ? error.message : 'Password Updated.');
     if (!error) { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); }
     setBusy(false);

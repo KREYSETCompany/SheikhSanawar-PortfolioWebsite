@@ -1,7 +1,7 @@
 import { getRequest } from '@tanstack/react-start/server';
 import { publicProfileName } from './community-schemas';
 
-export type Profile = { id: string; name: string; username: string; avatar_path: string | null; avatar_url?: string; badge?: string };
+export type Profile = { id: string; name: string; username: string; avatar_path: string | null; bio: string; avatar_url?: string; badge?: string };
 
 export function config() {
   const url = process.env['SUPABASE_URL'];
@@ -37,7 +37,7 @@ export async function signed(path: string, bucket = 'blog-media', token?: string
 }
 
 export async function publicProfile(id: string): Promise<Profile | null> {
-  const rows = await api(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,name,username,avatar_path`);
+  const rows = await api(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,name,username,avatar_path,bio`);
   const profile = rows[0];
   if (!profile) return null;
   const roles = await api(`/rest/v1/user_roles?user_id=eq.${encodeURIComponent(id)}&role=eq.verified&select=role`);
