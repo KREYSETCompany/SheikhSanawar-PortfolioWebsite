@@ -13,7 +13,9 @@ export function ActivityPanel() {
  const loadEvents=useServerFn(getAccountActivity); const eventsQuery=useQuery({queryKey:["account-activity"],queryFn:()=>loadEvents()});
  const loadReports=useServerFn(getMyContentReports); const reportsQuery=useQuery({queryKey:["my-content-reports"],queryFn:()=>loadReports()});
  const loadLikes=useServerFn(getMyLikedContent); const likesQuery=useQuery({queryKey:["my-liked-content"],queryFn:()=>loadLikes()});
- const [section,setSection]=useState<"account"|"content">("account");
+ const [section,setSection]=useState<"account"|"security"|"content">("account");
+ const accountEvents=eventsQuery.data?.filter(event=>event.event_type!=="session_started")??[];
+ const securityEvents=eventsQuery.data?.filter(event=>event.event_type==="session_started")??[];
  const [editing,setEditing]=useState<string|null>(null); const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [message,setMessage]=useState("");
  async function del(item:{id:string;type:"post"|"question"|"answer"|"comment"}) {
   try{await remove({data:{id:item.id,type:item.type}});await cache.invalidateQueries({queryKey:["my-activity"]});}
@@ -27,14 +29,14 @@ export function ActivityPanel() {
   } catch(e){setMessage(e instanceof Error?e.message:"Could Not Save Changes.");}
  }
  return <div className="space-y-5">
- <div className="grid grid-cols-2 gap-2 rounded-2xl border border-glass-edge p-1"><button type="button" aria-pressed={section==="account"} onClick={()=>setSection("account")} className={`rounded-xl px-3 py-3 text-sm font-semibold ${section==="account"?"btn-solid":"btn-soft"}`}>Account Activity</button><button type="button" aria-pressed={section==="content"} onClick={()=>setSection("content")} className={`rounded-xl px-3 py-3 text-sm font-semibold ${section==="content"?"btn-solid":"btn-soft"}`}>Posts & Reports</button></div>
+ <div className="grid grid-cols-3 gap-2 rounded-2xl border border-glass-edge p-1"><button type="button" aria-pressed={section==="account"} onClick={()=>setSection("account")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="account"?"btn-solid":"btn-soft"}`}>Account</button><button type="button" aria-pressed={section==="security"} onClick={()=>setSection("security")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="security"?"btn-solid":"btn-soft"}`}>Security & Privacy</button><button type="button" aria-pressed={section==="content"} onClick={()=>setSection("content")} className={`rounded-xl px-2 py-3 text-xs font-semibold ${section==="content"?"btn-solid":"btn-soft"}`}>Posts & Reports</button></div>
  <section hidden={section!=="account"} className="glass-panel rounded-2xl p-5 sm:p-7">
-  <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Account Security & Activity</h2>
+  <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Account Activity</h2>
   <p className="mt-2 text-sm text-muted-foreground">A Timeline Of Account Creation, Verification, Publishing, Likes, Comments, Friend Requests, And Sign-In Sessions.</p>
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Account Events...</p>}
   {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Account Events Could Not Be Loaded.</p>}
-  {!eventsQuery.isLoading&&!eventsQuery.error&&!eventsQuery.data?.length&&<p className="mt-4 text-sm text-muted-foreground">No Account Events Have Been Recorded Yet.</p>}
-  <div className="mt-4 space-y-3">{eventsQuery.data?.map((event)=>{
+  {!eventsQuery.isLoading&&!eventsQuery.error&&!accountEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Account Events Have Been Recorded Yet.</p>}
+  <div className="mt-4 space-y-3">{accountEvents.map((event)=>{
    const labels:Record<string,string>={account_created:"Account Created",email_confirmed:"Email Confirmed",phone_confirmed:"Phone Confirmed",post_published:"Post Published",post_liked:"Post Liked",comment_created:"Comment Published",friend_request_sent:"Friend Request Sent",friend_request_accepted:"Friend Request Accepted",session_started:"Signed In"};
    const place=[event.city,event.state,event.country].filter(Boolean).join(", ");
    const details=[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ");
@@ -47,6 +49,14 @@ export function ActivityPanel() {
     </div></div>
    </article>;
   })}</div>
+ </section>
+ <section hidden={section!=="security"} className="glass-panel rounded-2xl p-5 sm:p-7">
+  <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Security & Privacy</h2>
+  <p className="mt-2 text-sm text-muted-foreground">Recorded Sign-In Sessions. Email And Password Change Events Are Not Yet Connected To The Activity Log.</p>
+  {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Security Events...</p>}
+  {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Security Events Could Not Be Loaded.</p>}
+  {!eventsQuery.isLoading&&!eventsQuery.error&&!securityEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Sign-In Events Have Been Recorded Yet.</p>}
+  <div className="mt-4 space-y-3">{securityEvents.map(event=><article key={event.id} className="card-line rounded-xl p-4"><p className="font-semibold">Signed In</p><p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p><p className="mt-2 text-xs text-muted-foreground">{[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ")||"Device Details Not Available"}</p></article>)}</div>
  </section>
  <section hidden={section!=="content"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><Activity className="h-5 w-5"/>Your Activity</h2>
