@@ -17,7 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
 import { useAccount } from '@/lib/account';
-import { getDeveloperAccess, getFullProfile, getProfile, saveProfile } from '@/lib/community.functions';
+import { getDeveloperAccess, getFullProfile, getProfile, recordAccountSecurityEvent, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
 import { useAccountRealtime } from '@/lib/live';
 import { profileSchema } from '@/lib/community-schemas';
@@ -238,6 +238,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
 }
 
 function EmailEditor({ email }: { email: string }) {
+  const logSecurityEvent = useServerFn(recordAccountSecurityEvent);
   const [nextEmail, setNextEmail] = useState(email);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -252,6 +253,7 @@ function EmailEditor({ email }: { email: string }) {
     setBusy(true);
     setMessage('');
     const { error } = await supabase.auth.updateUser({ email: parsed.data.toLowerCase() }, { emailRedirectTo: `${window.location.origin}/account` });
+    if (!error) await logSecurityEvent({ data: { eventType: 'email_change_requested' } }).catch(() => {});
     setMessage(error ? error.message : 'Check Your Email To Confirm The Change.');
     setBusy(false);
   }
@@ -268,6 +270,7 @@ function EmailEditor({ email }: { email: string }) {
 }
 
 function PasswordEditor() {
+  const logSecurityEvent = useServerFn(recordAccountSecurityEvent);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -282,6 +285,7 @@ function PasswordEditor() {
     setBusy(true);
     setMessage('');
     const { error } = await supabase.auth.updateUser({ password: parsed.data.next, current_password: parsed.data.current });
+    if (!error) await logSecurityEvent({ data: { eventType: 'password_changed' } }).catch(() => {});
     setMessage(error ? error.message : 'Password Updated.');
     if (!error) { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); }
     setBusy(false);
