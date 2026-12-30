@@ -155,6 +155,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
   const [name, setName] = useState(profile?.name ?? '');
   const [username, setUsername] = useState(profile?.username ?? '');
   const [avatarPath, setAvatarPath] = useState<string | null>(profile?.avatar_path ?? null);
+  const [bio, setBio] = useState(profile?.bio ?? '');
   const [preview, setPreview] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -163,6 +164,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
     setName(profile?.name ?? '');
     setUsername(profile?.username ?? '');
     setAvatarPath(profile?.avatar_path ?? null);
+    setBio(profile?.bio ?? '');
   }, [profile]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -190,7 +192,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = profileSchema.safeParse({ name, username, avatar_path: avatarPath });
+    const parsed = profileSchema.safeParse({ name, username, avatar_path: avatarPath, bio });
     if (!parsed.success) {
       setMessage(parsed.error.issues[0]?.message ?? 'Check Your Profile Details.');
       return;
@@ -228,6 +230,7 @@ function ProfileEditor({ userId, profile, onSaved }: { userId: string; profile: 
       </div>
       <label className="block space-y-2"><span className="text-sm font-medium">Name</span><input aria-label="Name" autoComplete="name" className="field w-full px-4 py-3" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
       <label className="block space-y-2"><span className="text-sm font-medium">Username</span><input aria-label="Username" autoComplete="username" className="field w-full px-4 py-3" value={username} onChange={(event) => setUsername(event.target.value)} maxLength={40} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Bio</span><textarea aria-label="Bio" className="field min-h-24 w-full px-4 py-3" value={bio} onChange={(event) => setBio(event.target.value)} maxLength={300} placeholder="Tell People A Little About Yourself (300 Characters Maximum)." /></label>
       <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save Profile'}</Button>
       {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
     </form>
