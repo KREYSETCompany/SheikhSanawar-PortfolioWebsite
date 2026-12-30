@@ -78,7 +78,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
-          <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
+          <Link to="/" onClick={() => setMenu(false)} className="liquid-text-glow truncate font-serif text-2xl font-bold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center gap-2">
             <Hotboard />
             <HeaderProfile />
