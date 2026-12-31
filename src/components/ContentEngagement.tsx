@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPublicContentEngagementStats, recordPublicContentEngagement } from "@/lib/engagement.functions";
 
 export function ContentEngagement({ type, id }: { type: "post" | "question" | "answer"; id: string }) {
   const record = useServerFn(recordPublicContentEngagement);
+  const cache = useQueryClient();
   const loadStats = useServerFn(getPublicContentEngagementStats);
   const { data } = useQuery({
     queryKey: ["content-engagement-stats", type, id],
@@ -22,7 +23,7 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
     let seconds = 0;
     let finished = false;
     const send = (event: "view" | "dwell", dwellSeconds = 0) => {
-      void record({ data: { type, id, event, seconds: dwellSeconds, visitorId } }).catch(() => {});
+      void record({ data: { type, id, event, seconds: dwellSeconds, visitorId } }).then(() => cache.invalidateQueries({ queryKey: ["content-engagement-stats", type, id] })).catch(() => {});
     };
     send("view");
     const onVisibility = () => {
