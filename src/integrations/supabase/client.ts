@@ -6,7 +6,7 @@ import { brokeredPreviewStorage } from './previewAuthStorage';
 const SUPABASE_URL = "https://aaoimpafsqdzndhnykud.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PErr11wC23_JtiqFceh0Ow_SLgn9pwG";
 
-function getAuthStorage() {
+function getTabSessionId() {\n  if (typeof window === 'undefined') return 'server';\n  const key = 'ss-auth-tab-id';\n  let id = window.sessionStorage.getItem(key);\n  if (!id) { id = crypto.randomUUID(); window.sessionStorage.setItem(key, id); }\n  return id;\n}\n\nfunction getAuthStorage() {
   if (typeof window === 'undefined') return undefined;
   const host = window.location.hostname;
   const previewZones = ['lovableproject.com', 'lovableproject-dev.com', 'lovable.app', 'gpt-eng.com', 'gptengineer.run'];
@@ -21,7 +21,7 @@ function getAuthStorage() {
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     storage: getAuthStorage(),
-    storageKey: 'sb-aaoimpafsqdzndhnykud-auth-token',
+    storageKey: `sb-aaoimpafsqdzndhnykud-auth-token-${getTabSessionId()}`,
     persistSession: true,
     autoRefreshToken: true,
   }
