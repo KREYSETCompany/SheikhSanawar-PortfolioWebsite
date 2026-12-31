@@ -11,6 +11,7 @@ import { LEGAL } from "@/lib/legal";
 import { PinnedProfiles } from "@/components/PinnedProfiles";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { EmailCards } from "@/components/EmailCards";
+import { EmailCards } from "@/components/EmailCards";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -105,10 +106,8 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Help & Support" n="06" />
-        <div className="mt-8 space-y-3">
-          {EMAILS.map((e) => <a key={e} data-preserve-case href={`mailto:${e.toLowerCase()}`} className="btn-3d block break-all rounded-2xl px-5 py-3 text-lg">{e}</a>)}
-        </div>
+        <SectionHead title="Email" n="06" />
+        <div className="mt-8"><EmailCards /></div>
         <Link to="/help" className="btn-soft mt-8 inline-flex items-center gap-4 rounded-2xl px-6 py-3 text-lg">
           Get Help <ArrowUpRight className="h-5 w-5" />
         </Link>
