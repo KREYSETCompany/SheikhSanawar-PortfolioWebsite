@@ -748,9 +748,11 @@ html.rm body::before { animation: none !important; }
 
 /* Minimal Portfolio Hero */
 .portfolio-hero-simple {
-  background: #fff;\n  color: #000;
+  background: #fff;
+  color: #000;
 }
-.dark .portfolio-hero-simple { background: #000; color: #fff; }\n.portfolio-hero-simple__shade {
+.dark .portfolio-hero-simple { background: #000; color: #fff; }
+.portfolio-hero-simple__shade {
   position: absolute;
   top: 36%;
   left: 50%;
