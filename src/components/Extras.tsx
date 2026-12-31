@@ -13,6 +13,7 @@ export function Extras() {
   const [images, setImages] = useState<string[]>([]);
   const [pendingFiles, setPendingFiles] = useState<{ input: HTMLInputElement; files: File[] } | null>(null);
   const [celebration, setCelebration] = useState<{ friend: Profile; me: Profile | null } | null>(null);
+  const [celebrationReady, setCelebrationReady] = useState(false);
   const skipNextChange = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     if (!settings.soundEffects) return;
@@ -129,6 +130,12 @@ export function Extras() {
     return () => { data.subscription.unsubscribe(); if (friendChannel) void supabase.removeChannel(friendChannel); document.removeEventListener("change", pick, true); };
   }, []);
   useEffect(() => {
+    setCelebrationReady(false);
+    if (!celebration) return;
+    const timer = window.setTimeout(() => setCelebrationReady(true), 1080);
+    return () => window.clearTimeout(timer);
+  }, [celebration]);
+  useEffect(() => {
     if (!who) return;
     const a = setTimeout(() => setStep(1), 2500), b = setTimeout(() => setWho(null), 5000);
     return () => { clearTimeout(a); clearTimeout(b); };
@@ -159,10 +166,12 @@ export function Extras() {
             <span className="text-3xl text-metal">+</span>
             <div className="friend-avatar-enter friend-avatar-crash-right">{celebration.friend.avatar_url ? <img src={celebration.friend.avatar_url} alt={celebration.friend.name || celebration.friend.username} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.friend.name || celebration.friend.username).slice(0,1)}</div>}</div>
           </div>
+          {celebrationReady && <>
           <h2 className="liquid-text-glow mt-8 text-2xl font-bold sm:text-3xl">Hey, {celebration.me?.name || "Welcome"}!</h2>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">Start Your Conversation With <strong className="text-foreground">{celebration.friend.name || celebration.friend.username}</strong>.</p>
           <p className="mt-2 text-sm text-muted-foreground">{celebration.me?.name || "You"} And {celebration.friend.name || celebration.friend.username} Are Now Friends.</p>
           <button type="button" className="btn-solid mt-7 rounded-full px-7 py-3" onClick={() => setCelebration(null)}>Continue</button>
+          </>}
           <button type="button" aria-label="Close Friendship Celebration" className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground hover:bg-muted" onClick={() => setCelebration(null)}>×</button>
         </div>
       </div>}
