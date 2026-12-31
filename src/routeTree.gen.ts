@@ -160,14 +160,10 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
-  '/sitemap.xml': typeof SitemapXmlRoute
-  '/hotboard': typeof HotboardRoute
-  '/sitemap.xml': typeof SitemapXmlRoute
-  '/hotboard': typeof HotboardRoute
-  '/sitemap.xml': typeof SitemapXmlRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
@@ -188,9 +184,11 @@ export interface FileRoutesByTo {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
@@ -212,15 +210,19 @@ export interface FileRoutesById {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
   '/api/ventraze': typeof ApiVentrazeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/legal/community-guidelines': typeof LegalCommunityGuidelinesRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
+  '/questions/$slug': typeof QuestionsSlugRoute
+  '/questions/': typeof QuestionsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -235,13 +237,11 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
-  | '/hotboard'
-  | '/hotboard'
     | '/hotboard'
-    | '/sitemap.xml'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/sitemap.xml'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -262,9 +262,11 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/sitemap.xml'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -285,9 +287,11 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
+    | '/sitemap.xml'
     | '/api/ventraze'
     | '/blog/$slug'
     | '/legal/community-guidelines'
@@ -310,10 +314,10 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   HelpRoute: typeof HelpRoute
   HotboardRoute: typeof HotboardRoute
-  SitemapXmlRoute: typeof SitemapXmlRoute
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
+  SitemapXmlRoute: typeof SitemapXmlRoute
   ApiVentrazeRoute: typeof ApiVentrazeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   LegalCommunityGuidelinesRoute: typeof LegalCommunityGuidelinesRoute
