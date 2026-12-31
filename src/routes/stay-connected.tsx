@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Send } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
@@ -52,12 +52,15 @@ function StayConnected() {
       <div className="mt-10"><SocialLinks /></div>
 
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
-      <div className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
-        {emails.map((e) => <a key={e.label} data-preserve-case href={`mailto:${e.address}`} className="glass-card flex min-w-[min(100%,20rem)] max-w-[22rem] snap-start items-center gap-4 rounded-[1.65rem] border border-glass-edge bg-card/50 p-5 backdrop-blur-xl transition-transform hover:-translate-y-0.5">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-glass-edge bg-background/60"><span className="flex items-center gap-1.5"><img src="/kreyset.png" alt="KREYSET" className="h-7 w-7 rounded-lg object-contain"/><img src="/gmail.png" alt="Gmail" className="h-7 w-7 rounded-lg object-contain"/></span></span>
-          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Gmail · {e.address.includes("WorkWithOwlen") ? "GamerOwlen" : e.address.includes("WorkWithKREYSET") ? "KREYSET" : "KREYSET (Registered Name)"}</span><span className="mt-1 block break-all text-sm font-semibold">{e.address}</span></span>
-          <span className="shrink-0 text-xs font-semibold">Visit ↗</span>
-        </a>)}
+      <div className="relative mt-5">
+       <div id="email-card-rail" className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]">
+        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[17rem] min-w-[min(82vw,21rem)] snap-start flex-col items-center justify-between rounded-[2rem] p-6 text-center">
+          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-20 w-20 rounded-[1.6rem] object-contain"/>
+          <p data-preserve-case className="break-all text-xl font-semibold tracking-tight">{e.address}</p>
+          <a data-preserve-case href={`mailto:${e.address}`} className="email-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold">Visit Email <ArrowRight className="h-4 w-4"/></a>
+        </article>; })}
+       </div>
+       <button type="button" aria-label="Next Email Card" onClick={()=>document.getElementById("email-card-rail")?.scrollBy({left:document.getElementById("email-card-rail")!.clientWidth*.82,behavior:"smooth"})} className="btn-3d absolute -right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ArrowRight className="h-5 w-5"/></button>
       </div>
 
       <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
