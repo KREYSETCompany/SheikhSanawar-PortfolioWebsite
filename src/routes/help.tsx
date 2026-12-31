@@ -30,7 +30,7 @@ function Help() {
   return (
     <Page title="Help & Support">
       <div className="mt-10 space-y-3">
-        {faqs.map(({ question, answer, icon: Icon, label }) => (
+        {faqs.map(({ question, answer, icon: Icon }) => (
           <details key={question} className="card-line group overflow-hidden rounded-2xl">
             <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-5 sm:px-6">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-glass-edge bg-muted/70"><Icon className="h-5 w-5" aria-hidden="true" /></span>
