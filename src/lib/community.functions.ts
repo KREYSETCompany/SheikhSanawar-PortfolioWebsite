@@ -7,6 +7,13 @@ import { api, auth, publicProfile, signed, type Profile } from './community.serv
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
 export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
+async function apiAll<T>(path: string, token: string): Promise<T[]> {
+ const base=path.replace(/([?&])limit=\\d+/, '$1limit=1000');
+ const separator=base.includes('?')?'&':'?';
+ const rows:T[]=[];let offset=0;
+ while(true){const page=await api(`${base}${separator}offset=${offset}`,'GET',undefined,token) as T[];rows.push(...page);if(page.length<1000)break;offset+=1000;}
+ return rows;
+}
 export type AccountActivityEvent = {
  id: string;
  event_type: string;
@@ -162,11 +169,11 @@ export type ActivityItem = {id:string;type:'post'|'question'|'answer'|'comment';
 export const getMyActivity=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
  const [posts,questions,answers,comments,qnaComments]=await Promise.all([
-  api(`/rest/v1/blog_posts?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/questions?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/question_answers?author_id=eq.${u.id}&select=id,question_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/content_comments?user_id=eq.${u.id}&select=id,content_type,content_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+  apiAll(`/rest/v1/blog_posts?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/questions?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/question_answers?author_id=eq.${u.id}&select=id,question_id,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/content_comments?user_id=eq.${u.id}&select=id,content_type,content_id,body,created_at&order=created_at.desc&limit=100`,u.token)
  ]);
  const answerItems=await Promise.all((answers as {id:string;question_id:string;body:string;created_at:string}[]).map(async a=>{const q=await api(`/rest/v1/questions?id=eq.${a.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'answer' as const,title:q[0]?.title||'Answer',body:a.body,slug:q[0]?.slug,created_at:a.created_at,parent_id:a.question_id};}));
  const commentItems=await Promise.all((comments as {id:string;post_id:string;body:string;created_at:string}[]).map(async a=>{const p=await api(`/rest/v1/blog_posts?id=eq.${a.post_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'comment' as const,title:p[0]?.title||'Comment',body:a.body,slug:p[0]?.slug,created_at:a.created_at,parent_id:a.post_id};}));
@@ -211,8 +218,8 @@ export type MyLikedContent = { id: string; type: 'post'|'question'|'answer'; tit
 export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():Promise<MyLikedContent[]>=>{
  const u=await auth();
  const [postLikes,otherLikes]=await Promise.all([
-  api(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+  apiAll(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,u.token)
  ]);
  const posts=await Promise.all((postLikes as {post_id:string;created_at:string}[]).map(async like=>{
   const rows=await api(`/rest/v1/blog_posts?id=eq.${like.post_id}&select=id,title,slug&limit=1`,'GET',undefined,u.token);
@@ -232,7 +239,7 @@ export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():
 export type MyContentReport = { id: string; content_type: 'post'|'question'|'answer'|'comment'; content_id: string; reason: string; status: 'open'|'reviewing'|'resolved'|'dismissed'; created_at: string };
 export const getMyContentReports = createServerFn({method:'GET'}).handler(async():Promise<MyContentReport[]>=>{
  const u=await auth();
- return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
+ return apiAll(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,u.token);
 });
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
