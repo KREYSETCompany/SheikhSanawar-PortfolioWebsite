@@ -748,9 +748,9 @@ html.rm body::before { animation: none !important; }
 
 /* Minimal Portfolio Hero */
 .portfolio-hero-simple {
-  background: linear-gradient(180deg, #0b0c0f 0%, #121318 52%, #0b0c0f 100%);
+  background: #fff;\n  color: #000;
 }
-.portfolio-hero-simple__shade {
+.dark .portfolio-hero-simple { background: #000; color: #fff; }\n.portfolio-hero-simple__shade {
   position: absolute;
   top: 36%;
   left: 50%;
