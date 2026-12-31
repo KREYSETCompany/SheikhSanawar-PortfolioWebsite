@@ -26,12 +26,17 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
     const sendDwell = async () => {
       if (sending || pendingSeconds <= 0) return;
       sending = true;
-      const seconds = Math.min(30, pendingSeconds);
-      pendingSeconds -= seconds;
       try {
-        await record({ data: { type, id, sessionId, event: "dwell", seconds } });
-      } catch {
-        pendingSeconds = Math.min(60, pendingSeconds + seconds);
+        while (pendingSeconds > 0) {
+          const seconds = Math.min(30, pendingSeconds);
+          pendingSeconds -= seconds;
+          try {
+            await record({ data: { type, id, sessionId, event: "dwell", seconds } });
+          } catch {
+            pendingSeconds = Math.min(60, pendingSeconds + seconds);
+            break;
+          }
+        }
       } finally {
         sending = false;
       }
@@ -59,6 +64,7 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
     };
     const onPageHide = () => {
       accrue();
+      activeSince = null;
       void sendDwell();
     };
     document.addEventListener("visibilitychange", onVisibility);
