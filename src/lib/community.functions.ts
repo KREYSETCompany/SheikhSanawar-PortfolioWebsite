@@ -340,7 +340,8 @@ export const clearNotification=createServerFn({method:'POST'})
   const u=await auth();
   if(data.id.startsWith('site-update-')){
    const updateId=data.id.slice('site-update-'.length);
-   await api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&update_id=eq.'+updateId,'DELETE',undefined,u.token);
+   const seen=await api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&update_id=eq.'+updateId+'&select=update_id&limit=1','GET',undefined,u.token);
+   if(!seen[0])await api('/rest/v1/site_update_reads','POST',{user_id:u.id,update_id:updateId},u.token);
   } else {
    await api('/rest/v1/notifications?id=eq.'+data.id+'&user_id=eq.'+u.id,'DELETE',undefined,u.token);
   }
@@ -349,6 +350,12 @@ export const clearNotification=createServerFn({method:'POST'})
 export const clearAllNotifications=createServerFn({method:'POST'}).handler(async()=>{
   const u=await auth();
   await api('/rest/v1/notifications?user_id=eq.'+u.id,'DELETE',undefined,u.token);
-  await api('/rest/v1/site_update_reads?user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  const [updates,reads]=await Promise.all([
+   api('/rest/v1/site_updates?select=id','GET',undefined,u.token),
+   api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&select=update_id','GET',undefined,u.token)
+  ]);
+  const seen=new Set((reads as {update_id:string}[]).map(row=>row.update_id));
+  const missing=(updates as {id:string}[]).filter(row=>!seen.has(row.id)).map(row=>({user_id:u.id,update_id:row.id}));
+  if(missing.length)await api('/rest/v1/site_update_reads','POST',missing,u.token);
   return {ok:true};
 });
