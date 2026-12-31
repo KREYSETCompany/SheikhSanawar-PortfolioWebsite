@@ -4,7 +4,7 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { Bell, BookOpen, ChartNoAxesColumnIncreasing, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
@@ -49,7 +49,7 @@ function HeaderProfile() {
     <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="inline-flex h-10 items-center gap-2 rounded-full border border-glass-edge px-2">
       {data?.avatar_url
         ? <img src={data.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
-        : <span className="grid h-7 w-7 place-items-center rounded-full bg-muted"><UserRound className="h-4 w-4" /></span>}<span className="text-sm">Profile</span>
+        : <span className="grid h-7 w-7 place-items-center rounded-full bg-muted"><UserRound className="h-4 w-4" /></span>}
     </Link>
   );
 }
@@ -93,9 +93,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-sans text-2xl font-semibold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex min-w-0 shrink-0 items-center gap-2">
             <HeaderProfile />
-            <Link to="/hotboard" className="hidden rounded-full px-2 py-2 text-sm hover:bg-muted sm:inline-flex">Hotboard</Link>
-            <Link to="/blog" className="hidden rounded-full px-2 py-2 text-sm hover:bg-muted md:inline-flex">Blog</Link>
-            <Link to="/search" aria-label="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
+            <Link to="/search" aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
+            <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChartNoAxesColumnIncreasing className="h-5 w-5" /></Link>
             <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>

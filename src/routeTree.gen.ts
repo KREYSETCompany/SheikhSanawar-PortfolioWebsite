@@ -20,6 +20,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as HotboardRouteImport } from './routes/hotboard'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
 import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -80,6 +81,11 @@ const HotboardRoute = HotboardRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hotboard'
     | '/notifications'
+    | '/search'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hotboard'
     | '/notifications'
+    | '/search'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hotboard'
     | '/notifications'
+    | '/search'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
@@ -303,6 +315,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HotboardRoute: typeof HotboardRoute
   NotificationsRoute: typeof NotificationsRoute
+  SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
   ApiVentrazeRoute: typeof ApiVentrazeRoute
@@ -387,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {

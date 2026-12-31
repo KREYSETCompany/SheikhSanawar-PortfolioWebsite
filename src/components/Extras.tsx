@@ -8,6 +8,7 @@ import { useSettings } from "@/lib/settings";
 type Who = { name: string; username: string; email: string; avatar: string; back: boolean };
 
 export function Extras() {
+  const settings = useSettings();
   const [who, setWho] = useState<Who | null>(null);
   const [step, setStep] = useState(0);
   const [images, setImages] = useState<string[]>([]);
