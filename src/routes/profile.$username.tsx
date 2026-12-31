@@ -16,17 +16,25 @@ export const Route = createFileRoute("/profile/$username")({
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(profileQuery(params.username));
     if (!p) throw notFound();
-    return { name: p.name || p.username, username: p.username };
+    return { name: p.name || p.username, username: p.username, bio: p.bio || "" };
   },
   head: ({ loaderData }) => ({
     meta: loaderData ? [
       { title: `${loaderData.name} (@${loaderData.username}) — Sheikh Sanawar Community` },
-      { name: "description", content: `See ${loaderData.name}'s Profile And Posts On The Sheikh Sanawar Community.` },
+      { name: "description", content: (loaderData.bio || `Explore ${loaderData.name}'s Public Profile, Posts, And Community Activity.`).slice(0, 300) },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
       { property: "og:title", content: `${loaderData.name} (@${loaderData.username})` },
-      { property: "og:description", content: `See ${loaderData.name}'s Profile And Posts.` },
+      { property: "og:description", content: `See ${loaderData.name}'s Public Profile And Posts.` },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },
     ] : [{ title: "Profile — Sheikh Sanawar" }, { name: "robots", content: "noindex" }],
+    links: loaderData ? [{ rel: "canonical", href: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}` }] : [],
+    scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({
+      "@context": "https://schema.org", "@type": "Person",
+      name: loaderData.name, alternateName: loaderData.username,
+      description: loaderData.bio,
+      url: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}`,
+    }).replace(/</g, "\\u003c") }] : [],
   }),
   errorComponent: ProfileError,
   notFoundComponent: () => <div className="mx-auto max-w-3xl px-[1.15rem] pt-12"><p className="text-lg">This Profile Was Not Found.</p><Link to="/community" className="btn-solid mt-6 inline-block rounded-2xl px-6 py-3">Back To Community</Link></div>,
