@@ -46,10 +46,10 @@ function HeaderProfile() {
   });
   if (!user) return null;
   return (
-    <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="block h-10 w-10 overflow-hidden rounded-full border border-glass-edge">
+    <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="inline-flex h-10 items-center gap-2 rounded-full border border-glass-edge px-2">
       {data?.avatar_url
-        ? <img src={data.avatar_url} alt="" className="h-full w-full object-cover" />
-        : <span className="grid h-full w-full place-items-center bg-muted"><UserRound className="h-5 w-5" /></span>}
+        ? <img src={data.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+        : <span className="grid h-7 w-7 place-items-center rounded-full bg-muted"><UserRound className="h-4 w-4" /></span>}<span className="text-sm">Profile</span>
     </Link>
   );
 }
