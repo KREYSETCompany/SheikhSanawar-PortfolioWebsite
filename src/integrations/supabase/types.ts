@@ -424,6 +424,7 @@ export type Database = {
           dwell_seconds?: number
           event_type?: string
           id?: string
+          session_id?: string | null
           user_id?: string | null
         }
         Relationships: []
