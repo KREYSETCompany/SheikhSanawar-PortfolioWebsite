@@ -1,4 +1,5 @@
-import { Radio } from 'lucide-react';
+import { Radio, ArrowRight } from 'lucide-react';
+import { useRef, type CSSProperties } from 'react';
 import { FaYoutube,FaInstagram,FaXTwitter,FaTwitch,FaLinkedin,FaReddit,FaPinterest,FaFacebook,FaQuora,FaMedium,FaBandcamp,FaBluesky } from 'react-icons/fa6';
 import { SiSubstack } from 'react-icons/si';
 export const socialLinks=[
@@ -17,4 +18,16 @@ export const socialLinks=[
  {name:'Bandcamp',url:'https://sheikhsanawar.bandcamp.com',icon:FaBandcamp,color:'text-[#1da0c3]'},
  {name:'Bluesky',url:'https://bsky.app/profile/sheikhsanawar.bsky.social',icon:FaBluesky,color:'text-[#1185fe]'},
 ];
-export function SocialLinks(){return <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3" aria-label="Social Platforms">{socialLinks.map(({name,url,icon:I,color})=><a key={name} href={url} target="_blank" rel="noreferrer" title={name} aria-label={`${name} (Opens In A New Tab)`} className="glass-card flex min-w-[10.5rem] snap-start flex-col items-center justify-center gap-3 rounded-[1.65rem] border border-glass-edge bg-card/50 p-5 text-center backdrop-blur-xl"><I className={`h-8 w-8 ${color}`}/><span className="text-sm font-semibold">{name}</span><span className="text-xs text-muted-foreground">Visit Profile ↗</span></a>)}</div>;}
+export function SocialLinks(){
+ const rail=useRef<HTMLDivElement>(null);
+ return <div className="relative">
+  <div ref={rail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]" aria-label="Social Platforms">
+   {socialLinks.map(({name,url,icon:I,color})=><article key={name} style={{"--brand-accent":name==="YouTube"?"#ff0033":name==="Instagram"?"#d9468b":name==="X"?"#a8b3c7":name==="Twitch"?"#9146ff":name==="LinkedIn"?"#0a66c2":name==="Reddit"?"#ff4500":name==="Pinterest"?"#bd081c":name==="Facebook"?"#1877f2":name==="Bluesky"?"#1185fe":name==="Substack"?"#ff6719":"#3295c9"} as CSSProperties} className="social-brand-card liquid-glass relative flex min-h-[18rem] min-w-[min(78vw,17rem)] snap-start flex-col items-center justify-between overflow-hidden rounded-[2rem] p-6 text-center">
+    <span className="text-xs font-semibold uppercase tracking-[.2em] text-muted-foreground">{name}</span>
+    <span className="social-brand-mark grid h-28 w-28 place-items-center rounded-[2rem]"><I className={`h-20 w-20 ${color}`}/></span>
+    <a href={url} target="_blank" rel="noreferrer" className="social-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold">Visit Link <ArrowRight className="h-4 w-4"/></a>
+   </article>)}
+  </div>
+  <button type="button" aria-label="Next Social Media Card" onClick={()=>rail.current?.scrollBy({left:rail.current.clientWidth*.82,behavior:"smooth"})} className="btn-3d absolute -right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ArrowRight className="h-5 w-5"/></button>
+ </div>;
+}

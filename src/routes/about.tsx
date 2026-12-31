@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { ABOUT_INTRO, ABOUT_SECTIONS } from "@/lib/about-content";
 import { Disclaimer, InfoNote } from "@/components/SiteNotes";
 
@@ -24,8 +25,8 @@ function About() {
       <article className="glass-panel mt-6 rounded-[1.6rem] px-6 py-7">
         <p className="text-[1.3rem] leading-[1.75]">{ABOUT_INTRO}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3"><Link to="/fun-facts" className="btn-solid inline-flex rounded-2xl px-5 py-2.5 text-lg">Know More</Link><InfoNote /></div>
-        <p className="mt-10 text-sm text-muted-foreground">Swipe To Read More →</p>
-        <div className="mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+        <div className="mt-10 flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Swipe Or Select Next To Read More</p><button type="button" aria-label="Next About Section" onClick={()=>document.getElementById("about-sections")?.scrollBy({left:document.getElementById("about-sections")!.clientWidth,behavior:"smooth"})} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">Next <ArrowRight className="h-4 w-4"/></button></div>
+        <div id="about-sections" className="mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3">
         {ABOUT_SECTIONS.map((sec) => (
           <section key={sec.title} className="card-line h-[28rem] w-full overflow-y-auto shrink-0 snap-start rounded-3xl p-5">
             <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight">{sec.title}</h2>

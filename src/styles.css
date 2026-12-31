@@ -767,3 +767,20 @@ html.rm body::before { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-hero-simple * { animation: none !important; transition: none !important; }
 }
+
+/* Brand-Adaptive Liquid Glass Cards */
+.social-brand-card,.email-brand-card { border:1px solid color-mix(in srgb,var(--brand-accent) 48%,transparent); background:radial-gradient(18rem circle at 50% 0%,color-mix(in srgb,var(--brand-accent) 24%,transparent),transparent 72%),linear-gradient(145deg,color-mix(in srgb,var(--brand-accent) 10%,var(--card)),color-mix(in srgb,var(--card) 72%,transparent)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .48),inset 0 0 30px color-mix(in srgb,var(--brand-accent) 9%,transparent),0 18px 42px -26px color-mix(in srgb,var(--brand-accent) 48%,transparent); backdrop-filter:blur(24px) saturate(190%); }
+.social-brand-mark { background:radial-gradient(circle,color-mix(in srgb,var(--brand-accent) 22%,transparent),transparent 72%); filter:drop-shadow(0 8px 18px color-mix(in srgb,var(--brand-accent) 30%,transparent)); }
+.social-brand-visit,.email-brand-visit { color:white; background:linear-gradient(115deg,color-mix(in srgb,var(--brand-accent) 92%,white 8%),var(--brand-accent)); box-shadow:0 8px 22px -12px var(--brand-accent),inset 0 1px 0 rgb(255 255 255 / .4); }
+.hotboard-fire { position:relative; display:inline-grid; color:#ff6b16; filter:drop-shadow(0 0 5px #ff6b16) drop-shadow(0 0 12px #ff2e00); animation:hot-fire-flicker .72s ease-in-out infinite alternate; }
+.hotboard-fire::before,.hotboard-fire::after { content:""; position:absolute; left:50%; top:50%; width:4px; height:4px; border-radius:50%; background:#ffd166; box-shadow:0 0 8px 2px #ff6b16; animation:hot-spark 1.1s ease-out infinite; }
+.hotboard-fire::after { animation-delay:.55s; transform:translate(8px,4px); }
+@keyframes hot-fire-flicker { 0%{transform:rotate(-7deg) scale(.94);filter:drop-shadow(0 0 4px #ff6b16)} 100%{transform:rotate(7deg) scale(1.1);filter:drop-shadow(0 0 10px #ff6b16) drop-shadow(0 0 18px #ff2e00)} }
+@keyframes hot-spark { 0%{opacity:0;translate:0 8px;scale:.4} 20%{opacity:1} 100%{opacity:0;translate:12px -22px;scale:1.2} }
+.gallery-stack { position:relative; min-height:clamp(26rem,70vw,42rem); isolation:isolate; }
+.gallery-stack-card { position:absolute; inset:0; overflow:hidden; border-radius:2rem; transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease,opacity .65s ease; }
+.gallery-stack-card[data-depth="0"] { z-index:5; transform:translateY(0) scale(1); filter:none; opacity:1; }
+.gallery-stack-card[data-depth="1"] { z-index:4; transform:translateY(18px) scale(.96); filter:blur(2px) brightness(.72); opacity:.9; }
+.gallery-stack-card[data-depth="2"] { z-index:3; transform:translateY(34px) scale(.92); filter:blur(4px) brightness(.52); opacity:.8; }
+.gallery-stack-card[data-depth="3"] { z-index:2; transform:translateY(48px) scale(.88); filter:blur(6px) brightness(.4); opacity:.65; }
+@media (prefers-reduced-motion:reduce) { .hotboard-fire,.hotboard-fire::before,.hotboard-fire::after { animation:none!important } .gallery-stack-card { transition:none!important } }
