@@ -57,6 +57,7 @@ function HeaderProfile() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
+  const [liveToast, setLiveToast] = useState<{title:string;message:string}|null>(null);
   const version = useVersion();
   const { user } = useAccount();
   useAccountRealtime(user?.id);
