@@ -6,7 +6,6 @@ import { TypingHero } from "@/components/TypingHero";
 import { SocialLinks } from "@/components/SocialLinks";
 import { blogQuery, galleryQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
-import { EMAILS } from "@/lib/contact";
 import { LEGAL } from "@/lib/legal";
 import { PinnedProfiles } from "@/components/PinnedProfiles";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
