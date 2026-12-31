@@ -85,6 +85,12 @@ export type Database = {
         }
         Relationships: []
       }
+      account_login_pins: {
+        Row: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts: number; locked_until: string | null; updated_at: string }
+        Insert: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
+        Update: { user_id?: string; pin_salt?: string; pin_hash?: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
+        Relationships: []
+      }
       account_contacts: {
         Row: {
           created_at: string
