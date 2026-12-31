@@ -399,7 +399,7 @@ function SignIn() {
                 />
               ) : loginMethod === 'pin' ? (
                 <Field label="6-Digit Login PIN" icon={<LockKeyhole className="h-5 w-5" />}>
-                  <input aria-label="6-Digit Login PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" maxLength={6} className="field min-h-14 w-full pl-12 pr-4 tracking-[0.4em]" value={loginPin} onChange={(event) => setLoginPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required />
+                  <input aria-label="6-Digit Login PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" maxLength={6} className="field min-h-14 w-full pl-12 pr-4 tracking-[0.4em]" value={loginPin} onChange={(event) => setLoginPin(event.target.value.replace(/\D/g, '').slice(0, 6))} required />
                 </Field>
               ) : (
                 <p className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">Your Device Will Open Its Passkey Prompt. Fingerprint, Face ID, Windows Hello, Or A Security Key May Be Available Depending On Your Device.</p>
