@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
+import { EmailCards } from "@/components/EmailCards";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
 export const Route = createFileRoute("/stay-connected")({
@@ -52,16 +53,7 @@ function StayConnected() {
       <div className="mt-10"><SocialLinks /></div>
 
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
-      <div className="relative mt-5">
-       <div id="email-card-rail" className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]">
-        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[13.75rem] min-w-[min(75vw,16.25rem)] snap-start flex-col items-center justify-between rounded-[1.65rem] p-4 text-center sm:min-w-[16.25rem] sm:p-4">
-          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-16 w-16 shrink-0 rounded-full bg-white p-2 object-contain sm:h-[4.5rem] sm:w-[4.5rem] sm:p-2"/>
-          <p data-preserve-case className="max-w-full break-all text-base font-semibold tracking-tight sm:text-lg">{e.address}</p>
-          <a data-preserve-case href={`mailto:${e.address}`} className="email-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold">Visit Email <ArrowRight className="h-4 w-4"/></a>
-        </article>; })}
-       </div>
-       <button type="button" aria-label="Next Email Card" onClick={()=>document.getElementById("email-card-rail")?.scrollBy({left:document.getElementById("email-card-rail")!.clientWidth*.82,behavior:"smooth"})} className="btn-3d absolute -right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ArrowRight className="h-5 w-5"/></button>
-      </div>
+      <div className="mt-5"><EmailCards /></div>
 
       <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
       <form onSubmit={submit} className="mt-8 space-y-5">
