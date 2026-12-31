@@ -1,7 +1,8 @@
-import { Radio, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useRef, type CSSProperties } from 'react';
 import { FaYoutube,FaInstagram,FaXTwitter,FaTwitch,FaLinkedin,FaReddit,FaPinterest,FaFacebook,FaQuora,FaMedium,FaBandcamp,FaBluesky } from 'react-icons/fa6';
 import { SiSubstack } from 'react-icons/si';
+function RooterIcon({className}:{className?:string}) { return <img src="https://img.utdstc.com/icon/19e/de7/19ede76b55176e6de43c101d9cdab83143b03fcf2b5593b1a75a41d08b3a0bfa%3A600" alt="Rooter" className={className ?? "h-12 w-12 object-contain"} />; }
 export const socialLinks=[
  {name:'YouTube',url:'https://www.youtube.com/@SheikhSanawar20',icon:FaYoutube,color:'text-brand-youtube'},
  {name:'Instagram',url:'https://www.instagram.com/Gamer_Owlen',icon:FaInstagram,color:'text-brand-instagram'},
@@ -11,7 +12,7 @@ export const socialLinks=[
  {name:'Reddit',url:'https://www.reddit.com/u/GamerOwlen',icon:FaReddit,color:'text-brand-reddit'},
  {name:'Pinterest',url:'https://www.pinterest.com/GamerOwlen',icon:FaPinterest,color:'text-brand-pinterest'},
  {name:'Facebook',url:'https://www.facebook.com/GamerOwlen',icon:FaFacebook,color:'text-brand-facebook'},
- {name:'Rooter',url:'https://rooter.gg/profile/2104689284',icon:Radio,color:'text-icon-sky'},
+ {name:'Rooter',url:'https://rooter.gg/profile/2104689284',icon:RooterIcon,color:'text-icon-sky'},
  {name:'Quora',url:'https://sheikhsanawar.quora.com',icon:FaQuora,color:'text-[#b92b27]'},
  {name:'Medium',url:'https://sheikhsanawar.medium.com',icon:FaMedium,color:'text-foreground'},
  {name:'Substack',url:'https://substack.com/@sheikhsanawar',icon:SiSubstack,color:'text-[#ff6719]'},
