@@ -16,19 +16,20 @@ export const recordPublicContentEngagement = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const user = await auth().catch(() => null);
     const table = data.type === "post" ? "blog_posts" : data.type === "question" ? "questions" : "question_answers";
-    let query = supabaseAdmin.from(table as "blog_posts").select("id").eq("id", data.id).limit(1);
+    const admin = supabaseAdmin as any;
+    let query = admin.from(table).select("id").eq("id", data.id).limit(1);
     if (data.type === "post") query = query.eq("status", "published");
     const { data: content, error: contentError } = await query;
     if (contentError || !content?.length) return { ok: false };
 
-    const { error } = await supabaseAdmin.from("content_engagement" as never).upsert({
+    const { error } = await admin.from("content_engagement").upsert({
       content_type: data.type,
       content_id: data.id,
       user_id: user?.id ?? null,
       visitor_id: data.visitorId,
       event_type: data.event,
       dwell_seconds: data.event === "dwell" ? data.seconds : 0,
-    } as never, {
+    }, {
       onConflict: "content_type,content_id,visitor_id,event_type",
       ignoreDuplicates: true,
     });
@@ -42,8 +43,9 @@ export const getPublicContentEngagementStats = createServerFn({ method: "GET" })
     id: z.string().uuid(),
   }).parse(value))
   .handler(async ({ data }) => {
-    const { data: stats, error } = await supabaseAdmin
-      .from("content_engagement_totals" as never)
+    const admin = supabaseAdmin as any;
+    const { data: stats, error } = await admin
+      .from("content_engagement_totals")
       .select("views,dwell_seconds")
       .eq("content_type", data.type)
       .eq("content_id", data.id)
