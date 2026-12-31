@@ -8,7 +8,7 @@ export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
 export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
 async function apiAll<T>(path: string, token: string): Promise<T[]> {
- const base=path.replace(/([?&])limit=\\d+/, '$1limit=1000');
+ const base=path.replace('limit=100','limit=1000');
  const separator=base.includes('?')?'&':'?';
  const rows:T[]=[];let offset=0;
  while(true){const page=await api(`${base}${separator}offset=${offset}`,'GET',undefined,token) as T[];rows.push(...page);if(page.length<1000)break;offset+=1000;}
