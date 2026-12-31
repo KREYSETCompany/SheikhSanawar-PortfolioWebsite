@@ -307,3 +307,21 @@ export const searchSiteContent=createServerFn({method:'GET'})
    ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null)
   ].slice(0,60);
  });
+export const clearNotification=createServerFn({method:'POST'})
+ .inputValidator((v:unknown)=>z.object({id:z.string().min(1).max(100)}).parse(v))
+ .handler(async({data})=>{
+  const u=await auth();
+  if(data.id.startsWith('site-update-')){
+   const updateId=data.id.slice('site-update-'.length);
+   await api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&update_id=eq.'+updateId,'DELETE',undefined,u.token);
+  } else {
+   await api('/rest/v1/notifications?id=eq.'+data.id+'&user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  }
+  return {ok:true};
+ });
+export const clearAllNotifications=createServerFn({method:'POST'}).handler(async()=>{
+  const u=await auth();
+  await api('/rest/v1/notifications?user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  await api('/rest/v1/site_update_reads?user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  return {ok:true};
+});
