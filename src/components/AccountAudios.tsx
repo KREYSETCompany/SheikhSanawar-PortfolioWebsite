@@ -80,7 +80,7 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
       <p className="text-lg font-semibold">Add Music</p>\n      <p className="text-sm text-muted-foreground">Upload A Full-Length Audio Track, Add A Caption, And Keep It In Your Music Library.</p>
-      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
+      <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
       <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />\n      <textarea aria-label="Music Caption" placeholder="Add A Caption (Optional)" value={caption} maxLength={500} onChange={(e) => setCaption(e.target.value)} className="field min-h-20 w-full px-4 py-3 text-base" />
       <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : file ? "Save Your Audio" : "Upload Your Audio"}</Button>
       {file && <p className="text-sm">Audio Uploaded.</p>}
@@ -104,13 +104,13 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
     <div className="mt-3 space-y-3">
       {rows.map((r) => (
         <div key={r.id} className="glass-panel space-y-3 rounded-xl p-4">
-          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />
+          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />\n          {r.caption && <p className="text-sm text-muted-foreground">{r.caption}</p>}
           <div className="flex items-center gap-2">
             {edit?.id === r.id
               ? <input aria-label="Audio Name" value={edit.name} maxLength={80} onChange={(e) => setEdit({ id: r.id, name: e.target.value })} className="field min-w-0 flex-1 px-3 py-1.5 text-base" />
               : <span className="min-w-0 flex-1 truncate text-base">{r.name}</span>}
             {edit?.id === r.id
-              ? <Button variant="ghost" size="icon" aria-label="Save Name" onClick={async () => { try{const named=audioNameSchema.safeParse(edit.name);if(!named.success){setMsg("Please Enter An Audio Name.");return;}await rename({ data: { id: r.id, name: named.data } });await m.refreshSaved();setEdit(null);}catch(e){setMsg(e instanceof Error?e.message:"Could Not Rename Music.");} }}><Check className="h-4 w-4" /></Button>
+              ? <Button variant="ghost" size="icon" aria-label="Save Name" onClick={async () => { try{const named=audioNameSchema.safeParse(edit.name);if(!named.success){setMsg("Please Enter An Audio Name.");return;}await rename({ data: { id: r.id, name: named.data, caption: r.caption ?? "" } });await m.refreshSaved();setEdit(null);}catch(e){setMsg(e instanceof Error?e.message:"Could Not Rename Music.");} }}><Check className="h-4 w-4" /></Button>
               : <Button variant="ghost" size="icon" aria-label={`Rename ${r.name}`} onClick={() => setEdit({ id: r.id, name: r.name })}><Pencil className="h-4 w-4" /></Button>}
             <ConfirmAction trigger={<Button variant="ghost" size="icon" aria-label={`Delete ${r.name}`} className="text-destructive"><Trash2 className="h-4 w-4" /></Button>} title="Delete This Audio?" description="This Removes The Saved Audio From Your Account." confirmLabel="Delete Audio" onConfirm={async () => { try{if(m.current.id===r.id&&m.playing)m.toggle();await remove({ data: { id: r.id } });await m.refreshSaved();}catch(e){setMsg(e instanceof Error?e.message:"Could Not Delete Music.");} }}/>
           </div>
