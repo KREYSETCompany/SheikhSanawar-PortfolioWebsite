@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Mail, Send } from "lucide-react";
+import { FaGoogle } from "react-icons/fa6";
 import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
@@ -52,15 +53,13 @@ function StayConnected() {
       <div className="mt-10"><SocialLinks /></div>
 
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
-      <ul className="mt-5 space-y-3 text-lg">
-        {emails.map((e) => (
-          <li key={e.label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Mail className="h-5 w-5 shrink-0" />
-            {e.address ? <a data-preserve-case href={`mailto:${e.address}`} className="break-all hover:underline">{e.label}</a> : <span data-preserve-case className="break-all">{e.label}</span>}
-            {e.error && <span className="rounded-full bg-destructive px-2.5 py-0.5 text-sm text-destructive-foreground">Temporary Error</span>}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {emails.map((e) => <a key={e.label} data-preserve-case href={`mailto:${e.address}`} className="glass-card flex min-w-0 items-center gap-4 rounded-[1.65rem] border border-glass-edge bg-card/50 p-5 backdrop-blur-xl transition-transform hover:-translate-y-0.5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-glass-edge bg-background/60"><FaGoogle className="h-6 w-6 text-[#4285F4]" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Gmail · {e.label}</span><span className="mt-1 block break-all text-sm font-semibold">{e.address}</span></span>
+          <span className="shrink-0 text-xs font-semibold">Visit ↗</span>
+        </a>)}
+      </div>
 
       <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
       <form onSubmit={submit} className="mt-8 space-y-5">
