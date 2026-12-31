@@ -22,7 +22,6 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   const [name, setName] = useState("");
   const [caption, setCaption] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
-  const [libraryQuery, setLibraryQuery] = useState("");
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const saveNow = async () => {
@@ -79,9 +78,11 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
 
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
-      <p className="text-lg font-semibold">Add Music</p>\n      <p className="text-sm text-muted-foreground">Upload A Full-Length Audio Track, Add A Caption, And Keep It In Your Music Library.</p>
+      <p className="text-lg font-semibold">Add Music</p>
+      <p className="text-sm text-muted-foreground">Upload A Full-Length Audio Track, Add A Caption, And Keep It In Your Music Library.</p>
       <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
-      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />\n      <textarea aria-label="Music Caption" placeholder="Add A Caption (Optional)" value={caption} maxLength={500} onChange={(e) => setCaption(e.target.value)} className="field min-h-20 w-full px-4 py-3 text-base" />
+      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
+      <textarea aria-label="Music Caption" placeholder="Add A Caption (Optional)" value={caption} maxLength={500} onChange={(e) => setCaption(e.target.value)} className="field min-h-20 w-full px-4 py-3 text-base" />
       <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : file ? "Save Your Audio" : "Upload Your Audio"}</Button>
       {file && <p className="text-sm">Audio Uploaded.</p>}
       {offer && (
@@ -100,11 +101,30 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
     </div>
   );
 
+  if (libraryOpen) return (
+    <div className="mt-3 space-y-4">
+      <Button variant="outline" onClick={() => setLibraryOpen(false)}>Back To Your Music</Button>
+      <section className="glass-panel rounded-3xl p-5 sm:p-7">
+        <div className="flex items-center gap-3"><Music2 className="h-7 w-7"/><div><h3 className="text-xl font-semibold">Audio Library</h3><p className="text-sm text-muted-foreground">Discover Music And Sounds</p></div></div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {["Trending","Popular","New Releases","Music","Sounds","For You"].map(item=><div key={item} className="card-line rounded-2xl p-4 text-sm font-semibold opacity-60">{item}</div>)}
+        </div>
+        <div className="mt-6 rounded-2xl border border-glass-edge p-5 text-center">
+          <Music2 className="mx-auto h-8 w-8 text-muted-foreground"/>
+          <p className="mt-3 font-semibold">Audio Library Is Not Available In Your Region</p>
+          <p className="mt-2 text-sm text-muted-foreground">You Can Still Upload And Manage Your Own Music.</p>
+        </div>
+      </section>
+    </div>
+  );
+
   return (
     <div className="mt-3 space-y-3">
+      <Button variant="outline" className="w-full" onClick={() => setLibraryOpen(true)}><Music2 className="mr-2 h-4 w-4"/>Explore Audio Library</Button>
       {rows.map((r) => (
         <div key={r.id} className="glass-panel space-y-3 rounded-xl p-4">
-          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />\n          {r.caption && <p className="text-sm text-muted-foreground">{r.caption}</p>}
+          <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />
+          {r.caption && <p className="text-sm text-muted-foreground">{r.caption}</p>}
           <div className="flex items-center gap-2">
             {edit?.id === r.id
               ? <input aria-label="Audio Name" value={edit.name} maxLength={80} onChange={(e) => setEdit({ id: r.id, name: e.target.value })} className="field min-w-0 flex-1 px-3 py-1.5 text-base" />
