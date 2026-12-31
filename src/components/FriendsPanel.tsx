@@ -88,7 +88,7 @@ export function FriendsPanel({ userId }: { userId: string }) {
       <section className="glass-panel rounded-2xl p-5 sm:p-7">
         <h2 className="text-xl font-semibold">Friend Requests</h2>
         <div className="mt-4 space-y-3">
-          {query.data?.incoming.map((request) => <div key={request.id} data-lift-row data-lift-row className="card-line rounded-xl p-4">
+          {query.data?.incoming.map((request) => <div key={request.id} data-lift-row className="card-line rounded-xl p-4">
             <ProfileIdentity profile={request.profile} />
             <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => void update(() => answer({ data: { id: request.id, accept: true } }))}><Check />Accept</Button><Button size="sm" variant="outline" onClick={() => void update(() => answer({ data: { id: request.id, accept: false } }))}><X />Decline</Button></div>
           </div>)}

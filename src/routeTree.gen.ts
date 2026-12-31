@@ -17,6 +17,7 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as FunFactsRouteImport } from './routes/fun-facts'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as HotboardRouteImport } from './routes/hotboard'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
@@ -69,6 +70,11 @@ const GalleryRoute = GalleryRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HotboardRoute = HotboardRouteImport.update({
+  id: '/hotboard',
+  path: '/hotboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -203,6 +212,8 @@ export interface FileRoutesById {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
+  '/questions/$slug': typeof QuestionsSlugRoute
+  '/questions/': typeof QuestionsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
 }
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
@@ -240,6 +252,7 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
@@ -263,6 +276,7 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
@@ -287,6 +301,7 @@ export interface RootRouteChildren {
   FunFactsRoute: typeof FunFactsRoute
   GalleryRoute: typeof GalleryRoute
   HelpRoute: typeof HelpRoute
+  HotboardRoute: typeof HotboardRoute
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
@@ -358,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotboard': {
+      id: '/hotboard'
+      path: '/hotboard'
+      fullPath: '/hotboard'
+      preLoaderRoute: typeof HotboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -463,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   FunFactsRoute: FunFactsRoute,
   GalleryRoute: GalleryRoute,
   HelpRoute: HelpRoute,
+  HotboardRoute: HotboardRoute,
   NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,

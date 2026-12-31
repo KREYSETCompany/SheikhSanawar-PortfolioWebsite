@@ -4,10 +4,11 @@ import { audioNameSchema, ownedPath, postSchema, profileSchema } from './communi
 import { api, auth, publicProfile, signed, type Profile } from './community.server';
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
+export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
 export type AccountActivityEvent = {
  id: string;
  event_type: string;
- event_data: Record<string, unknown>;
+ event_data: Record<string, JsonValue>;
  created_at: string;
  city: string | null;
  state: string | null;
@@ -16,9 +17,10 @@ export type AccountActivityEvent = {
  operating_system: string | null;
  browser: string | null;
 };
-export const getAccountActivity = createServerFn({method:'GET'}).handler(async():Promise<AccountActivityEvent[]>=>{
+export const getAccountActivity = createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
- return await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
+ const rows=await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
+ return rows as AccountActivityEvent[];
 });
 export const recordAccountSession = createServerFn({method:'POST'})
  .inputValidator((v:unknown)=>z.object({device:z.string().min(1).max(80),operatingSystem:z.string().min(1).max(80),browser:z.string().min(1).max(80)}).parse(v))
@@ -230,16 +232,32 @@ export const getMyContentReports = createServerFn({method:'GET'}).handler(async(
  const u=await auth();
  return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
 });
-export const recordContentEngagement=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer']),id:z.string().uuid(),event:z.enum(['view','dwell']),seconds:z.number().int().min(0).max(3600).default(0)}).parse(v)).handler(async({data})=>{
- const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
-});
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
- const rows=await api('/rest/v1/hotboard_today?select=*&score=gt.0&order=score.desc&limit=100');
- const items=await Promise.all((rows as {content_type:string;id:string;slug:string;title:string;author_id:string;views:number;dwell_seconds:number;likes:number;comments:number;score:number}[]).map(async r=>({...r,author:await publicProfile(r.author_id)})));
+ const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+ const { data: rows, error } = await supabaseAdmin.from('hotboard_today').select('*').gt('score',0).order('score',{ascending:false}).limit(100);
+ if(error) throw new Error('Community Rankings Could Not Be Loaded.');
+ const ranked = (rows ?? [])
+  .filter((row) => row.id && row.content_type && row.slug && row.title)
+  .map((row) => ({
+   ...row,
+   id: row.id!,
+   content_type: row.content_type as 'post'|'question'|'answer',
+   slug: row.slug!,
+   title: row.title!,
+   views: Number(row.views ?? 0),
+   dwell_seconds: Number(row.dwell_seconds ?? 0),
+   likes: Number(row.likes ?? 0),
+   comments: Number(row.comments ?? 0),
+   score: Number(row.score ?? 0),
+  }));
+ const items = await Promise.all(ranked.map(async ({author_id,...row})=>({...row,author:author_id?await publicProfile(author_id):null})));
  const totals=new Map<string,{author_id:string;score:number;items:number}>();
- for(const item of items){const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
- const profiles=await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row=>({profile:await publicProfile(row.author_id),score:row.score,items:row.items})));
- return {items:items.slice(0,10),profiles:profiles.filter(x=>x.profile)};
+ for(const item of ranked){if(!item.author_id)continue;const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
+ const profiles = await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row => {
+  const profile = await publicProfile(row.author_id);
+  return profile ? { profile, score: row.score, items: row.items } : null;
+ }));
+ return {items:items.slice(0,10),profiles:profiles.filter((entry): entry is NonNullable<typeof entry> => entry !== null)};
 });
 export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();const access=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(!access[0])return null;const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;

@@ -17,7 +17,7 @@ export function useFriendRelationships(enabled: boolean) {
   return relationships;
 }
 
-export function FriendAction({ targetId, relationship }: { targetId: string; relationship?: { status: Relationship; requestId: string } }) {
+export function FriendAction({ targetId, relationship }: { targetId: string; relationship?: { status: Relationship; requestId: string } | undefined }) {
   const { user } = useAccount();
   const send = useServerFn(sendFriendRequest);
   const answer = useServerFn(answerFriendRequest);

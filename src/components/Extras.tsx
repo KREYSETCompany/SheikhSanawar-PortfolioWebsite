@@ -59,7 +59,7 @@ export function Extras() {
           const metadata = (u.user_metadata ?? {}) as Record<string, unknown>;
           const username = row["username"] || (typeof metadata["preferred_username"] === "string" ? metadata["preferred_username"] : "");
           const metadataName = typeof metadata["full_name"] === "string" ? metadata["full_name"] : typeof metadata["name"] === "string" ? metadata["name"] : "";
-          const name = row["name"] || metadataName || username || (u.email ? u.email.split("@")[0] : "Your Account");
+          const name = row["name"] || metadataName || username || u.email?.split("@")[0] || "Your Account";
           localStorage.setItem("ss-active", u.id);
           localStorage.setItem("ss-seen-" + u.id, "1");
           setStep(0);

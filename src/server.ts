@@ -6,7 +6,7 @@ import { renderErrorPage } from "./lib/error-page";
 // Lists Public Profiles And Public Community Content For Search Engines.
 async function sitemap(origin: string): Promise<Response> {
   const base = (process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || "").replace(/\/+$/, "");
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "";
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_ANON_KEY"] || "";
   const headers = { apikey: key };
   const urls: { path: string; lastmod?: string }[] = [
     { path: "/" }, { path: "/about" }, { path: "/gallery" }, { path: "/blog" },
@@ -21,15 +21,15 @@ async function sitemap(origin: string): Promise<Response> {
     ]);
     if (postsResponse.ok) {
       const posts = await postsResponse.json() as { slug: string; updated_at?: string }[];
-      for (const post of posts) urls.push({ path: `/blog/${encodeURIComponent(post.slug)}`, lastmod: post.updated_at });
+      for (const post of posts) urls.push({ path: `/blog/${encodeURIComponent(post.slug)}`, ...(post.updated_at ? { lastmod: post.updated_at } : {}) });
     }
     if (questionsResponse.ok) {
       const questions = await questionsResponse.json() as { slug: string; updated_at?: string }[];
-      for (const question of questions) urls.push({ path: `/questions/${encodeURIComponent(question.slug)}`, lastmod: question.updated_at });
+      for (const question of questions) urls.push({ path: `/questions/${encodeURIComponent(question.slug)}`, ...(question.updated_at ? { lastmod: question.updated_at } : {}) });
     }
     if (profilesResponse.ok) {
       const profiles = await profilesResponse.json() as { username: string; updated_at?: string }[];
-      for (const profile of profiles) urls.push({ path: `/profile/${encodeURIComponent(profile.username)}`, lastmod: profile.updated_at });
+      for (const profile of profiles) urls.push({ path: `/profile/${encodeURIComponent(profile.username)}`, ...(profile.updated_at ? { lastmod: profile.updated_at } : {}) });
     }
   } catch (error) {
     console.error("Sitemap Content Could Not Be Fully Loaded.", error);

@@ -26,7 +26,7 @@ export function SeasonalEffects() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (seasonalEffects && season && !reduceMotion && !lowEffects) root.dataset.festival = season.id;
+    if (seasonalEffects && season && !reduceMotion && !lowEffects) root.dataset["festival"] = season.id;
     else root.removeAttribute("data-festival");
     return () => root.removeAttribute("data-festival");
   }, [season, seasonalEffects, reduceMotion, lowEffects]);

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/questions/$slug")({
   head: ({loaderData}) => {
     const q=loaderData;
     const description=q?.body.slice(0,300)||"A Community Question And Its Answers.";
-    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
+    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"url":`https://sheikhsanawar.lovable.app/questions/${q.slug}#answer-${a.id}`,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
     return {links:q?[{rel:"canonical",href:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[],meta:[
       {title:q? q.title+" — Questions And Answers":"Question — Sheikh Sanawar"},
       {name:"description",content:description},
@@ -41,9 +41,10 @@ function QuestionPage(){
  const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
  const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);
  const isOwnQuestion=!!user&&user.id===q.author_id;
- return <Page title="Community Question"><ContentEngagement type="question" id={q.id} />
+ return <Page title="Community Question">
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
+   <ContentEngagement type="question" id={q.id} />
    <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
@@ -52,7 +53,7 @@ function QuestionPage(){
   </article>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Answers</h2>
-   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/></article>)}</div>}
+   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article id={`answer-${a.id}`} key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/></article>)}</div>}
   </section>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Write An Answer</h2>
