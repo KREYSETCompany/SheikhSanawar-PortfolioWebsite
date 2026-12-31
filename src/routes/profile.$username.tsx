@@ -22,7 +22,7 @@ export const Route = createFileRoute("/profile/$username")({
     const title = loaderData ? `${loaderData.name} (@${loaderData.username}) — Sheikh Sanawar Community` : "Profile — Sheikh Sanawar";
     const description = loaderData?.bio?.trim().slice(0, 155) || (loaderData ? `View ${loaderData.name}'s Public Profile, Posts, And Community Activity.` : "Public Community Profile.");
     const canonical = loaderData ? `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}` : undefined;
-    const schema = loaderData ? { "@context": "https://schema.org", "@type": "ProfilePage", name: title, description, url: canonical, mainEntity: { "@type": "Person", name: loaderData.name, alternateName: loaderData.username, description, image: loaderData.avatarUrl || undefined } } : null;
+    const schema = loaderData ? { "@context": "https://schema.org", "@type": "ProfilePage", name: title, description, url: canonical, mainEntity: { "@type": "Person", name: loaderData.name, alternateName: loaderData.username, description } } : null;
     return {
       meta: [
         { title },
@@ -31,8 +31,7 @@ export const Route = createFileRoute("/profile/$username")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "profile" },
-        ...(loaderData?.avatarUrl ? [{ property: "og:image", content: loaderData.avatarUrl }] : []),
-        { name: "twitter:card", content: loaderData?.avatarUrl ? "summary_large_image" : "summary" },
+        { name: "twitter:card", content: "summary" },
       ],
       links: canonical ? [{ rel: "canonical", href: canonical }] : [],
       scripts: schema ? [{ type: "application/ld+json", children: JSON.stringify(schema).replace(/</g, "\\u003c") }] : [],
