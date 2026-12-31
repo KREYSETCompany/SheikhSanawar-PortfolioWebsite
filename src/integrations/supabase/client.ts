@@ -38,5 +38,6 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storageKey: `sb-aaoimpafsqdzndhnykud-auth-token-${getTabSessionId()}`,
     persistSession: true,
     autoRefreshToken: true,
+    experimental: { passkey: true },
   }
 });
