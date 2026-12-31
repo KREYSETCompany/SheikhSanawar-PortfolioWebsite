@@ -4,7 +4,7 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X, Flame, Music2 } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X, Flame } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,7 +14,7 @@ import { Intro } from "./Intro";
 import { DeveloperTheme } from "./DeveloperTheme";
 import { Ventraze } from "./Ventraze";
 
-const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/music", label: "Music" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
+const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 
 export function AccountBar() {
   return <>
@@ -27,7 +27,6 @@ export function AccountBar() {
 
 const pages = [
   { to: "/about", label: "About Me", icon: UserRound },
-  { to: "/music", label: "Music", icon: Music2 },
   { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/blog", label: "Blog", icon: BookOpen },
   { to: "/questions", label: "Q&A", icon: MessageCircleQuestion },
@@ -100,7 +99,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
-          {["/about", "/music", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/legal", "/help"].map((path) => {
+          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/legal", "/help"].map((path) => {
             const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
             return (
               <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">

@@ -114,7 +114,7 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
-        <SectionHead title="Legal Documentations" n="07" />
+        <SectionHead title="Terms, Policies And Guidelines" n="07" />
         <div className="mt-8">
           <div ref={legalCarousel} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Legal Documentation Carousel">
             {LEGAL.map((l, i) => {
@@ -124,7 +124,7 @@ function Index() {
                   <div>
                     <span className="grid h-12 w-12 place-items-center rounded-xl border border-glass-edge bg-muted/70"><Icon className="h-6 w-6" /></span>
                     <h3 className="mt-5 text-xl font-semibold">{l.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{l.summary}</p>
+                    
                   </div>
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">Read Document <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                 </Link>
