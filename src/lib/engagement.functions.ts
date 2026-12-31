@@ -15,11 +15,12 @@ export const recordPublicContentEngagement = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     if (data.event === "dwell" && data.seconds < 1) return { ok: true, skipped: true };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const table = data.type === "post" ? "blog_posts" : data.type === "question" ? "questions" : "question_answers";
-    let targetQuery = supabaseAdmin.from(table).select("id").eq("id", data.id);
-    if (data.type === "post") targetQuery = targetQuery.eq("status", "published");
-    const { data: target, error: targetError } = await targetQuery.maybeSingle();
-    if (targetError || !target) return { ok: false, skipped: true };
+    const targetResult = data.type === "post"
+      ? await supabaseAdmin.from("blog_posts").select("id").eq("id", data.id).eq("status", "published").maybeSingle()
+      : data.type === "question"
+        ? await supabaseAdmin.from("questions").select("id").eq("id", data.id).maybeSingle()
+        : await supabaseAdmin.from("question_answers").select("id").eq("id", data.id).maybeSingle();
+    if (targetResult.error || !targetResult.data) return { ok: false, skipped: true };
 
     const user = await auth().catch(() => null);
     const { error } = await supabaseAdmin.from("content_engagement").insert({
