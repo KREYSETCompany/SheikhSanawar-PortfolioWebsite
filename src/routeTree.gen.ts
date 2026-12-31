@@ -239,6 +239,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hotboard'
     | '/notifications'
+    | '/search'
     | '/settings'
     | '/stay-connected'
     | '/api/ventraze'
