@@ -9,11 +9,11 @@ export function DeveloperTheme(){
  const {data}=useQuery({queryKey:["developer-theme",user?.id],queryFn:()=>load(),enabled:!!user});
  useEffect(()=>{
   const root=document.documentElement;
-  root.dataset.kreysetPalette=data?.palette||"default";
-  root.dataset.kreysetWallpaper=data?.wallpaper||"default";
-  root.dataset.kreysetAnimations=data?.animations===false?"off":"on";
-  root.dataset.kreysetBackgroundAnimations=data?.background_animations===false?"off":"on";
-  return ()=>{delete root.dataset.kreysetPalette;delete root.dataset.kreysetWallpaper;delete root.dataset.kreysetAnimations;delete root.dataset.kreysetBackgroundAnimations;};
+  root.dataset["kreysetPalette"]=data?.palette||"default";
+  root.dataset["kreysetWallpaper"]=data?.wallpaper||"default";
+  root.dataset["kreysetAnimations"]=data?.animations===false?"off":"on";
+  root.dataset["kreysetBackgroundAnimations"]=data?.background_animations===false?"off":"on";
+  return ()=>{delete root.dataset["kreysetPalette"];delete root.dataset["kreysetWallpaper"];delete root.dataset["kreysetAnimations"];delete root.dataset["kreysetBackgroundAnimations"];};
  },[data]);
  return <style>{`
  :root[data-kreyset-palette="ocean"]{--primary:198 75% 38%;--ring:198 75% 38%}
