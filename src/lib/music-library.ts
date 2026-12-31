@@ -1,12 +1,12 @@
 /** Local Music Library: Files Stay In This Browser (IndexedDB) And Never Upload Or Sync. */
-export type LocalTrack = { id: string; name: string; type: string; size: number; blob: Blob };
-export const AUDIO_TYPES = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/ogg"] as const;
+export type LocalTrack = { id: string; name: string; caption?: string; type: string; size: number; blob: Blob };
+export const AUDIO_TYPES = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/ogg", "audio/mp4", "audio/aac", "audio/flac", "audio/x-m4a"] as const;
 export const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 
 export function checkAudioFile(f: { name: string; type: string; size: number }): string | null {
   const ext = f.name.toLowerCase().split(".").pop() ?? "";
-  const okType = (AUDIO_TYPES as readonly string[]).includes(f.type) || ["mp3", "wav", "ogg"].includes(ext);
-  if (!okType) return "Only MP3, WAV, And OGG Files Are Supported.";
+  const okType = (AUDIO_TYPES as readonly string[]).includes(f.type) || ["mp3", "wav", "ogg", "m4a", "aac", "flac"].includes(ext);
+  if (!okType) return "Choose An MP3, WAV, OGG, M4A, AAC, Or FLAC Audio File.";
   if (f.size > MAX_AUDIO_BYTES) return "This File Is Larger Than 20 MB.";
   if (f.size === 0) return "This File Is Empty.";
   return null;
@@ -15,7 +15,7 @@ export function checkAudioFile(f: { name: string; type: string; size: number }):
 const DB = "ss-music"; const STORE = "tracks";
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
+    const r = indexedDB.open(DB, 2);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id" });
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
