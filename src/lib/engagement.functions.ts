@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { auth } from "@/lib/community.server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const inputSchema = z.object({
   type: z.enum(["post", "question", "answer"]),
@@ -14,6 +13,7 @@ const inputSchema = z.object({
 export const recordPublicContentEngagement = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const user = await auth().catch(() => null);
     const table = data.type === "post" ? "blog_posts" : data.type === "question" ? "questions" : "question_answers";
     const admin = supabaseAdmin as any;
@@ -43,6 +43,7 @@ export const getPublicContentEngagementStats = createServerFn({ method: "GET" })
     id: z.string().uuid(),
   }).parse(value))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
     let views = 0;
     let dwellSeconds = 0;
