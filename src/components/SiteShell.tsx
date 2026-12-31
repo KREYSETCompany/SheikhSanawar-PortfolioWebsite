@@ -4,7 +4,7 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Flame, Images, Menu, MessageCircleQuestion, Scale, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Flame, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
@@ -15,7 +15,7 @@ import { Hotboard } from "./Hotboard";
 import { DeveloperTheme } from "./DeveloperTheme";
 import { Ventraze } from "./Ventraze";
 
-const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/hotboard", label: "Hotboard" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
+const footerLinks = [{ to: "/about", label: "About Me" },{ to: "/gallery", label: "Gallery" },{ to: "/stay-connected", label: "Stay Connected" },{ to: "/blog", label: "Blog" },{ to: "/questions", label: "Questions And Answers" },{ to: "/community", label: "Community" },{ to: "/help", label: "Help & Support" },{ to: "/legal", label: "Legal" }] as const;
 
 export function AccountBar() {
   return <>
@@ -30,7 +30,6 @@ const pages = [
   { to: "/about", label: "About Me", icon: UserRound },
   { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/blog", label: "Blog", icon: BookOpen },
-  { to: "/hotboard", label: "Hotboard", icon: Flame },
   { to: "/questions", label: "Q&A", icon: MessageCircleQuestion },
   { to: "/community", label: "Community", icon: Users },
   { to: "/stay-connected", label: "Stay Connected", icon: Send },
@@ -81,17 +80,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
         <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
-          <Link to="/" onClick={() => setMenu(false)} className="truncate font-serif text-2xl font-semibold tracking-tight">Sheikh Sanawar</Link>
-          <div className="flex shrink-0 items-center gap-2">
-            <Hotboard />
+          <Link to="/" onClick={() => setMenu(false)} className="truncate font-sans text-2xl font-semibold tracking-tight">Sheikh Sanawar</Link>
+          <div className="flex min-w-0 shrink-0 items-center gap-2">
             <HeaderProfile />
-            {<button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">
-              {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>}
+            <Link to="/hotboard" className="hidden rounded-full px-2 py-2 text-sm hover:bg-muted sm:inline-flex">Hotboard</Link>
+            <Link to="/blog" className="hidden rounded-full px-2 py-2 text-sm hover:bg-muted md:inline-flex">Blog</Link>
+            <Link to="/search" aria-label="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
         {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
-          {["/about", "/gallery", "/blog", "/hotboard", "/questions", "/community", "/stay-connected", "/help"].map((path) => {
+          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/help"].map((path) => {
             const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
             return (
               <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">
