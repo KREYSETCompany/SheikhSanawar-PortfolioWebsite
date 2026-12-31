@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { EmailCards } from "@/components/EmailCards";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
@@ -24,8 +24,6 @@ const catEmail: Record<(typeof cats)[number], string> = { WorkWithKREYSET: "Work
 
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
-import { EMAILS } from "@/lib/contact";
-const emails = EMAILS.map((label) => ({ label, address: label, error: false }));
 
 function StayConnected() {
   const [form, setForm] = useState({ category: "Inquiries" as (typeof cats)[number], name: "", email: "", message: "" });
