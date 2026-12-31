@@ -10,9 +10,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const now = new Date().toISOString();
         const [profiles, posts, questions] = await Promise.all([
-          supabaseAdmin.from("profiles").select("username,updated_at").not("username", "is", null).order("updated_at", { ascending: false }),
-          supabaseAdmin.from("blog_posts").select("slug,updated_at,published_at").eq("status", "published").not("published_at", "is", null).lte("published_at", now).order("published_at", { ascending: false }),
-          supabaseAdmin.from("questions").select("slug,updated_at").order("created_at", { ascending: false }),
+          supabaseAdmin.from("profiles").select("username,updated_at").not("username", "is", null).order("updated_at", { ascending: false }).range(0, 49999),
+          supabaseAdmin.from("blog_posts").select("slug,updated_at,published_at").eq("status", "published").not("published_at", "is", null).lte("published_at", now).order("published_at", { ascending: false }).range(0, 49999),
+          supabaseAdmin.from("questions").select("slug,updated_at").order("created_at", { ascending: false }).range(0, 49999),
         ]);
         const failure = profiles.error || posts.error || questions.error;
         if (failure) return new Response("Sitemap Temporarily Unavailable.", { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
