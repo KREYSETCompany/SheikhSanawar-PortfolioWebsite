@@ -23,13 +23,14 @@ export const Route = createFileRoute("/questions/$slug")({
     const q=loaderData;
     const description=q?.body.slice(0,300)||"A Community Question And Its Answers.";
     const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
-    return {meta:[
+    return {links:q?[{rel:"canonical",href:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[],meta:[
       {title:q? q.title+" — Questions And Answers":"Question — Sheikh Sanawar"},
       {name:"description",content:description},
-      {name:"robots",content:"index, follow, max-image-preview:large"},
+      {name:"robots",content:q?"index, follow, max-image-preview:large":"noindex"},
       {property:"og:title",content:q?.title||"Community Question"},
       {property:"og:description",content:description},
       {property:"og:type",content:"article"},
+      ...(q?[{property:"og:url",content:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[]),
     ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
   },
   component: QuestionPage,
