@@ -43,7 +43,7 @@ export const setLoginPin = createServerFn({ method: "POST" })
     pin: String(d.pin),
   }))
   .handler(async ({ data }) => {
-    if (!/^\\d{6}$/.test(data.pin)) throw new Error("Your Login PIN Must Contain Exactly 6 Digits.");
+    if (!/^\d{6}$/.test(data.pin)) throw new Error("Your Login PIN Must Contain Exactly 6 Digits.");
     if (!data.currentPassword) throw new Error("Enter Your Current Password To Confirm This Change.");
     const { auth } = await import("./community.server");
     const current = await auth();
@@ -64,7 +64,7 @@ export const setLoginPin = createServerFn({ method: "POST" })
 export const loginWithPin = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string; pin: string }) => ({ id: String(d.id).trim().slice(0, 200), pin: String(d.pin) }))
   .handler(async ({ data }) => {
-    if (!/^\\d{6}$/.test(data.pin)) throw new Error(PIN_FAIL);
+    if (!/^\d{6}$/.test(data.pin)) throw new Error(PIN_FAIL);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let userId: string | undefined;
     let email: string | undefined;
@@ -78,13 +78,13 @@ export const loginWithPin = createServerFn({ method: "POST" })
         if (batch.users.length < 1000) break;
       }
     } else {
-      const phone = data.id.replace(/[\\s-]/g, "");
-      if (/^\\+?[0-9]{7,15}$/.test(phone)) {
+      const phone = data.id.replace(/[\s-]/g, "");
+      if (/^\+?[0-9]{7,15}$/.test(phone)) {
         const { data: rows } = await supabaseAdmin.from("account_contacts").select("user_id").eq("phone", phone).limit(1);
         userId = rows?.[0]?.user_id;
       }
       if (!userId && /^[a-zA-Z0-9_]{3,40}$/.test(data.id)) {
-        const { data: rows } = await supabaseAdmin.from("profiles").select("id").ilike("username", data.id.replace(/_/g, "\\\\_")).limit(1);
+        const { data: rows } = await supabaseAdmin.from("profiles").select("id").ilike("username", data.id.replace(/_/g, "\\_")).limit(1);
         userId = rows?.[0]?.id;
       }
       if (userId) {
