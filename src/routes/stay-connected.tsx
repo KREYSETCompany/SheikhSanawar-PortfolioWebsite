@@ -24,7 +24,7 @@ const catEmail: Record<(typeof cats)[number], string> = { WorkWithKREYSET: "Work
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
 import { EMAILS } from "@/lib/contact";
-const emails = EMAILS.map((label) => ({ label, address: label.toLowerCase(), error: false }));
+const emails = EMAILS.map((label) => ({ label, address: label, error: false }));
 
 function StayConnected() {
   const [form, setForm] = useState({ category: "Inquiries" as (typeof cats)[number], name: "", email: "", message: "" });
@@ -54,8 +54,8 @@ function StayConnected() {
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
       <div className="relative mt-5">
        <div id="email-card-rail" className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]">
-        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[14.5rem] min-w-[min(78vw,17rem)] snap-start flex-col items-center justify-between rounded-[1.65rem] p-4 text-center sm:min-w-[17rem] sm:p-5">
-          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-full bg-white p-2 object-contain sm:h-20 sm:w-20 sm:p-2.5"/>
+        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[13.75rem] min-w-[min(75vw,16.25rem)] snap-start flex-col items-center justify-between rounded-[1.65rem] p-4 text-center sm:min-w-[16.25rem] sm:p-4">
+          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-16 w-16 shrink-0 rounded-full bg-white p-2 object-contain sm:h-[4.5rem] sm:w-[4.5rem] sm:p-2"/>
           <p data-preserve-case className="max-w-full break-all text-base font-semibold tracking-tight sm:text-lg">{e.address}</p>
           <a data-preserve-case href={`mailto:${e.address}`} className="email-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold">Visit Email <ArrowRight className="h-4 w-4"/></a>
         </article>; })}

@@ -122,8 +122,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MJL9VG6Z" />
-        <script dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});" }} />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NQTDCLCL" />
+        <script dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'}); gtag('js', new Date());" }} />
         <HeadContent />
       </head>
       <body>

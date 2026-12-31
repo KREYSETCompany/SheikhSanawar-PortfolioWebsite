@@ -7,6 +7,9 @@ describe("Website Settings", () => {
     expect(DEFAULT_PREFS.visuals).toBe("3d");
     expect(DEFAULT_PREFS.quality).toBe("4k");
     expect(DEFAULT_PREFS.motion).toBe("fade");
+    expect(DEFAULT_PREFS.deviceType).toBe("pc");
+    expect(sanitizePrefs({ deviceType: "tv" }).deviceType).toBe("tv");
+    expect(sanitizePrefs({ deviceType: "unknown" }).deviceType).toBe("pc");
   });
   it("starts with Verdana and 80% text size", () => {
     expect(DEFAULT_PREFS.font).toBe("verdana");

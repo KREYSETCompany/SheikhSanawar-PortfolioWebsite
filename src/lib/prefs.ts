@@ -28,12 +28,14 @@ export const MOTION = [
 ] as const;
 export type Quality = (typeof QUALITY)[number]["id"];
 export type Motion = (typeof MOTION)[number]["id"];
+export type DeviceType = "pc" | "laptop" | "tablet" | "tv" | "mobile";
 
 export type Prefs = {
   theme: "light" | "dark" | "system";
   visuals: "2d" | "3d";
   quality: Quality;
   motion: Motion;
+  deviceType: DeviceType;
   font: FontChoice;
   language: "en";
   textSize: number;
@@ -56,7 +58,7 @@ export const TEXT_MIN = 64;
 export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
-  theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
+  theme: "dark", visuals: "3d", quality: "4k", motion: "fade", deviceType: "pc", font: "verdana", language: "en",
   textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, soundEffects: false, soundProfile: "rain", seasonalEffects: true, nav: "sidebar",
   customPaletteEnabled: false, customBackground: "#111111", customAccent: "#ffffff", customText: "#ffffff",
 };
@@ -74,6 +76,7 @@ export function sanitizePrefs(raw: unknown): Prefs {
     visuals: pick(s.visuals, ["2d", "3d"] as const, d.visuals),
     quality: s.quality === "hd" ? "1080p" : s.quality === "saver" ? "360p" : pick(s.quality, QUALITY.map((q) => q.id), d.quality),
     motion: pick(s.motion, MOTION.map((m) => m.id), d.motion),
+    deviceType: pick(s.deviceType, ["pc", "laptop", "tablet", "tv", "mobile"] as const, d.deviceType),
     font: pick(s.font, FONT_IDS, d.font),
     language: "en",
     textSize: size,
