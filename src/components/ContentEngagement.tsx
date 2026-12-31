@@ -1,34 +1,75 @@
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { recordContentEngagement } from "@/lib/community.functions";
-import { useAccount } from "@/lib/account";
+import { recordPublicContentEngagement } from "@/lib/engagement.functions";
 
-export function ContentEngagement({type,id}:{type:"post"|"question"|"answer";id:string}) {
- const {user}=useAccount();
- const record=useServerFn(recordContentEngagement);
- useEffect(()=>{
-  if(!user)return;
-  let activeSince=Date.now();
-  let seconds=0;
-  let finished=false;
-  const flush=()=> {
-   if(finished)return;
-   finished=true;
-   if(document.visibilityState==="visible")seconds+=Math.floor((Date.now()-activeSince)/1000);
-   if(seconds>0)void record({data:{type,id,event:"dwell",seconds:Math.min(seconds,3600)}}).catch(()=>{});
-  };
-  void record({data:{type,id,event:"view",seconds:0}}).catch(()=>{});
-  const onVisibility=()=>{
-   if(document.visibilityState==="hidden"){seconds+=Math.floor((Date.now()-activeSince)/1000);}
-   else activeSince=Date.now();
-  };
-  document.addEventListener("visibilitychange",onVisibility);
-  window.addEventListener("pagehide",flush);
-  return ()=>{
-   document.removeEventListener("visibilitychange",onVisibility);
-   window.removeEventListener("pagehide",flush);
-   flush();
-  };
- },[user?.id,id,type,record]);
- return null;
+function getSessionId() {
+  const key = "ss-engagement-session";
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing) return existing;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(key, id);
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+export function ContentEngagement({ type, id }: { type: "post" | "question" | "answer"; id: string }) {
+  const record = useServerFn(recordPublicContentEngagement);
+  useEffect(() => {
+    const sessionId = getSessionId();
+    let activeSince: number | null = document.visibilityState === "visible" ? Date.now() : null;
+    let pendingSeconds = 0;
+    let sending = false;
+
+    const sendDwell = async () => {
+      if (sending || pendingSeconds <= 0) return;
+      sending = true;
+      const seconds = Math.min(30, pendingSeconds);
+      pendingSeconds -= seconds;
+      try {
+        await record({ data: { type, id, sessionId, event: "dwell", seconds } });
+      } catch {
+        pendingSeconds = Math.min(60, pendingSeconds + seconds);
+      } finally {
+        sending = false;
+      }
+    };
+
+    void record({ data: { type, id, sessionId, event: "view", seconds: 0 } }).catch(() => {});
+    const accrue = () => {
+      if (activeSince !== null) {
+        pendingSeconds += Math.max(0, Math.floor((Date.now() - activeSince) / 1000));
+        activeSince = Date.now();
+      }
+    };
+    const interval = window.setInterval(() => {
+      accrue();
+      if (pendingSeconds >= 15) void sendDwell();
+    }, 15000);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        accrue();
+        activeSince = null;
+        void sendDwell();
+      } else {
+        activeSince = Date.now();
+      }
+    };
+    const onPageHide = () => {
+      accrue();
+      void sendDwell();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      accrue();
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      void sendDwell();
+    };
+  }, [id, type, record]);
+  return null;
 }
