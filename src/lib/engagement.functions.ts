@@ -44,13 +44,15 @@ export const getPublicContentEngagementStats = createServerFn({ method: "GET" })
   }).parse(value))
   .handler(async ({ data }) => {
     const admin = supabaseAdmin as any;
-    const { data: stats, error } = await admin
-      .from("content_engagement_totals")
-      .select("views,dwell_seconds")
+    const { data: events, error } = await admin
+      .from("content_engagement")
+      .select("event_type,dwell_seconds")
       .eq("content_type", data.type)
-      .eq("content_id", data.id)
-      .maybeSingle();
+      .eq("content_id", data.id);
     if (error) return { views: 0, dwellSeconds: 0 };
-    const row = stats as unknown as { views?: number; dwell_seconds?: number } | null;
-    return { views: Number(row?.views ?? 0), dwellSeconds: Number(row?.dwell_seconds ?? 0) };
+    const rows = (events ?? []) as { event_type: string; dwell_seconds: number }[];
+    return {
+      views: rows.filter((event) => event.event_type === "view").length,
+      dwellSeconds: rows.filter((event) => event.event_type === "dwell").reduce((total, event) => total + Number(event.dwell_seconds || 0), 0),
+    };
   });
