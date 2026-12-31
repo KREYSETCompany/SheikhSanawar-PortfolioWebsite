@@ -2,7 +2,7 @@ import { VersionPanel } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, type ReactNode, type MouseEvent } from "react";
+import { type ReactNode, type MouseEvent } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
@@ -70,7 +70,6 @@ function SettingsPage() {
   const version = useVersion();
   const s = useSettings();
   const m = useMusic();
-  const clicks = useRef<number[]>([]);
   const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {
     if (!s.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -86,15 +85,6 @@ function SettingsPage() {
       animation.onfinish = () => overlay.remove();
     }
     s.set({ theme });
-  };
-  const onFonts = () => {
-    const now = Date.now();
-    clicks.current = [...clicks.current.filter((t) => now - t < 2000), now];
-    if (clicks.current.length >= 3) {
-      const enabled = !s.capitalised;
-      s.set({ capitalised: enabled });
-      clicks.current = [];
-    }
   };
   const fill = ((s.textSize - TEXT_MIN) / (TEXT_MAX - TEXT_MIN)) * 100;
 
@@ -128,9 +118,21 @@ function SettingsPage() {
       </div>
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
-          <button key={f} onClick={() => { s.set({ font: f }); onFonts(); }} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
+          <button key={f} onClick={() => s.set({ font: f })} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
             className={`btn-3d rounded-full px-6 py-2 text-lg ${s.font === f ? "bg-muted" : ""}`}>{FONT_LABELS[f]}</button>
         ))}
+      </div>
+      <div className="mt-8 rounded-2xl border border-glass-edge bg-card/60 p-5">
+        <h3 className="text-lg font-semibold">Writing Case</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Choose How Website Text Is Capitalised. This Setting Is Saved On This Device.</p>
+        <div className="mt-3">
+          <Toggle
+            label="Capitalise Every Word"
+            checked={s.capitalised}
+            onChange={(enabled) => s.set({ capitalised: enabled })}
+            note="When Enabled, Each Word Starts With A Capital Letter. Turn It Off For Normal Writing Case."
+          />
+        </div>
       </div>
       {version.isLatest && <LanguagePicker />}
       <VersionPanel />
