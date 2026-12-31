@@ -22,7 +22,7 @@ export const Route = createFileRoute("/questions/$slug")({
   head: ({loaderData}) => {
     const q=loaderData;
     const description=q?.body.slice(0,300)||"A Community Question And Its Answers.";
-    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
+    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"url":`https://sheikhsanawar.lovable.app/questions/${q.slug}#answer-${a.id}`,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
     return {meta:[
       {title:q? q.title+" — Questions And Answers":"Question — Sheikh Sanawar"},
       {name:"description",content:description},
