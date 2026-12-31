@@ -76,7 +76,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
-      <div className="border-t-2 border-ink bg-background p-3">
+      <div className="ventraze-composer border-t-2 border-ink bg-background p-3">
         <PromptInput onSubmit={({ text }) => send(text)} className="field overflow-hidden">
           <PromptInputTextarea placeholder="Message Ventraze - AI!" maxLength={4000} className="text-base" />
           <PromptInputFooter className="justify-end">
@@ -131,9 +131,9 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
   const history = threads.filter((t) => t.messages.length > 0 && t.title.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className={`fixed inset-0 z-[60] flex flex-col bg-background ${full ? "" : "sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(42rem,calc(100vh-2rem))] sm:w-[26rem] sm:rounded-3xl sm:card-ink sm:overflow-hidden"}`}
+    <div className={`ventraze-shell fixed inset-0 z-[60] flex flex-col bg-background ${full ? "" : "sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(42rem,calc(100vh-2rem))] sm:w-[26rem] sm:rounded-3xl sm:card-ink sm:overflow-hidden"}`}
       role="dialog" aria-label="Ventraze - AI!">
-      <div className="header-bar flex h-[3.6rem] shrink-0 items-center gap-3 px-4">
+      <div className="ventraze-header header-bar flex h-[3.6rem] shrink-0 items-center gap-3 px-4">
         <img src={mark} alt="" className="h-8 w-8 dark:invert" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-lg font-bold leading-tight">Ventraze - AI!</p>
