@@ -59,7 +59,7 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      intersecting = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+      intersecting = entry.isIntersecting && entry.intersectionRatio >= 0.01;
       if (intersecting && !hasRecordedView) {
         hasRecordedView = true;
         setHasViewed(true);
@@ -67,9 +67,9 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
       }
       if (intersecting) resume();
       else pause();
-    }, { threshold: [0, 0.25] });
+    }, { threshold: [0, 0.01] });
 
-    observer.observe(target);
+    observer.observe(target.parentElement || target);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", flush);
     return () => {
