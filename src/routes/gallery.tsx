@@ -89,7 +89,7 @@ function Gallery() {
           <div className="gallery-stack mx-auto w-[min(100%,28rem)]" aria-label="Layered Photo Carousel">
             {items.slice(activeSlide, activeSlide + 4).reverse().map((it, depth) => {
               const realIndex = activeSlide + (3 - depth);
-              return <button key={it.id} type="button" data-depth={3-depth} onClick={() => depth === 3 ? setOpen(activeSlide) : setActiveSlide(Math.min(items.length-1, realIndex))} aria-label={depth === 3 ? `Open ${it.title}` : `Bring ${it.title} Forward`} className="gallery-stack-card bg-muted shadow-2xl">
+              return <button key={it.id} type="button" data-depth={Math.max(0, items.slice(activeSlide, activeSlide + 4).length - 1 - depth)} onClick={() => depth === items.slice(activeSlide, activeSlide + 4).length - 1 ? setOpen(activeSlide) : setActiveSlide(Math.min(items.length-1, realIndex))} aria-label={depth === 3 ? `Open ${it.title}` : `Bring ${it.title} Forward`} className="gallery-stack-card bg-muted shadow-2xl">
                 <img src={it.image_url} alt={it.title} loading={depth===3?"eager":"lazy"} className="h-full w-full object-cover" draggable={false}/>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-5 pt-16 text-left text-lg font-semibold text-white">{it.title}</span>
               </button>;
