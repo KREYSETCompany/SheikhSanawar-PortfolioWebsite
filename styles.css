@@ -519,5 +519,3 @@ html[data-custom-palette="on"] :is(.btn-solid, .btn-3d[aria-pressed="true"], .so
 
 /* Clear Liquid Glass: The Color Comes Only From What Is Behind It */
 html:not(.flat):not(.hc) :is(.glass-panel, .card-line, [role="dialog"]) { background: color-mix(in oklab, var(--background) 45%, transparent); backdrop-filter: blur(18px) saturate(1.8); -webkit-backdrop-filter: blur(18px) saturate(1.8); }
-
-
