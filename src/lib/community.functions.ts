@@ -230,9 +230,6 @@ export const getMyContentReports = createServerFn({method:'GET'}).handler(async(
  const u=await auth();
  return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
 });
-export const recordContentEngagement=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({type:z.enum(['post','question','answer']),id:z.string().uuid(),event:z.enum(['view','dwell']),seconds:z.number().int().min(0).max(3600).default(0)}).parse(v)).handler(async({data})=>{
- const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
-});
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
  const { data: rows, error } = await supabaseAdmin.from('hotboard_today').select('*').gt('score',0).order('score',{ascending:false}).limit(100);
