@@ -85,6 +85,12 @@ export type Database = {
         }
         Relationships: []
       }
+      account_login_pins: {
+        Row: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts: number; locked_until: string | null; updated_at: string }
+        Insert: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
+        Update: { user_id?: string; pin_salt?: string; pin_hash?: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
+        Relationships: []
+      }
       account_contacts: {
         Row: {
           created_at: string
@@ -969,6 +975,7 @@ export type Database = {
         Returns: boolean
       }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
+      increment_account_login_pin_failures: { Args: { p_user_id: string }; Returns: undefined }
       profile_badge: { Args: { profile_id: string }; Returns: string }
       respond_to_call: {
         Args: { p_action: string; p_answer?: Json; p_call_id: string }
