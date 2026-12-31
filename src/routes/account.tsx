@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
+import { setLoginPin } from '@/lib/login.functions';
 import { useAccount } from '@/lib/account';
 import { getDeveloperAccess, getFullProfile, getProfile, recordAccountSecurityEvent, saveProfile } from '@/lib/community.functions';
 import { getAccountContact, getAdminAccess, saveAccountContact } from '@/lib/friends.functions';
@@ -130,6 +131,8 @@ function AccountPage() {
             <TabsContent value="security" className="mt-5 space-y-5">
               <EmailEditor email={user.email ?? ''} />
               <PasswordEditor />
+              <LoginPinEditor />
+              <PasskeyEditor />
             </TabsContent>
             <TabsContent value="audio" className="mt-5 space-y-5">
               <section className="glass-panel rounded-2xl p-5 sm:p-7">
@@ -264,6 +267,102 @@ function EmailEditor({ email }: { email: string }) {
       <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Update Email'}</Button>
       {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
     </form>
+  );
+}
+
+function LoginPinEditor() {
+  const savePin = useServerFn(setLoginPin);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [pin, setPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!/^\\d{6}$/.test(pin)) { setMessage('Your Login PIN Must Contain Exactly 6 Digits.'); return; }
+    if (pin !== confirmPin) { setMessage('The PIN Entries Do Not Match.'); return; }
+    setBusy(true);
+    setMessage('');
+    try {
+      await savePin({ data: { currentPassword, pin } });
+      setMessage('Your Login PIN Has Been Saved. You Can Now Use It On The Sign-In Screen.');
+      setCurrentPassword('');
+      setPin('');
+      setConfirmPin('');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Your Login PIN Could Not Be Saved.');
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7" onSubmit={(event) => void submit(event)}>
+      <h2 className="flex items-center gap-3 text-xl font-semibold"><KeyRound className="h-5 w-5" />Login PIN</h2>
+      <p className="text-sm text-muted-foreground">Create Or Change Your Independent 6-Digit Login PIN. Your Current Password Is Required To Confirm The Change.</p>
+      <label className="block space-y-2"><span className="text-sm font-medium">Current Password</span><input aria-label="Current Password For PIN" type="password" autoComplete="current-password" className="field w-full px-4 py-3" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">New 6-Digit PIN</span><input aria-label="New 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" className="field w-full px-4 py-3 tracking-[0.4em]" value={pin} onChange={(event) => setPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Confirm 6-Digit PIN</span><input aria-label="Confirm 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" className="field w-full px-4 py-3 tracking-[0.4em]" value={confirmPin} onChange={(event) => setConfirmPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required /></label>
+      <p className="text-xs text-muted-foreground">For Security, Five Incorrect PIN Attempts Temporarily Lock PIN Sign-In For 30 Minutes. A PIN Is Less Secure Than A Passkey Or Strong Password.</p>
+      <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save Or Change Login PIN'}</Button>
+      {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
+    </form>
+  );
+}
+
+function PasskeyEditor() {
+  const [passkeys, setPasskeys] = useState<Array<{id:string;friendly_name?:string;created_at:string;last_used_at?:string}>>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function refresh() {
+    const { data, error } = await supabase.auth.passkey.list();
+    if (error) throw error;
+    setPasskeys((data ?? []) as typeof passkeys);
+  }
+
+  useEffect(() => { void refresh().catch((error) => setMessage(error instanceof Error ? error.message : 'Passkeys Could Not Be Loaded.')); }, []);
+
+  async function addPasskey() {
+    setBusy(true); setMessage('');
+    try {
+      if (!window.isSecureContext || !('PublicKeyCredential' in window)) throw new Error('Passkeys Require HTTPS And A Supported Browser.');
+      const { data, error } = await supabase.auth.registerPasskey();
+      if (error) throw error;
+      setMessage(data?.friendly_name ? `${data.friendly_name} Passkey Added.` : 'Passkey Added Successfully.');
+      await refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Passkey Registration Could Not Be Completed.');
+    } finally { setBusy(false); }
+  }
+
+  async function removePasskey(id:string) {
+    setBusy(true); setMessage('');
+    try {
+      const { error } = await supabase.auth.passkey.delete({ passkeyId:id });
+      if (error) throw error;
+      await refresh();
+      setMessage('Passkey Removed.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Passkey Could Not Be Removed.');
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7">
+      <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5" />Passkeys And Biometrics</h2>
+      <p className="text-sm text-muted-foreground">Add A Passkey To Sign In With Your Device's Available Biometrics, Windows Hello, Or A Security Key. Your Device Controls Which Verification Methods Are Available.</p>
+      <Button type="button" onClick={() => void addPasskey()} disabled={busy}>{busy ? 'Please Wait...' : 'Add A Passkey'}</Button>
+      <div className="space-y-2">
+        {passkeys.map((passkey) => (
+          <div key={passkey.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
+            <div><p className="font-medium">{passkey.friendly_name || 'Passkey'}</p><p className="text-xs text-muted-foreground">Added {new Date(passkey.created_at).toLocaleDateString()}</p></div>
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void removePasskey(passkey.id)}>Remove</Button>
+          </div>
+        ))}
+        {!passkeys.length && <p className="text-sm text-muted-foreground">No Passkeys Registered Yet.</p>}
+      </div>
+      {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
+    </section>
   );
 }
 
