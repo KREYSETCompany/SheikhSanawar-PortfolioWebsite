@@ -99,7 +99,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
-          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/help"].map((path) => {
+          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/legal", "/help"].map((path) => {
             const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
             return (
               <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">
