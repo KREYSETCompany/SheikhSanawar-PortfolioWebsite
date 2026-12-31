@@ -177,6 +177,7 @@ export interface FileRoutesByTo {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -201,6 +202,7 @@ export interface FileRoutesById {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -236,7 +238,6 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/profile/$username'
-    | '/hotboard'
     | '/questions/$slug'
     | '/questions/'
     | '/blog/'
@@ -251,6 +252,7 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
@@ -274,6 +276,7 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+    | '/hotboard'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
