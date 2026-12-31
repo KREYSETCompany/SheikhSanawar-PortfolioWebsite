@@ -4,7 +4,7 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, ChartNoAxesColumnIncreasing, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { Bell, BookOpen, ChartNoAxesColumnIncreasing, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X, Flame } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
@@ -94,7 +94,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 shrink-0 items-center gap-2">
             <HeaderProfile />
             <Link to="/search" aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
-            <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChartNoAxesColumnIncreasing className="h-5 w-5" /></Link>
+            <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Flame className="hotboard-fire h-5 w-5" /></Link>
             <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
