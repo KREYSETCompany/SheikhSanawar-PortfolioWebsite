@@ -280,7 +280,7 @@ function LoginPinEditor() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!/^\\d{6}$/.test(pin)) { setMessage('Your Login PIN Must Contain Exactly 6 Digits.'); return; }
+    if (!/^\d{6}$/.test(pin)) { setMessage('Your Login PIN Must Contain Exactly 6 Digits.'); return; }
     if (pin !== confirmPin) { setMessage('The PIN Entries Do Not Match.'); return; }
     setBusy(true);
     setMessage('');
@@ -300,8 +300,8 @@ function LoginPinEditor() {
       <h2 className="flex items-center gap-3 text-xl font-semibold"><KeyRound className="h-5 w-5" />Login PIN</h2>
       <p className="text-sm text-muted-foreground">Create Or Change Your Independent 6-Digit Login PIN. Your Current Password Is Required To Confirm The Change.</p>
       <label className="block space-y-2"><span className="text-sm font-medium">Current Password</span><input aria-label="Current Password For PIN" type="password" autoComplete="current-password" className="field w-full px-4 py-3" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
-      <label className="block space-y-2"><span className="text-sm font-medium">New 6-Digit PIN</span><input aria-label="New 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" className="field w-full px-4 py-3 tracking-[0.4em]" value={pin} onChange={(event) => setPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required /></label>
-      <label className="block space-y-2"><span className="text-sm font-medium">Confirm 6-Digit PIN</span><input aria-label="Confirm 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="new-password" className="field w-full px-4 py-3 tracking-[0.4em]" value={confirmPin} onChange={(event) => setConfirmPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">New 6-Digit PIN</span><input aria-label="New 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" className="field w-full px-4 py-3 tracking-[0.4em]" value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))} required /></label>
+      <label className="block space-y-2"><span className="text-sm font-medium">Confirm 6-Digit PIN</span><input aria-label="Confirm 6-Digit PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" className="field w-full px-4 py-3 tracking-[0.4em]" value={confirmPin} onChange={(event) => setConfirmPin(event.target.value.replace(/\D/g, '').slice(0, 6))} required /></label>
       <p className="text-xs text-muted-foreground">For Security, Five Incorrect PIN Attempts Temporarily Lock PIN Sign-In For 30 Minutes. A PIN Is Less Secure Than A Passkey Or Strong Password.</p>
       <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save Or Change Login PIN'}</Button>
       {message && <p role="status" aria-live="polite" className="text-sm">{message}</p>}
