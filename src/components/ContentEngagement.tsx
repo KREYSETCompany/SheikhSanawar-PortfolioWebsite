@@ -45,7 +45,7 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
       window.removeEventListener("pagehide", flush);
       flush();
     };
-  }, [id, type, record]);
+  }, [id, type, record, cache]);
 
   return <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
     {(data?.views ?? 0).toLocaleString()} Views · {Math.round((data?.dwellSeconds ?? 0) / 60).toLocaleString()} Min Total Time Spent
