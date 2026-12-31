@@ -30,7 +30,7 @@ export const Route = createFileRoute("/questions/$slug")({
       {property:"og:title",content:q?.title||"Community Question"},
       {property:"og:description",content:description},
       {property:"og:type",content:"article"},
-    ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
+    ],links:q?[{rel:"canonical",href:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
   },
   component: QuestionPage,
   notFoundComponent:()=> <Page title="Question Not Found"><p className="mt-6">This Question Does Not Exist.</p><Link to="/questions" className="btn-solid mt-5 inline-flex rounded-2xl px-5 py-3">Back To Questions</Link></Page>,
@@ -51,7 +51,7 @@ function QuestionPage(){
   </article>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Answers</h2>
-   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/></article>)}</div>}
+   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article id={`answer-${a.id}`} key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/></article>)}</div>}
   </section>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Write An Answer</h2>
