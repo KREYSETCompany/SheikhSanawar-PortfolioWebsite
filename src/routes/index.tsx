@@ -10,7 +10,6 @@ import { LEGAL } from "@/lib/legal";
 import { PinnedProfiles } from "@/components/PinnedProfiles";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { EmailCards } from "@/components/EmailCards";
-import { EmailCards } from "@/components/EmailCards";
 
 export const Route = createFileRoute("/")({
   head: () => ({
