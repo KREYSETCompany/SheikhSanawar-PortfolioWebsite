@@ -779,12 +779,18 @@ html.rm body::before { animation: none !important; }
 .hotboard-fire::after { animation-delay:.55s; transform:translate(8px,4px); }
 @keyframes hot-fire-flicker { 0%{transform:rotate(-7deg) scale(.94);filter:drop-shadow(0 0 4px #ff6b16)} 100%{transform:rotate(7deg) scale(1.1);filter:drop-shadow(0 0 10px #ff6b16) drop-shadow(0 0 18px #ff2e00)} }
 @keyframes hot-spark { 0%{opacity:0;translate:0 8px;scale:.4} 20%{opacity:1} 100%{opacity:0;translate:12px -22px;scale:1.2} }
-.gallery-stack { position:relative; min-height:clamp(26rem,70vw,42rem); isolation:isolate; }
+.gallery-stack { position:relative; min-height:clamp(26rem,70vw,42rem); isolation:isolate; overflow:visible; }
 .gallery-stack-card { position:absolute; inset:0; overflow:hidden; border-radius:2rem; transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s ease,opacity .65s ease; }
-.gallery-stack-card[data-depth="0"] { z-index:5; transform:translateY(0) scale(1); filter:none; opacity:1; }
-.gallery-stack-card[data-depth="1"] { z-index:4; transform:translateY(18px) scale(.96); filter:blur(2px) brightness(.72); opacity:.9; }
-.gallery-stack-card[data-depth="2"] { z-index:3; transform:translateY(34px) scale(.92); filter:blur(4px) brightness(.52); opacity:.8; }
-.gallery-stack-card[data-depth="3"] { z-index:2; transform:translateY(48px) scale(.88); filter:blur(6px) brightness(.4); opacity:.65; }
+.gallery-stack-side { z-index:2; width:100%; opacity:.72; filter:blur(3px) brightness(.58); }
+.gallery-stack-side[data-position="left"] { transform:translateX(-25%) scale(.82); }
+.gallery-stack-side[data-position="right"] { transform:translateX(25%) scale(.82); }
+.gallery-stack-active { z-index:5; width:100%; transform:translateX(0) scale(1); filter:none; opacity:1; }
+@media (max-width:640px) {
+  .gallery-stack { min-height:clamp(25rem,112vw,38rem); }
+  .gallery-stack-side { width:100%; filter:blur(3px) brightness(.5); opacity:.65; }
+  .gallery-stack-side[data-position="left"] { transform:translateX(-20%) scale(.82); }
+  .gallery-stack-side[data-position="right"] { transform:translateX(20%) scale(.82); }
+}
 @media (prefers-reduced-motion:reduce) { .hotboard-fire,.hotboard-fire::before,.hotboard-fire::after { animation:none!important } .gallery-stack-card { transition:none!important } }
 
 /* Device-Type Layout Profiles — User Selectable In Website Settings */
