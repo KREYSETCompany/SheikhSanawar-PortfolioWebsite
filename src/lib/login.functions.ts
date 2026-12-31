@@ -102,11 +102,7 @@ export const loginWithPin = createServerFn({ method: "POST" })
     const expected = Buffer.from(record.pin_hash, "hex");
     const valid = actual.length === expected.length && timingSafeEqual(actual, expected);
     if (!valid) {
-      const failures = (record.failed_attempts ?? 0) + 1;
-      await supabaseAdmin.from("account_login_pins").update({
-        failed_attempts: Math.min(failures, 5),
-        locked_until: failures >= 5 ? new Date(now + 30 * 60 * 1000).toISOString() : null
-      }).eq("user_id", userId);
+      await supabaseAdmin.rpc("increment_account_login_pin_failures", { p_user_id: userId });
       throw new Error(PIN_FAIL);
     }
     await supabaseAdmin.from("account_login_pins").update({ failed_attempts: 0, locked_until: null }).eq("user_id", userId);
