@@ -748,8 +748,10 @@ html.rm body::before { animation: none !important; }
 
 /* Minimal Portfolio Hero */
 .portfolio-hero-simple {
-  background: linear-gradient(180deg, #0b0c0f 0%, #121318 52%, #0b0c0f 100%);
+  background: #fff;
+  color: #000;
 }
+.dark .portfolio-hero-simple { background: #000; color: #fff; }
 .portfolio-hero-simple__shade {
   position: absolute;
   top: 36%;
@@ -758,11 +760,11 @@ html.rm body::before { animation: none !important; }
   height: 5rem;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 4%) 38%, transparent 72%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--foreground) 12%, transparent) 0%, color-mix(in srgb, var(--foreground) 4%, transparent) 38%, transparent 72%);
   filter: blur(24px);
 }
 .portfolio-hero-simple__lightline {
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 68%), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 68%, transparent), transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-hero-simple * { animation: none !important; transition: none !important; }

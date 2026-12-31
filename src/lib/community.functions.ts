@@ -7,6 +7,20 @@ import { api, auth, publicProfile, signed, type Profile } from './community.serv
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
 export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
+async function signedPublicMedia(path: string, ownerId: string): Promise<string | undefined> {
+ if(!ownedPath(path,ownerId))return undefined;
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data,error}=await supabaseAdmin.storage.from('blog-media').createSignedUrl(path,3600);
+ if(error||!data?.signedUrl)return undefined;
+ return data.signedUrl;
+}
+async function apiAll<T>(path: string, token: string): Promise<T[]> {
+ const base=path.replace('limit=100','limit=1000');
+ const separator=base.includes('?')?'&':'?';
+ const rows:T[]=[];let offset=0;
+ while(true){const page=await api(`${base}${separator}offset=${offset}`,'GET',undefined,token) as T[];rows.push(...page);if(page.length<1000)break;offset+=1000;}
+ return rows;
+}
 export type AccountActivityEvent = {
  id: string;
  event_type: string;
@@ -21,8 +35,9 @@ export type AccountActivityEvent = {
 };
 export const getAccountActivity = createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
- const rows=await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
- return rows as AccountActivityEvent[];
+ const rows: AccountActivityEvent[]=[]; let offset=0; const pageSize=1000;
+ while(true){const page=await api(`/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&offset=${offset}&limit=${pageSize}`,'GET',undefined,u.token) as AccountActivityEvent[]; rows.push(...page); if(page.length<pageSize)break; offset+=pageSize;}
+ return rows;
 });
 export const recordAccountSession = createServerFn({method:'POST'})
  .inputValidator((v:unknown)=>z.object({device:z.string().min(1).max(80),operatingSystem:z.string().min(1).max(80),browser:z.string().min(1).max(80)}).parse(v))
@@ -94,11 +109,11 @@ export const addComment = createServerFn({method:'POST'}).inputValidator((v:unkn
  const u=await auth();await api('/rest/v1/post_comments','POST',{post_id:data.postId,user_id:u.id,body:data.body},u.token);return {ok:true};
 });
 export const deleteComment = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth(); await api(`/rest/v1/post_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};});
-export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{const u=await auth();const rows=await api('/rest/v1/account_audios?select=*&order=created_at', 'GET',undefined,u.token);const raw=u.user.user_metadata?.['audio_cover_paths'];const covers=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:{};return Promise.all(rows.map(async(r:{id:string;name:string;path:string})=>{const coverPath=covers[r.id];const cover_url=typeof coverPath==='string'&&ownedPath(coverPath,u.id)?await signed(coverPath,'blog-media',u.token).catch(()=>undefined):undefined;return {...r,url:await signed(r.path,'account-audio',u.token),cover_url};}));});
-export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({name:audioNameSchema,path:z.string().max(300)}).parse(v)).handler(async({data})=>{const u=await auth();if(!ownedPath(data.path,u.id))throw new Error('Invalid Audio File.');await api('/rest/v1/account_audios','POST',{...data,user_id:u.id},u.token);return {ok:true};});
-export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name},u.token);return {ok:true};});
+export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{const u=await auth();const rows=await api('/rest/v1/account_audios?select=*&order=created_at', 'GET',undefined,u.token);const raw=u.user.user_metadata?.['audio_cover_paths'];const covers=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:{};return Promise.all(rows.map(async(r:{id:string;name:string;caption?:string;path:string})=>{const coverPath=covers[r.id];const cover_url=typeof coverPath==='string'&&ownedPath(coverPath,u.id)?await signed(coverPath,'blog-media',u.token).catch(()=>undefined):undefined;return {...r,url:await signed(r.path,'account-audio',u.token),cover_url};}));});
+export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({name:audioNameSchema,caption:z.string().trim().max(500).default(''),path:z.string().max(300)}).parse(v)).handler(async({data})=>{const u=await auth();if(!ownedPath(data.path,u.id))throw new Error('Invalid Audio File.');await api('/rest/v1/account_audios','POST',{...data,user_id:u.id},u.token);return {ok:true};});
+export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema,caption:z.string().trim().max(500).optional()}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name,...(data.caption!==undefined?{caption:data.caption}:{})},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});
-export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media`);if(!rows[0])return [];return Promise.all((rows[0].media as Media[]).map(async m=>({...m,url:await signed(m.path)})));});
+export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media,author_id`);if(!rows[0])return [];const ownerId=rows[0].author_id as string;const media=await Promise.all(((rows[0].media??[]) as Media[]).map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));return media.flatMap(m=>m?[m]:[]);});
 export type Notice = { id: string; kind: 'like'|'comment'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'|'site_update'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const [rows,updates,reads]=await Promise.all([
  api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token),
@@ -111,14 +126,13 @@ export const getNotifications=createServerFn({method:'GET'}).handler(async():Pro
  return [...activity,...announcements].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,100);
 });
 export const markNotificationsRead=createServerFn({method:'POST'}).handler(async()=>{const u=await auth();await api(`/rest/v1/notifications?user_id=eq.${u.id}&read=eq.false`,'PATCH',{read:true},u.token);const [updates,reads]=await Promise.all([api('/rest/v1/site_updates?select=id','GET',undefined,u.token),api(`/rest/v1/site_update_reads?user_id=eq.${u.id}&select=update_id`,'GET',undefined,u.token)]);const seen=new Set((reads as {update_id:string}[]).map(r=>r.update_id));const missing=(updates as {id:string}[]).filter(r=>!seen.has(r.id)).map(r=>({update_id:r.id,user_id:u.id}));if(missing.length)await api('/rest/v1/site_update_reads','POST',missing,u.token);return {ok:true};});
-export type FullProfile = Profile & { posts: { id: string; slug: string; title: string; published_at: string }[] };
+export type FullProfile = Profile & { posts: { id: string; slug: string; title: string; excerpt?: string | null; body?: string | null; media?: Media[]; published_at: string }[] };
 export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({username:z.string().min(1).max(40).regex(/^[A-Za-z0-9_]+$/)}).parse(v)).handler(async({data}):Promise<FullProfile|null>=>{
  const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`);const row=rows[0];if(!row)return null;
  const profile=await publicProfile(row.id);if(!profile)return null;
- const [posts]=await Promise.all([
-  api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,category,tags,published_at,author_id,code,seo_title,seo_description&order=published_at.desc`) as Promise<FullProfile['posts']>,
- ]);
- return {...profile,posts};
+ const posts=await api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,media,published_at,author_id&order=published_at.desc`) as FullProfile['posts'];
+ const withMedia=await Promise.all(posts.map(async post=>{const media=await Promise.all((post.media??[]).filter(m=>m.type==='image').map(async m=>{const url=await signedPublicMedia(m.path,row.id);return url?{...m,url}:null;}));return {...post,media:media.flatMap(m=>m?[m]:[])};}));
+ return {...profile,posts:withMedia};
 });
 export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100');const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
 
@@ -162,11 +176,11 @@ export type ActivityItem = {id:string;type:'post'|'question'|'answer'|'comment';
 export const getMyActivity=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
  const [posts,questions,answers,comments,qnaComments]=await Promise.all([
-  api(`/rest/v1/blog_posts?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/questions?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/question_answers?author_id=eq.${u.id}&select=id,question_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/content_comments?user_id=eq.${u.id}&select=id,content_type,content_id,body,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+  apiAll(`/rest/v1/blog_posts?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/questions?author_id=eq.${u.id}&select=id,slug,title,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/question_answers?author_id=eq.${u.id}&select=id,question_id,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/post_comments?user_id=eq.${u.id}&select=id,post_id,body,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/content_comments?user_id=eq.${u.id}&select=id,content_type,content_id,body,created_at&order=created_at.desc&limit=100`,u.token)
  ]);
  const answerItems=await Promise.all((answers as {id:string;question_id:string;body:string;created_at:string}[]).map(async a=>{const q=await api(`/rest/v1/questions?id=eq.${a.question_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'answer' as const,title:q[0]?.title||'Answer',body:a.body,slug:q[0]?.slug,created_at:a.created_at,parent_id:a.question_id};}));
  const commentItems=await Promise.all((comments as {id:string;post_id:string;body:string;created_at:string}[]).map(async a=>{const p=await api(`/rest/v1/blog_posts?id=eq.${a.post_id}&select=slug,title&limit=1`,'GET',undefined,u.token);return {id:a.id,type:'comment' as const,title:p[0]?.title||'Comment',body:a.body,slug:p[0]?.slug,created_at:a.created_at,parent_id:a.post_id};}));
@@ -211,8 +225,8 @@ export type MyLikedContent = { id: string; type: 'post'|'question'|'answer'; tit
 export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():Promise<MyLikedContent[]>=>{
  const u=await auth();
  const [postLikes,otherLikes]=await Promise.all([
-  api(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token),
-  api(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token)
+  apiAll(`/rest/v1/post_likes?user_id=eq.${u.id}&select=post_id,created_at&order=created_at.desc&limit=100`,u.token),
+  apiAll(`/rest/v1/content_likes?user_id=eq.${u.id}&select=content_type,content_id,created_at&order=created_at.desc&limit=100`,u.token)
  ]);
  const posts=await Promise.all((postLikes as {post_id:string;created_at:string}[]).map(async like=>{
   const rows=await api(`/rest/v1/blog_posts?id=eq.${like.post_id}&select=id,title,slug&limit=1`,'GET',undefined,u.token);
@@ -232,7 +246,7 @@ export const getMyLikedContent = createServerFn({method:'GET'}).handler(async():
 export type MyContentReport = { id: string; content_type: 'post'|'question'|'answer'|'comment'; content_id: string; reason: string; status: 'open'|'reviewing'|'resolved'|'dismissed'; created_at: string };
 export const getMyContentReports = createServerFn({method:'GET'}).handler(async():Promise<MyContentReport[]>=>{
  const u=await auth();
- return api(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,'GET',undefined,u.token);
+ return apiAll(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,u.token);
 });
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

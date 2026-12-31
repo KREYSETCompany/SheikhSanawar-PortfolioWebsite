@@ -14,6 +14,7 @@ export function ActivityPanel() {
  const loadReports=useServerFn(getMyContentReports); const reportsQuery=useQuery({queryKey:["my-content-reports"],queryFn:()=>loadReports()});
  const loadLikes=useServerFn(getMyLikedContent); const likesQuery=useQuery({queryKey:["my-liked-content"],queryFn:()=>loadLikes()});
  const [section,setSection]=useState<"account"|"security"|"content">("account");
+ const [showAccountAll,setShowAccountAll]=useState(false),[showSecurityAll,setShowSecurityAll]=useState(false),[showContentAll,setShowContentAll]=useState(false),[showLikesAll,setShowLikesAll]=useState(false),[showReportsAll,setShowReportsAll]=useState(false);
  const securityTypes=["session_started","email_change_requested","password_changed","privacy_settings_changed"];
  const accountEvents=eventsQuery.data?.filter(event=>!securityTypes.includes(event.event_type))??[];
  const securityEvents=eventsQuery.data?.filter(event=>securityTypes.includes(event.event_type))??[];
@@ -37,7 +38,7 @@ export function ActivityPanel() {
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Account Events...</p>}
   {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Account Events Could Not Be Loaded.</p>}
   {!eventsQuery.isLoading&&!eventsQuery.error&&!accountEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Account Events Have Been Recorded Yet.</p>}
-  <div className="mt-4 space-y-3">{accountEvents.map((event)=>{
+  <div className="mt-4 space-y-3">{accountEvents.slice(0,showAccountAll?accountEvents.length:5).map((event)=>{
    const labels:Record<string,string>={account_created:"Account Created",email_confirmed:"Email Confirmed",phone_confirmed:"Phone Confirmed",post_published:"Post Published",post_liked:"Post Liked",comment_created:"Comment Published",friend_request_sent:"Friend Request Sent",friend_request_accepted:"Friend Request Accepted",session_started:"Signed In"};
    const place=[event.city,event.state,event.country].filter(Boolean).join(", ");
    const details=[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ");
@@ -50,6 +51,7 @@ export function ActivityPanel() {
     </div></div>
    </article>;
   })}</div>
+  {accountEvents.length>5&&<Button variant="outline" className="mt-4 w-full" onClick={()=>setShowAccountAll(v=>!v)}>{showAccountAll?"Show Less":"Show All"}</Button>}
  </section>
  <section hidden={section!=="security"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5"/>Security & Privacy</h2>
@@ -57,7 +59,8 @@ export function ActivityPanel() {
   {eventsQuery.isLoading&&<p className="mt-4 text-sm text-muted-foreground">Loading Security Events...</p>}
   {eventsQuery.error&&<p role="alert" className="mt-4 text-sm text-destructive">Security Events Could Not Be Loaded.</p>}
   {!eventsQuery.isLoading&&!eventsQuery.error&&!securityEvents.length&&<p className="mt-4 text-sm text-muted-foreground">No Sign-In Events Have Been Recorded Yet.</p>}
-  <div className="mt-4 space-y-3">{securityEvents.map(event=><article key={event.id} className="card-line rounded-xl p-4"><p className="font-semibold">{({session_started:"Signed In",email_change_requested:"Email Change Requested",password_changed:"Password Updated",privacy_settings_changed:"Privacy Settings Updated"} as Record<string,string>)[event.event_type]??"Security Activity"}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p><p className="mt-2 text-xs text-muted-foreground">{[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ")||"Device Details Not Available"}</p></article>)}</div>
+  <div className="mt-4 space-y-3">{securityEvents.slice(0,showSecurityAll?securityEvents.length:5).map(event=><article key={event.id} className="card-line rounded-xl p-4"><p className="font-semibold">{({session_started:"Signed In",email_change_requested:"Email Change Requested",password_changed:"Password Updated",privacy_settings_changed:"Privacy Settings Updated"} as Record<string,string>)[event.event_type]??"Security Activity"}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p><p className="mt-2 text-xs text-muted-foreground">{[event.device,event.operating_system,event.browser].filter(Boolean).join(" · ")||"Device Details Not Available"}</p></article>)}</div>
+  {securityEvents.length>5&&<Button variant="outline" className="mt-4 w-full" onClick={()=>setShowSecurityAll(v=>!v)}>{showSecurityAll?"Show Less":"Show All"}</Button>}
  </section>
  <section hidden={section!=="content"} className="glass-panel rounded-2xl p-5 sm:p-7">
   <h2 className="flex items-center gap-3 text-xl font-semibold"><Activity className="h-5 w-5"/>Your Activity</h2>
@@ -66,7 +69,7 @@ export function ActivityPanel() {
   {isLoading&&<p className="mt-5">Loading Your Activity...</p>}
   {error&&<p role="alert" className="mt-5 text-sm text-destructive">Your Activity Could Not Be Loaded.</p>}
   {!isLoading&&data.length===0&&<p className="mt-5 text-sm text-muted-foreground">You Have Not Published Any Activity Yet.</p>}
-  <div className="mt-5 space-y-3">{data.map(item=><article key={item.type+item.id} data-lift-row className="rounded-xl border border-glass-edge p-4">
+  <div className="mt-5 space-y-3">{data.slice(0,showContentAll?data.length:5).map(item=><article key={item.type+item.id} data-lift-row className="rounded-xl border border-glass-edge p-4">
    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs uppercase tracking-wide text-muted-foreground">{item.type}</span><span className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString("en-IN")}</span></div>
    {editing===item.id? <div className="mt-3 space-y-3">
     {item.type==="question"&&<input className="field w-full px-3 py-2" value={title} onChange={e=>setTitle(e.target.value)} maxLength={180}/>}
@@ -81,16 +84,19 @@ export function ActivityPanel() {
     </div>
    </>}
   </article>)}</div>
+  {data.length>5&&<Button variant="outline" className="mt-4 w-full" onClick={()=>setShowContentAll(v=>!v)}>{showContentAll?"Show Less":"Show All"}</Button>}
   <h3 className="mt-7 text-lg font-semibold">Content You Liked</h3>
   {likesQuery.isLoading&&<p className="mt-3 text-sm text-muted-foreground">Loading Likes...</p>}
   {likesQuery.error&&<p role="alert" className="mt-3 text-sm text-destructive">Likes Could Not Be Loaded.</p>}
   {!likesQuery.isLoading&&!likesQuery.error&&!likesQuery.data?.length&&<p className="mt-3 text-sm text-muted-foreground">You Have Not Liked Any Content Yet.</p>}
-  <div className="mt-3 space-y-2">{likesQuery.data?.map(like=><Link key={like.type+like.id} to={like.type==="post"?"/blog/$slug":"/questions/$slug"} params={{slug:like.slug}} className="card-line block rounded-xl p-3"><span className="text-xs uppercase text-muted-foreground">{like.type}</span><span className="mt-1 block text-sm font-semibold">{like.title}</span><span className="mt-1 block text-xs text-muted-foreground">{new Date(like.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</span></Link>)}</div>
+  <div className="mt-3 space-y-2">{likesQuery.data?.slice(0,showLikesAll?likesQuery.data.length:5).map(like=><Link key={like.type+like.id} to={like.type==="post"?"/blog/$slug":"/questions/$slug"} params={{slug:like.slug}} className="card-line block rounded-xl p-3"><span className="text-xs uppercase text-muted-foreground">{like.type}</span><span className="mt-1 block text-sm font-semibold">{like.title}</span><span className="mt-1 block text-xs text-muted-foreground">{new Date(like.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</span></Link>)}</div>
+  {(likesQuery.data?.length??0)>5&&<Button variant="outline" className="mt-3 w-full" onClick={()=>setShowLikesAll(v=>!v)}>{showLikesAll?"Show Less":"Show All"}</Button>}
   <h3 className="mt-7 text-lg font-semibold">Reports You Sent</h3>
   {reportsQuery.isLoading&&<p className="mt-3 text-sm text-muted-foreground">Loading Reports...</p>}
   {reportsQuery.error&&<p role="alert" className="mt-3 text-sm text-destructive">Report History Could Not Be Loaded.</p>}
   {!reportsQuery.isLoading&&!reportsQuery.error&&!reportsQuery.data?.length&&<p className="mt-3 text-sm text-muted-foreground">You Have Not Sent Any Reports.</p>}
-  <div className="mt-3 space-y-2">{reportsQuery.data?.map(report=><article key={report.id} className="card-line rounded-xl p-3"><div className="flex items-center justify-between gap-3"><span className="text-xs uppercase text-muted-foreground">{report.content_type}</span><span className="text-xs font-semibold">{report.status}</span></div><p className="mt-2 text-sm">{report.reason}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(report.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p></article>)}</div>
+  <div className="mt-3 space-y-2">{reportsQuery.data?.slice(0,showReportsAll?reportsQuery.data.length:5).map(report=><article key={report.id} className="card-line rounded-xl p-3"><div className="flex items-center justify-between gap-3"><span className="text-xs uppercase text-muted-foreground">{report.content_type}</span><span className="text-xs font-semibold">{report.status}</span></div><p className="mt-2 text-sm">{report.reason}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(report.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p></article>)}</div>
+  {(reportsQuery.data?.length??0)>5&&<Button variant="outline" className="mt-3 w-full" onClick={()=>setShowReportsAll(v=>!v)}>{showReportsAll?"Show Less":"Show All"}</Button>}
  </section>
  </div>;
 }
