@@ -4,7 +4,7 @@ import { VentrazeHistory } from '@/components/VentrazeHistory';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Activity, Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
@@ -314,13 +314,13 @@ function PasskeyEditor() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const { data, error } = await supabase.auth.passkey.list();
     if (error) throw error;
     setPasskeys((data ?? []) as typeof passkeys);
-  }
+  }, []);
 
-  useEffect(() => { void refresh().catch((error) => setMessage(error instanceof Error ? error.message : 'Passkeys Could Not Be Loaded.')); }, []);
+  useEffect(() => { void refresh().catch((error) => setMessage(error instanceof Error ? error.message : 'Passkeys Could Not Be Loaded.')); }, [refresh]);
 
   async function addPasskey() {
     setBusy(true); setMessage('');
