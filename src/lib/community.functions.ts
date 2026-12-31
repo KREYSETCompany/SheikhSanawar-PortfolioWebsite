@@ -234,10 +234,13 @@ export const recordContentEngagement=createServerFn({method:'POST'}).inputValida
  const u=await auth();await api('/rest/v1/content_engagement','POST',{content_type:data.type,content_id:data.id,user_id:u.id,event_type:data.event,dwell_seconds:data.seconds},u.token);return {ok:true};
 });
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
- const rows=await api('/rest/v1/hotboard_today?select=*&score=gt.0&order=score.desc&limit=100');
- const items=await Promise.all((rows as {content_type:string;id:string;slug:string;title:string;author_id:string;views:number;dwell_seconds:number;likes:number;comments:number;score:number}[]).map(async r=>({...r,author:await publicProfile(r.author_id)})));
+ const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+ const { data: rows, error } = await supabaseAdmin.from('hotboard_today').select('*').gt('score',0).order('score',{ascending:false}).limit(100);
+ if(error) throw new Error('Community Rankings Could Not Be Loaded.');
+ const ranked = rows ?? [];
+ const items = await Promise.all(ranked.map(async ({author_id,...row})=>({...row,author:author_id?await publicProfile(author_id):null})));
  const totals=new Map<string,{author_id:string;score:number;items:number}>();
- for(const item of items){const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
+ for(const item of ranked){if(!item.author_id)continue;const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
  const profiles=await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row=>({profile:await publicProfile(row.author_id),score:row.score,items:row.items})));
  return {items:items.slice(0,10),profiles:profiles.filter(x=>x.profile)};
 });
