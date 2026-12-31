@@ -139,6 +139,12 @@ function SettingsPage() {
       <VersionPanel />
 
       <hr className="mt-14 border-t-2 border-ink" />
+      <hr className="mt-10 border-t-2 border-ink" />
+      <Heading icon={<Volume2 className="h-8 w-8" />}>Interface Sound Effects</Heading>
+      <Toggle label="Sound Effects" checked={s.soundEffects} onChange={(v) => s.set({ soundEffects: v })} note="Plays A Short Sound When You Click Controls Or Like Content. Sound Starts Only After You Enable It." />
+      <Label>Sound Style</Label>
+      <Select<"rain" | "waterfall" | "echo" | "soft-pop"> label="Sound Style" value={s.soundProfile} options={[{id:"rain",label:"Rain Drops"},{id:"waterfall",label:"Waterfall"},{id:"echo",label:"Echo"},{id:"soft-pop",label:"Soft Pop"}]} onChange={(v) => s.set({ soundProfile: v })} />
+
       <Heading icon={<Accessibility className="h-8 w-8" />}>Accessibility</Heading>
       <Label>Text Size · {s.textSize}%</Label>
       <input type="range" min={TEXT_MIN} max={TEXT_MAX} step={1} value={s.textSize} aria-label="Text Size"

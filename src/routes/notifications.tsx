@@ -2,12 +2,12 @@ import { UpdateNotice } from '@/components/Versions';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { useEffect } from 'react';
-import { Bell, Heart, MessageCircle, Phone, ShieldAlert, UserCheck, UserPlus, Video, Sparkles } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Bell, Heart, MessageCircle, Phone, ShieldAlert, UserCheck, UserPlus, Video, Sparkles, Trash2 } from 'lucide-react';
 import { Page } from '@/components/PageIntro';
 import { ProfileIdentity } from '@/components/ProfileIdentity';
 import { useAccount } from '@/lib/account';
-import { getNotifications, markNotificationsRead, type Notice } from '@/lib/community.functions';
+import { getNotifications, markNotificationsRead, clearNotification, clearAllNotifications, type Notice } from '@/lib/community.functions';
 import { fullDate } from '@/lib/dates';
 
 export const Route = createFileRoute('/notifications')({
@@ -33,8 +33,13 @@ function Notifications() {
   const { user, ready } = useAccount();
   const load = useServerFn(getNotifications);
   const mark = useServerFn(markNotificationsRead);
+  const clearOne = useServerFn(clearNotification);
+  const clearAll = useServerFn(clearAllNotifications);
+  const touchStart = useRef<Record<string, number>>({});
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['notifications', user?.id], queryFn: () => load(), enabled: !!user });
+  const dismiss = async (id: string) => { await clearOne({ data: { id } }); await queryClient.invalidateQueries({ queryKey: ['notifications'] }); };
+  const dismissAll = async () => { await clearAll(); await queryClient.invalidateQueries({ queryKey: ['notifications'] }); };
   useEffect(() => {
     if (query.data?.some((notice) => !notice.read)) {
       void mark().then(() => queryClient.invalidateQueries({ queryKey: ['notifications'] }));
@@ -53,7 +58,7 @@ function Notifications() {
       ) : query.isLoading ? <p className="mt-10 text-lg">Loading...</p>
         : query.error ? <p role="alert" className="mt-10 text-lg text-destructive">Notifications Could Not Be Loaded.</p>
         : !query.data?.length ? <div className="card-line mt-10 rounded-[1.6rem] px-7 py-10 text-center"><Bell className="mx-auto h-8 w-8" /><p className="mt-4 text-lg">No Notifications Yet.</p></div>
-        : <ul className="mt-10 space-y-4">
+        : <><div className="mt-8 flex justify-end"><button type="button" onClick={() => void dismissAll()} className="btn-3d inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm"><Trash2 className="h-4 w-4"/>Clear All</button></div><ul className="mt-4 space-y-3">
           {query.data.map((notice) => {
             const Icon = icons[notice.kind] ?? Bell;
             const content = <div className="flex items-start gap-3">
@@ -66,12 +71,12 @@ function Notifications() {
               {notice.kind === 'call' && <Video className="h-5 w-5 shrink-0 text-muted-foreground" />}
             </div>;
             return (
-              <li key={notice.id} className={`card-line note-card ${notice.read ? '' : 'border-gold/60 bg-muted'}`}>
+              <li key={notice.id} onTouchStart={(event) => { touchStart.current[notice.id] = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX ?? 0; const start = touchStart.current[notice.id] ?? end; if (Math.abs(end - start) > 85) void dismiss(notice.id); delete touchStart.current[notice.id]; }} className={`card-line note-card touch-pan-y overflow-hidden rounded-[1.5rem] transition-all duration-300 ${notice.read ? '' : 'border-gold/60 bg-muted'}`}>
                 {notice.post_slug ? <Link to="/blog/$slug" params={{ slug: notice.post_slug }} className="block">{content}</Link> : notice.kind === 'site_update' ? <Link to="/" className="block">{content}</Link> : <Link to="/account" className="block">{content}</Link>}
               </li>
             );
           })}
-        </ul>}
+        </ul></>}
     </Page>
   );
 }

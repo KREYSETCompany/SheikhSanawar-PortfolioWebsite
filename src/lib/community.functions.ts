@@ -1,5 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { createOpenAI } from '@ai-sdk/openai';
+import { generateText } from 'ai';
 import { audioNameSchema, ownedPath, postSchema, profileSchema } from './community-schemas';
 import { api, auth, publicProfile, signed, type Profile } from './community.server';
 export type { Profile } from './community.server';
@@ -284,4 +286,76 @@ export const addQnAComment=createServerFn({method:'POST'}).inputValidator((v:unk
 });
 export const deleteQnAComment=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{
  const u=await auth();await api(`/rest/v1/content_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};
+});
+
+export type SiteSearchResult = { type: 'post'|'question'|'answer'; title: string; excerpt: string; slug: string; url: string; created_at: string };
+export const searchSiteContent=createServerFn({method:'GET'})
+ .inputValidator((v:unknown)=>z.object({query:z.string().trim().min(2).max(240)}).parse(v))
+ .handler(async({data}):Promise<SiteSearchResult[]>=>{
+  const original=data.query.replace(/[,*()]/g,' ').trim();
+  let terms=[original];
+  const lovableKey=process.env["LOVABLE_API_KEY"]?.trim();
+  const openRouterKey=process.env["OPENROUTER_API_KEY"]?.trim();
+  if(lovableKey||openRouterKey){
+   try{
+    const useOpenRouter=!lovableKey&&!!openRouterKey;
+    const provider=createOpenAI({
+     baseURL:useOpenRouter?"https://openrouter.ai/api/v1":"https://ai.gateway.lovable.dev/v1",
+     apiKey:useOpenRouter?openRouterKey!:lovableKey!,
+     headers:useOpenRouter?{"HTTP-Referer":"https://sheikhsanawar.lovable.app","X-Title":"Ventraze AI Search"}:{"Lovable-API-Key":lovableKey!,"X-Lovable-AIG-SDK":"vercel-ai-sdk"}
+    });
+    const expanded=await generateText({
+     model:provider.chat(useOpenRouter?(process.env["OPENROUTER_MODEL"]?.trim()||"openai/gpt-4o"):"openai/chat-latest"),
+     prompt:"You Are Ventraze AI Search. Extract 4 to 7 concise search phrases and related keywords that preserve the user's intent. Return only comma-separated phrases. Do not answer the user. Query: "+original,
+     maxOutputTokens:120
+    });
+    const candidates=expanded.text.split(/[,\n]/).map(x=>x.trim().replace(/^["'\s]+|["'\s]+$/g,"")).filter(x=>x.length>=2&&x.length<=90);
+    terms=[...new Set([original,...candidates])].slice(0,7);
+   }catch(error){console.warn("Ventraze Search Expansion Unavailable; Using Exact Query",error);}
+  }
+  const all=await Promise.all(terms.map(async term=>{
+   const pattern=encodeURIComponent('%'+term.replace(/[,*()]/g,' ')+'%');
+   const [posts,questions,answers]=await Promise.all([
+    api('/rest/v1/blog_posts?status=eq.published&or=(title.ilike.'+pattern+',body.ilike.'+pattern+',excerpt.ilike.'+pattern+')&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20'),
+    api('/rest/v1/questions?or=(title.ilike.'+pattern+',body.ilike.'+pattern+')&select=title,body,slug,created_at&order=created_at.desc&limit=20'),
+    api('/rest/v1/question_answers?body=ilike.'+pattern+'&select=body,question_id,created_at&order=created_at.desc&limit=20')
+   ]);
+   const answerResults=await Promise.all((answers as {body:string;question_id:string;created_at:string}[]).map(async a=>{
+    const q=await api('/rest/v1/questions?id=eq.'+a.question_id+'&select=title,slug&limit=1');
+    return q[0]?{type:'answer' as const,title:q[0].title,excerpt:a.body.slice(0,260),slug:q[0].slug,url:'/questions/'+q[0].slug,created_at:a.created_at}:null;
+   }));
+   return [
+    ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string}[]).map(p=>({type:'post' as const,title:p.title,excerpt:p.excerpt||p.body.slice(0,260),slug:p.slug,url:'/blog/'+p.slug,created_at:p.published_at})),
+    ...(questions as {title:string;body:string;slug:string;created_at:string}[]).map(q=>({type:'question' as const,title:q.title,excerpt:q.body.slice(0,260),slug:q.slug,url:'/questions/'+q.slug,created_at:q.created_at})),
+    ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null)
+   ];
+  }));
+  const unique=new Map<string,SiteSearchResult>();
+  for(const item of all.flat()) unique.set(item.type+":"+item.slug,item);
+  return [...unique.values()].slice(0,60);
+ });
+export const clearNotification=createServerFn({method:'POST'})
+ .inputValidator((v:unknown)=>z.object({id:z.string().min(1).max(100)}).parse(v))
+ .handler(async({data})=>{
+  const u=await auth();
+  if(data.id.startsWith('site-update-')){
+   const updateId=data.id.slice('site-update-'.length);
+   const seen=await api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&update_id=eq.'+updateId+'&select=update_id&limit=1','GET',undefined,u.token);
+   if(!seen[0])await api('/rest/v1/site_update_reads','POST',{user_id:u.id,update_id:updateId},u.token);
+  } else {
+   await api('/rest/v1/notifications?id=eq.'+data.id+'&user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  }
+  return {ok:true};
+ });
+export const clearAllNotifications=createServerFn({method:'POST'}).handler(async()=>{
+  const u=await auth();
+  await api('/rest/v1/notifications?user_id=eq.'+u.id,'DELETE',undefined,u.token);
+  const [updates,reads]=await Promise.all([
+   api('/rest/v1/site_updates?select=id','GET',undefined,u.token),
+   api('/rest/v1/site_update_reads?user_id=eq.'+u.id+'&select=update_id','GET',undefined,u.token)
+  ]);
+  const seen=new Set((reads as {update_id:string}[]).map(row=>row.update_id));
+  const missing=(updates as {id:string}[]).filter(row=>!seen.has(row.id)).map(row=>({user_id:u.id,update_id:row.id}));
+  if(missing.length)await api('/rest/v1/site_update_reads','POST',missing,u.token);
+  return {ok:true};
 });

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
@@ -52,15 +52,13 @@ function StayConnected() {
       <div className="mt-10"><SocialLinks /></div>
 
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
-      <ul className="mt-5 space-y-3 text-lg">
-        {emails.map((e) => (
-          <li key={e.label} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Mail className="h-5 w-5 shrink-0" />
-            {e.address ? <a data-preserve-case href={`mailto:${e.address}`} className="break-all hover:underline">{e.label}</a> : <span data-preserve-case className="break-all">{e.label}</span>}
-            {e.error && <span className="rounded-full bg-destructive px-2.5 py-0.5 text-sm text-destructive-foreground">Temporary Error</span>}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+        {emails.map((e) => <a key={e.label} data-preserve-case href={`mailto:${e.address}`} className="glass-card flex min-w-[min(100%,20rem)] max-w-[22rem] snap-start items-center gap-4 rounded-[1.65rem] border border-glass-edge bg-card/50 p-5 backdrop-blur-xl transition-transform hover:-translate-y-0.5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-glass-edge bg-background/60"><span className="flex items-center gap-1.5"><img src="/kreyset.png" alt="KREYSET" className="h-7 w-7 rounded-lg object-contain"/><img src="/gmail.png" alt="Gmail" className="h-7 w-7 rounded-lg object-contain"/></span></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Gmail · {e.address.includes("WorkWithOwlen") ? "GamerOwlen" : e.address.includes("WorkWithKREYSET") ? "KREYSET" : "KREYSET (Registered Name)"}</span><span className="mt-1 block break-all text-sm font-semibold">{e.address}</span></span>
+          <span className="shrink-0 text-xs font-semibold">Visit ↗</span>
+        </a>)}
+      </div>
 
       <h2 className="mt-16 font-serif text-4xl font-bold tracking-tight">Send A Message</h2>
       <form onSubmit={submit} className="mt-8 space-y-5">

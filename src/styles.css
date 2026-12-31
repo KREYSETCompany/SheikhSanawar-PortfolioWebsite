@@ -725,15 +725,24 @@ html.rm body::before { animation: none !important; }
   background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--foreground) 12%, transparent), transparent 65%);
   animation: friend-glow-breathe 3.2s ease-in-out infinite alternate;
 }
-.friend-avatar-enter { animation: friend-avatar-arrive .85s cubic-bezier(.2,.8,.2,1) both; }
-.friend-avatar-enter-late { animation-delay: .16s; }
-@keyframes friend-avatar-arrive {
-  from { opacity: 0; transform: translateX(-3rem) scale(.55); filter: blur(10px); }
-  to { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+.friend-avatar-enter { opacity: 0; }
+.friend-avatar-crash-left { animation: friend-avatar-crash-left .95s cubic-bezier(.18,.82,.22,1) .12s both; }
+.friend-avatar-crash-right { animation: friend-avatar-crash-right .95s cubic-bezier(.18,.82,.22,1) .12s both; }
+@keyframes friend-avatar-crash-left {
+  0% { opacity: 0; transform: translateX(-8rem) scale(.42) rotate(-18deg); filter: blur(12px); }
+  62% { opacity: 1; transform: translateX(1.05rem) scale(1.12) rotate(5deg); filter: blur(0); }
+  78% { transform: translateX(-.28rem) scale(.96) rotate(-2deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1) rotate(0); filter: blur(0); }
+}
+@keyframes friend-avatar-crash-right {
+  0% { opacity: 0; transform: translateX(8rem) scale(.42) rotate(18deg); filter: blur(12px); }
+  62% { opacity: 1; transform: translateX(-1.05rem) scale(1.12) rotate(-5deg); filter: blur(0); }
+  78% { transform: translateX(.28rem) scale(.96) rotate(2deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1) rotate(0); filter: blur(0); }
 }
 @keyframes friend-glow-breathe { from { opacity: .45; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
-  .friend-celebration-glow, .friend-avatar-enter { animation: none !important; }
+  .friend-celebration-glow, .friend-avatar-enter, .friend-avatar-crash-left, .friend-avatar-crash-right { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
 
