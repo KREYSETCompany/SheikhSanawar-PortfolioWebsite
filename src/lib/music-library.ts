@@ -16,7 +16,7 @@ const DB = "ss-music"; const STORE = "tracks";
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
     const r = indexedDB.open(DB, 2);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id" });
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: "id" }); };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
