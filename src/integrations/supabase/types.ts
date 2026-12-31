@@ -406,6 +406,7 @@ export type Database = {
           event_type: string
           id: string
           user_id: string | null
+          visitor_id: string
         }
         ComputedFields: never
         Insert: {
@@ -416,6 +417,7 @@ export type Database = {
           event_type: string
           id?: string
           user_id?: string | null
+          visitor_id?: string
         }
         Update: {
           content_id?: string
