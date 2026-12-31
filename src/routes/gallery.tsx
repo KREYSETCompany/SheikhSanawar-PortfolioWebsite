@@ -86,15 +86,21 @@ function Gallery() {
         </div>
       ) : (
         <div className="mt-8">
-          <div className="gallery-stack mx-auto w-[min(100%,28rem)]" aria-label="Layered Photo Carousel">
-            {items.slice(activeSlide, activeSlide + 4).reverse().map((it, depth) => {
-              const realIndex = activeSlide + (3 - depth);
-              return <button key={it.id} type="button" data-depth={Math.max(0, items.slice(activeSlide, activeSlide + 4).length - 1 - depth)} onClick={() => depth === items.slice(activeSlide, activeSlide + 4).length - 1 ? setOpen(activeSlide) : setActiveSlide(Math.min(items.length-1, realIndex))} aria-label={depth === 3 ? `Open ${it.title}` : `Bring ${it.title} Forward`} className="gallery-stack-card bg-muted shadow-2xl">
-                <img src={it.image_url} alt={it.title} loading={depth===3?"eager":"lazy"} className="h-full w-full object-cover" draggable={false}/>
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-5 pt-16 text-left text-lg font-semibold text-white">{it.title}</span>
-              </button>;
-            })}
-            {items[activeSlide] && <button type="button" onClick={()=>setOpen(activeSlide)} aria-label={`Open ${items[activeSlide].title}`} className="absolute inset-0 z-[6] rounded-[2rem]"/>}
+          <div className="gallery-stack mx-auto w-[min(100%,34rem)]" aria-label="Layered Photo Carousel">
+            {items.length > 1 && (
+              <>
+                {[{ position: "left", index: (activeSlide - 1 + items.length) % items.length }, { position: "right", index: (activeSlide + 1) % items.length }].map(({ position, index }) => {
+                  const it = items[index];
+                  return <button key={position} type="button" data-position={position} onClick={() => setActiveSlide(index)} aria-label={`Show ${it.title}`} className="gallery-stack-card gallery-stack-side bg-muted shadow-2xl">
+                    <img src={it.image_url} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false}/>
+                  </button>;
+                })}
+              </>
+            )}
+            {items[activeSlide] && <button type="button" data-position="active" onClick={() => setOpen(activeSlide)} aria-label={`Open ${items[activeSlide].title}`} className="gallery-stack-card gallery-stack-active bg-muted shadow-2xl">
+              <img src={items[activeSlide].image_url} alt={items[activeSlide].title} loading="eager" className="h-full w-full object-cover" draggable={false}/>
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-5 pt-16 text-left text-lg font-semibold text-white">{items[activeSlide].title}</span>
+            </button>}
           </div>
           <div className="mt-5 flex items-center justify-between gap-3">
             <button type="button" disabled={activeSlide===0} onClick={()=>setActiveSlide(i=>Math.max(0,i-1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40"><ArrowLeft className="h-4 w-4"/>Previous</button>
