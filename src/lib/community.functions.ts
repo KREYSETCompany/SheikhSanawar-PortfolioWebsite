@@ -4,10 +4,11 @@ import { audioNameSchema, ownedPath, postSchema, profileSchema } from './communi
 import { api, auth, publicProfile, signed, type Profile } from './community.server';
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
+export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
 export type AccountActivityEvent = {
  id: string;
  event_type: string;
- event_data: Record<string, unknown>;
+ event_data: Record<string, JsonValue>;
  created_at: string;
  city: string | null;
  state: string | null;
