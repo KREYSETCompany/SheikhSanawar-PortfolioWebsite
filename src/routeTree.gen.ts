@@ -186,6 +186,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
@@ -211,6 +212,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/hotboard': typeof HotboardRoute
   '/notifications': typeof NotificationsRoute
+  '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
   '/api/ventraze': typeof ApiVentrazeRoute
