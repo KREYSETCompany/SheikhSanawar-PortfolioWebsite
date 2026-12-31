@@ -5,14 +5,14 @@ import { LEGAL } from "@/lib/legal";
 
 export const Route = createFileRoute("/legal/")({
   head: () => ({ meta: [
-    { title: "Legal Documentation — Sheikh Sanawar" },
+    { title: "Terms, Policies And Guidelines — Sheikh Sanawar" },
     { name: "description", content: "Read The Terms And Conditions, Privacy Policy, And Community Guidelines For The Sheikh Sanawar Website." },
     { property: "og:title", content: "Legal Documentation — Sheikh Sanawar" },
     { property: "og:description", content: "Official Website Policies And Community Documentation." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }
   ] }),
   component: () => (
-    <Page title="Legal Documentation">
+    <Page title="Terms, Policies And Guidelines">
       <div className="mx-auto mt-6 max-w-4xl space-y-6">
         <section className="rounded-[2rem] border border-glass-edge bg-gradient-to-br from-blue-500/10 via-card to-card p-6 shadow-lg backdrop-blur-xl sm:p-9">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground"><BookOpen className="h-4 w-4" /> Document Library</div>
