@@ -20,7 +20,7 @@ export const Route = createFileRoute("/stay-connected")({
 });
 
 const cats = ["WorkWithKREYSET", "WorkWithOwlen", "Inquiries", "Email", "Help", "Support"] as const;
-const catEmail: Record<(typeof cats)[number], string> = { WorkWithKREYSET: "WorkWithKREYSET@Gmail.com", WorkWithOwlen: "WorkWithOwlen@Gmail.com", Inquiries: "Inquiries@KREYSET.com", Email: "Email@KREYSET.com", Help: "Help@KREYSET.com", Support: "Support@KREYSET.com" };
+const catEmail: Record<(typeof cats)[number], string> = { WorkWithKREYSET: "WorkWithKREYSET@gmail.com", WorkWithOwlen: "WorkWithOwlen@gmail.com", Inquiries: "Inquiries@KREYSET.com", Email: "Email@KREYSET.com", Help: "Help@KREYSET.com", Support: "Support@KREYSET.com" };
 
 
 /** Shown Exactly As In Sheikh Sanawar's Reference. The Inquiries Inbox Is Marked As Not Working Yet. */
