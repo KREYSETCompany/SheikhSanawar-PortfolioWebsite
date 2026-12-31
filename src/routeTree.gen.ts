@@ -159,7 +159,6 @@ const QuestionsSlugRoute = QuestionsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/music': typeof MusicRoute
-  '/music': typeof MusicRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
@@ -265,6 +264,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/music'
     | '/about'
     | '/account'
     | '/auth'
@@ -289,6 +289,7 @@ export interface FileRouteTypes {
     | '/legal'
   id:
     | '__root__'
+    | '/music'
     | '/'
     | '/about'
     | '/account'
