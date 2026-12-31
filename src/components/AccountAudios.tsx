@@ -20,6 +20,9 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   const input=useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
+  const [caption, setCaption] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryQuery, setLibraryQuery] = useState("");
   const [edit, setEdit] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const saveNow = async () => {
@@ -34,14 +37,14 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("account-audio").upload(path, file);
       if (error) throw error;
-      try { await save({ data: { name: named.data, path } }); } catch (e) { await supabase.storage.from("account-audio").remove([path]); throw e; }
-      await m.refreshSaved(); setFile(null); setName(""); if (input.current) input.current.value = ""; setMsg("Audio Saved In Your Account.");
+      try { await save({ data: { name: named.data, caption, path } }); } catch (e) { await supabase.storage.from("account-audio").remove([path]); throw e; }
+      await m.refreshSaved(); setFile(null); setName(""); setCaption(""); if (input.current) input.current.value = ""; setMsg("Audio Saved In Your Account.");
     } catch (e) { setMsg(e instanceof Error ? e.message : "Audio Could Not Be Saved."); } finally { setBusy(false); }
   };
   const [msg, setMsg] = useState("");
 
-  const [offer, setOffer] = useState<{ file: File; name: string } | null>(null);
-  const [pendingOffer, setPendingOffer] = useState<{ file: File; name: string } | null>(null);
+  const [offer, setOffer] = useState<{ file: File; name: string; caption: string } | null>(null);
+  const [pendingOffer, setPendingOffer] = useState<{ file: File; name: string; caption: string } | null>(null);
   useEffect(() => { if (!pendingOffer) return; const t = setTimeout(() => setOffer(pendingOffer), 500); return () => clearTimeout(t); }, [pendingOffer]);
 
   const upload = async () => {
@@ -51,11 +54,11 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
     if(invalid)return setMsg(invalid);
     setBusy(true); setMsg(""); setOffer(null);
     try {
-      const error=await m.addLocal(file,named.data);
+      const error=await m.addLocal(file,named.data,caption);
       if(error)throw new Error(error);
       setMsg("Music Added On This Device.");
-      setPendingOffer({ file, name: named.data });
-      setFile(null); setName("");if(input.current)input.current.value="";
+      setPendingOffer({ file, name: named.data, caption });
+      setFile(null); setName("");setCaption("");if(input.current)input.current.value="";
     } catch (e) { setMsg(e instanceof Error ? e.message : "Audio Could Not Be Saved."); } finally { setBusy(false); }
   };
 
@@ -67,7 +70,7 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("account-audio").upload(path, offer.file);
       if (error) throw error;
-      try{await save({ data: { name: offer.name, path } });}catch(e){await supabase.storage.from("account-audio").remove([path]);throw e;}
+      try{await save({ data: { name: offer.name, caption: offer.caption, path } });}catch(e){await supabase.storage.from("account-audio").remove([path]);throw e;}
       const copy=[...m.tracks].reverse().find(t=>t.local&&t.name===offer.name);
       if(copy) await m.removeLocal(copy.id);
       await m.refreshSaved(); setOffer(null); setPendingOffer(null); setMsg("Music Saved In Your Account.");
@@ -76,9 +79,9 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
 
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
-      <p className="text-lg">Upload Background Music</p>
+      <p className="text-lg font-semibold">Add Music</p>\n      <p className="text-sm text-muted-foreground">Upload A Full-Length Audio Track, Add A Caption, And Keep It In Your Music Library.</p>
       <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
-      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
+      <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />\n      <textarea aria-label="Music Caption" placeholder="Add A Caption (Optional)" value={caption} maxLength={500} onChange={(e) => setCaption(e.target.value)} className="field min-h-20 w-full px-4 py-3 text-base" />
       <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : file ? "Save Your Audio" : "Upload Your Audio"}</Button>
       {file && <p className="text-sm">Audio Uploaded.</p>}
       {offer && (
