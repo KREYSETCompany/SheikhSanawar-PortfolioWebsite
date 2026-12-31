@@ -3,6 +3,7 @@ import { getProfile, type Profile } from "@/lib/community.functions";
 import { getFriendData } from "@/lib/friends.functions";
 import { providerIcon } from "@/components/IdHint";
 import { supabase } from "@/integrations/supabase/client";
+import { useSettings } from "@/lib/settings";
 
 type Who = { name: string; username: string; email: string; avatar: string; back: boolean };
 
@@ -13,6 +14,51 @@ export function Extras() {
   const [pendingFiles, setPendingFiles] = useState<{ input: HTMLInputElement; files: File[] } | null>(null);
   const [celebration, setCelebration] = useState<{ friend: Profile; me: Profile | null } | null>(null);
   const skipNextChange = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!settings.soundEffects) return;
+    let context: AudioContext | null = null;
+    let lastPlayed = 0;
+    const play = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest("button, a, [role='button']");
+      if (!control || control.hasAttribute("disabled") || control.getAttribute("aria-disabled") === "true") return;
+      const now = Date.now();
+      if (now - lastPlayed < 90) return;
+      lastPlayed = now;
+      try {
+        const AudioCtor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtor) return;
+        context ??= new AudioCtor();
+        if (context.state === "suspended") void context.resume();
+        const start = context.currentTime;
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.045, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + (settings.soundProfile === "waterfall" ? 0.42 : 0.2));
+        gain.connect(context.destination);
+        const oscillator = context.createOscillator();
+        oscillator.type = settings.soundProfile === "echo" ? "sine" : settings.soundProfile === "waterfall" ? "triangle" : "sine";
+        const liked = !!target.closest("[data-like], [aria-label*='Like'], [title*='Like']");
+        const base = liked ? 660 : settings.soundProfile === "echo" ? 390 : settings.soundProfile === "waterfall" ? 210 : settings.soundProfile === "soft-pop" ? 520 : 740;
+        oscillator.frequency.setValueAtTime(base, start);
+        oscillator.frequency.exponentialRampToValueAtTime(base * (settings.soundProfile === "waterfall" ? 0.55 : 1.35), start + 0.16);
+        oscillator.connect(gain);
+        oscillator.start(start);
+        oscillator.stop(start + 0.45);
+        if (settings.soundProfile === "echo") {
+          const echo = context.createOscillator();
+          const echoGain = context.createGain();
+          echo.type = "sine"; echo.frequency.value = base * 0.72;
+          echoGain.gain.setValueAtTime(0.018, start + 0.08);
+          echoGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.38);
+          echo.connect(echoGain); echoGain.connect(context.destination); echo.start(start + 0.08); echo.stop(start + 0.4);
+        }
+      } catch { /* Audio Is Optional And Must Never Block Interface Actions. */ }
+    };
+    document.addEventListener("click", play, true);
+    return () => { document.removeEventListener("click", play, true); if (context) void context.close(); };
+  }, [settings.soundEffects, settings.soundProfile]);
   useEffect(() => {
     let activeUserId: string | null = null;
     let friendChannel: ReturnType<typeof supabase.channel> | null = null;
@@ -109,9 +155,9 @@ export function Extras() {
         <div className="relative w-full max-w-xl rounded-[2rem] border border-glass-edge bg-card/70 p-7 shadow-2xl backdrop-blur-2xl sm:p-10" onClick={(event) => event.stopPropagation()}>
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-metal">Friendship Connected</p>
           <div className="mt-8 flex items-center justify-center gap-3 sm:gap-8">
-            <div className="friend-avatar-enter">{celebration.me?.avatar_url ? <img src={celebration.me.avatar_url} alt={celebration.me.name || "Your Profile Picture"} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.me?.name || "Y").slice(0,1)}</div>}</div>
+            <div className="friend-avatar-enter friend-avatar-crash-left">{celebration.me?.avatar_url ? <img src={celebration.me.avatar_url} alt={celebration.me.name || "Your Profile Picture"} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.me?.name || "Y").slice(0,1)}</div>}</div>
             <span className="text-3xl text-metal">+</span>
-            <div className="friend-avatar-enter friend-avatar-enter-late">{celebration.friend.avatar_url ? <img src={celebration.friend.avatar_url} alt={celebration.friend.name || celebration.friend.username} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.friend.name || celebration.friend.username).slice(0,1)}</div>}</div>
+            <div className="friend-avatar-enter friend-avatar-crash-right">{celebration.friend.avatar_url ? <img src={celebration.friend.avatar_url} alt={celebration.friend.name || celebration.friend.username} className="h-24 w-24 rounded-full border-2 border-glass-edge object-cover shadow-xl sm:h-32 sm:w-32" /> : <div className="grid h-24 w-24 place-items-center rounded-full border border-glass-edge bg-muted text-3xl font-semibold sm:h-32 sm:w-32">{(celebration.friend.name || celebration.friend.username).slice(0,1)}</div>}</div>
           </div>
           <h2 className="liquid-text-glow mt-8 text-2xl font-bold sm:text-3xl">Hey, {celebration.me?.name || "Welcome"}!</h2>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">Start Your Conversation With <strong className="text-foreground">{celebration.friend.name || celebration.friend.username}</strong>.</p>
