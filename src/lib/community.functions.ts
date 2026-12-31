@@ -7,6 +7,13 @@ import { api, auth, publicProfile, signed, type Profile } from './community.serv
 export type { Profile } from './community.server';
 export type Media = { path: string; type: 'image'|'audio'|'video'; name: string; url?: string };
 export type JsonValue = string | number | boolean | null | { [key: string]: JsonValue | undefined } | JsonValue[];
+async function signedPublicMedia(path: string, ownerId: string): Promise<string | undefined> {
+ if(!ownedPath(path,ownerId))return undefined;
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data,error}=await supabaseAdmin.storage.from('blog-media').createSignedUrl(path,3600);
+ if(error||!data?.signedUrl)return undefined;
+ return data.signedUrl;
+}
 async function apiAll<T>(path: string, token: string): Promise<T[]> {
  const base=path.replace('limit=100','limit=1000');
  const separator=base.includes('?')?'&':'?';
@@ -106,7 +113,7 @@ export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{c
 export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({name:audioNameSchema,caption:z.string().trim().max(500).default(''),path:z.string().max(300)}).parse(v)).handler(async({data})=>{const u=await auth();if(!ownedPath(data.path,u.id))throw new Error('Invalid Audio File.');await api('/rest/v1/account_audios','POST',{...data,user_id:u.id},u.token);return {ok:true};});
 export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema,caption:z.string().trim().max(500).optional()}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name,...(data.caption!==undefined?{caption:data.caption}:{})},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});
-export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media`);if(!rows[0])return [];return Promise.all((rows[0].media as Media[]).map(async m=>({...m,url:await signed(m.path)})));});
+export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media,author_id`);if(!rows[0])return [];const ownerId=rows[0].author_id as string;return Promise.all(((rows[0].media??[]) as Media[]).map(async m=>({...m,url:await signedPublicMedia(m.path,ownerId)})));});
 export type Notice = { id: string; kind: 'like'|'comment'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'|'site_update'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const [rows,updates,reads]=await Promise.all([
  api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token),
@@ -124,7 +131,7 @@ export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unk
  const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`);const row=rows[0];if(!row)return null;
  const profile=await publicProfile(row.id);if(!profile)return null;
  const posts=await api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,media,published_at,author_id&order=published_at.desc`) as FullProfile['posts'];
- const withMedia=await Promise.all(posts.map(async post=>({...post,media:await Promise.all((post.media??[]).filter(m=>m.type==='image').map(async m=>({...m,url:await signed(m.path).catch(()=>undefined)})))})));
+ const withMedia=await Promise.all(posts.map(async post=>({...post,media:await Promise.all((post.media??[]).filter(m=>m.type==='image').map(async m=>({...m,url:await signedPublicMedia(m.path,row.id)})))})));
  return {...profile,posts:withMedia};
 });
 export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100');const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
