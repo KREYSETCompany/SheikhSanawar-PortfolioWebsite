@@ -16,9 +16,10 @@ export type AccountActivityEvent = {
  operating_system: string | null;
  browser: string | null;
 };
-export const getAccountActivity = createServerFn({method:'GET'}).handler(async():Promise<AccountActivityEvent[]>=>{
+export const getAccountActivity = createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();
- return await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
+ const rows=await api('/rest/v1/account_activity?select=id,event_type,event_data,created_at,city,state,country,device,operating_system,browser&order=created_at.desc&limit=100','GET',undefined,u.token);
+ return rows as AccountActivityEvent[];
 });
 export const recordAccountSession = createServerFn({method:'POST'})
  .inputValidator((v:unknown)=>z.object({device:z.string().min(1).max(80),operatingSystem:z.string().min(1).max(80),browser:z.string().min(1).max(80)}).parse(v))
