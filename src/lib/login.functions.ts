@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 const FAIL = "Wrong Login Details.";
 
@@ -37,7 +36,6 @@ export const loginWithId = createServerFn({ method: "POST" })
 
 
 const PIN_FAIL = "The Login Details Are Incorrect Or Temporarily Unavailable.";
-const pinHash = (pin: string, salt: string) => scryptSync(pin, salt, 64).toString("hex");
 
 export const setLoginPin = createServerFn({ method: "POST" })
   .inputValidator((d: { currentPassword: string; pin: string }) => ({
@@ -54,9 +52,10 @@ export const setLoginPin = createServerFn({ method: "POST" })
     const verifier = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, { auth: { persistSession: false } });
     const { data: verified, error } = await verifier.auth.signInWithPassword({ email: current.user.email, password: data.currentPassword });
     if (error || !verified.user || verified.user.id !== current.id) throw new Error("Your Current Password Is Incorrect.");
+    const { randomBytes, scryptSync } = await import("node:crypto");
     const salt = randomBytes(16).toString("hex");
     const { error: saveError } = await supabaseAdmin.from("account_login_pins").upsert({
-      user_id: current.id, pin_salt: salt, pin_hash: pinHash(data.pin, salt), failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString()
+      user_id: current.id, pin_salt: salt, pin_hash: scryptSync(data.pin, salt, 64).toString("hex"), failed_attempts: 0, locked_until: null, updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
     if (saveError) throw new Error("Your Login PIN Could Not Be Saved.");
     return { ok: true };
@@ -98,7 +97,8 @@ export const loginWithPin = createServerFn({ method: "POST" })
     if (!record) throw new Error(PIN_FAIL);
     const now = Date.now();
     if (record.locked_until && Date.parse(record.locked_until) > now) throw new Error(PIN_FAIL);
-    const actual = Buffer.from(pinHash(data.pin, record.pin_salt), "hex");
+    const { scryptSync, timingSafeEqual } = await import("node:crypto");
+    const actual = Buffer.from(scryptSync(data.pin, record.pin_salt, 64).toString("hex"), "hex");
     const expected = Buffer.from(record.pin_hash, "hex");
     const valid = actual.length === expected.length && timingSafeEqual(actual, expected);
     if (!valid) {
