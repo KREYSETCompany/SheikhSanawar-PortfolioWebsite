@@ -72,7 +72,7 @@ function SignIn() {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loginMethod, setLoginMethod] = useState<'password' | 'passkey' | 'pin'>('password');
+  const [loginMethod, setLoginMethod] = useState<'password' | 'fingerprint' | 'faceid' | 'pin'>('password');
   const [loginPin, setLoginPin] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetMode, setResetMode] = useState(false);
@@ -379,11 +379,11 @@ function SignIn() {
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { value: 'password', label: 'Password' },
-                    { value: 'passkey', label: 'Fingerprint' },
-                    { value: 'passkey', label: 'Face ID' },
+                    { value: 'fingerprint', label: 'Fingerprint' },
+                    { value: 'faceid', label: 'Face ID' },
                     { value: 'pin', label: 'Login PIN' },
                   ].map((option) => (
-                    <button key={option.label} type="button" onClick={() => setLoginMethod(option.value as 'password' | 'passkey' | 'pin')} aria-pressed={loginMethod === option.value} className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition-colors ${loginMethod === option.value ? 'border-foreground bg-foreground text-background' : 'border-border bg-background hover:bg-muted'}`}>
+                    <button key={option.label} type="button" onClick={() => setLoginMethod(option.value as 'password' | 'fingerprint' | 'faceid' | 'pin')} aria-pressed={loginMethod === option.value} className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition-colors ${loginMethod === option.value ? 'border-foreground bg-foreground text-background' : 'border-border bg-background hover:bg-muted'}`}>
                       {option.label}
                     </button>
                   ))}
@@ -428,7 +428,7 @@ function SignIn() {
               : resetMode
                 ? 'Send Reset Link'
                 : mode === 'in'
-                  ? loginMethod === 'passkey' ? 'Continue With Passkey' : loginMethod === 'pin' ? 'Sign In With PIN' : 'Sign In'
+                  ? loginMethod === 'fingerprint' || loginMethod === 'faceid' ? 'Continue With Passkey' : loginMethod === 'pin' ? 'Sign In With PIN' : 'Sign In'
                   : step < 3
                     ? 'Continue'
                     : 'Create Account'}
