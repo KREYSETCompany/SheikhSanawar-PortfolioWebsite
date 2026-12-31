@@ -234,12 +234,28 @@ export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
  const { data: rows, error } = await supabaseAdmin.from('hotboard_today').select('*').gt('score',0).order('score',{ascending:false}).limit(100);
  if(error) throw new Error('Community Rankings Could Not Be Loaded.');
- const ranked = rows ?? [];
+ const ranked = (rows ?? [])
+  .filter((row) => row.id && row.content_type && row.slug && row.title)
+  .map((row) => ({
+   ...row,
+   id: row.id!,
+   content_type: row.content_type as 'post'|'question'|'answer',
+   slug: row.slug!,
+   title: row.title!,
+   views: Number(row.views ?? 0),
+   dwell_seconds: Number(row.dwell_seconds ?? 0),
+   likes: Number(row.likes ?? 0),
+   comments: Number(row.comments ?? 0),
+   score: Number(row.score ?? 0),
+  }));
  const items = await Promise.all(ranked.map(async ({author_id,...row})=>({...row,author:author_id?await publicProfile(author_id):null})));
  const totals=new Map<string,{author_id:string;score:number;items:number}>();
  for(const item of ranked){if(!item.author_id)continue;const current=totals.get(item.author_id)||{author_id:item.author_id,score:0,items:0};current.score+=Number(item.score)||0;current.items+=1;totals.set(item.author_id,current);}
- const profiles=await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row=>({profile:await publicProfile(row.author_id),score:row.score,items:row.items})));
- return {items:items.slice(0,10),profiles:profiles.filter(x=>x.profile)};
+ const profiles = await Promise.all([...totals.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(async row => {
+  const profile = await publicProfile(row.author_id);
+  return profile ? { profile, score: row.score, items: row.items } : null;
+ }));
+ return {items:items.slice(0,10),profiles:profiles.filter((entry): entry is NonNullable<typeof entry> => entry !== null)};
 });
 export const getUserPreferences=createServerFn({method:'GET'}).handler(async()=>{
  const u=await auth();const access=await api(`/rest/v1/developer_settings_access?user_id=eq.${u.id}&select=user_id&limit=1`,'GET',undefined,u.token);if(!access[0])return null;const rows=await api(`/rest/v1/user_preferences?user_id=eq.${u.id}&select=*&limit=1`,'GET',undefined,u.token);return rows[0]||null;
