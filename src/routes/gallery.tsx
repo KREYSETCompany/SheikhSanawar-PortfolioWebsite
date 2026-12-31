@@ -91,15 +91,14 @@ function Gallery() {
               <>
                 {[{ position: "left", index: (activeSlide - 1 + items.length) % items.length }, { position: "right", index: (activeSlide + 1) % items.length }].map(({ position, index }) => {
                   const it = items[index];
-                  return <button key={position} type="button" data-position={position} onClick={() => setActiveSlide(index)} aria-label={`Show ${it.title}`} className="gallery-stack-card gallery-stack-side bg-muted shadow-2xl">
+                  return <button key={position} type="button" data-position={position} onClick={() => setActiveSlide(index)} aria-label={`Show Sheikh Sanawar #${index + 1}`} className="gallery-stack-card gallery-stack-side bg-muted shadow-2xl">
                     <img src={it.image_url} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false}/>
                   </button>;
                 })}
               </>
             )}
-            {items[activeSlide] && <button type="button" data-position="active" onClick={() => setOpen(activeSlide)} aria-label={`Open ${items[activeSlide].title}`} className="gallery-stack-card gallery-stack-active bg-muted shadow-2xl">
-              <img src={items[activeSlide].image_url} alt={items[activeSlide].title} loading="eager" className="h-full w-full object-cover" draggable={false}/>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-5 pt-16 text-left text-lg font-semibold text-white">{items[activeSlide].title}</span>
+            {items[activeSlide] && <button type="button" data-position="active" onClick={() => setOpen(activeSlide)} aria-label={`Open Sheikh Sanawar #${activeSlide + 1}`} className="gallery-stack-card gallery-stack-active bg-muted shadow-2xl">
+              <img src={items[activeSlide].image_url} alt={`Sheikh Sanawar #${activeSlide + 1}`} loading="eager" className="h-full w-full object-cover" draggable={false}/>
             </button>}
           </div>
           <div className="mt-5 flex items-center justify-between gap-3">
