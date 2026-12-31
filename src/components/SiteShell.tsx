@@ -61,6 +61,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { user } = useAccount();
   useAccountRealtime(user?.id);
   const publishRelease = useServerFn(ensureSiteUpdate);
+  useEffect(() => {
+    const onToast = (event: Event) => {
+      const detail = (event as CustomEvent<{title?:string;message?:string}>).detail;
+      setLiveToast({ title: detail?.title || "New Notification", message: detail?.message || "You Have A New Update." });
+      window.setTimeout(() => setLiveToast(null), 5200);
+    };
+    window.addEventListener("account-live-toast", onToast);
+    return () => window.removeEventListener("account-live-toast", onToast);
+  }, []);
+
   const sidebar = false as boolean;
   useEffect(() => {
     if (user?.id === "a30f2156-5ded-4d60-8604-b2a24f48d57d") {
@@ -136,6 +146,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </aside>
         )}
       </div>
+      {liveToast && <div role="status" aria-live="polite" className="fixed right-4 top-20 z-[130] w-[min(24rem,calc(100vw-2rem))] animate-in slide-in-from-right-4 rounded-[1.5rem] border border-glass-edge bg-card/85 p-4 shadow-2xl backdrop-blur-2xl"><div className="flex items-start gap-3"><Bell className="mt-0.5 h-5 w-5 shrink-0"/><div className="min-w-0 flex-1"><p className="font-semibold">{liveToast.title}</p><p className="mt-1 text-sm text-muted-foreground">{liveToast.message}</p><Link to="/notifications" onClick={() => setLiveToast(null)} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">View Notifications</Link></div><button type="button" aria-label="Dismiss Notification" onClick={() => setLiveToast(null)} className="rounded-full p-1 hover:bg-muted"><X className="h-4 w-4"/></button></div></div>}
       <Ventraze />
     </div>
   );
