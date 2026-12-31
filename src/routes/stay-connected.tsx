@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
