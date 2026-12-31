@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { SocialLinks } from "@/components/SocialLinks";
 import { contactSchema, sendMessage } from "@/lib/portfolio.functions";
 
@@ -55,7 +55,7 @@ function StayConnected() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {emails.map((e) => <a key={e.label} data-preserve-case href={`mailto:${e.address}`} className="glass-card flex min-w-0 items-center gap-4 rounded-[1.65rem] border border-glass-edge bg-card/50 p-5 backdrop-blur-xl transition-transform hover:-translate-y-0.5">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-glass-edge bg-background/60"><span className="flex items-center gap-1.5"><img src="/kreyset.png" alt="KREYSET" className="h-7 w-7 rounded-lg object-contain"/><img src="/gmail.png" alt="Gmail" className="h-7 w-7 rounded-lg object-contain"/></span></span>
-          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Gmail · {e.label}</span><span className="mt-1 block break-all text-sm font-semibold">{e.address}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">Gmail · {e.address.includes("WorkWithOwlen") ? "GamerOwlen" : e.address.includes("WorkWithKREYSET") ? "KREYSET" : "KREYSET (Registered Name)"}</span><span className="mt-1 block break-all text-sm font-semibold">{e.address}</span></span>
           <span className="shrink-0 text-xs font-semibold">Visit ↗</span>
         </a>)}
       </div>
