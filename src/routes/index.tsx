@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
-import { ArrowUpRight, Send } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { ArrowUpRight, Send, ChevronLeft, ChevronRight, FileText, ShieldCheck, Users } from "lucide-react";
 import { Slideshow } from "@/components/Slideshow";
 import { TypingHero } from "@/components/TypingHero";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -44,6 +44,8 @@ function SectionHead({ title }: { title: string; n: string }) {
 function Index() {
   const { gallery, blog } = Route.useLoaderData();
   const [idx, setIdx] = useState(0);
+  const legalCarousel = useRef<HTMLDivElement>(null);
+  const scrollLegal = (direction: number) => legalCarousel.current?.scrollBy({ left: direction * (legalCarousel.current.clientWidth * 0.86), behavior: "smooth" });
   const onIndex = useCallback((i: number) => setIdx(i), []);
 
   return (
@@ -113,12 +115,29 @@ function Index() {
 
       <section className="mx-auto max-w-3xl px-[1.15rem] pt-20">
         <SectionHead title="Legal Documentations" n="07" />
-        <div className="mt-8 space-y-3">
-          {LEGAL.map((l) => (
-            <Link key={l.to} to={l.to} className="card-line flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-lg">
-              {l.title} <ArrowUpRight className="h-5 w-5 shrink-0" />
-            </Link>
-          ))}
+        <div className="mt-8">
+          <div ref={legalCarousel} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Legal Documentation Carousel">
+            {LEGAL.map((l, i) => {
+              const Icon = i === 0 ? FileText : i === 1 ? ShieldCheck : Users;
+              return (
+                <Link key={l.to} to={l.to} className="card-line group flex min-h-52 min-w-[86%] snap-center flex-col justify-between rounded-2xl p-5 sm:min-w-[calc(50%-0.5rem)] sm:p-6">
+                  <div>
+                    <span className="grid h-12 w-12 place-items-center rounded-xl border border-glass-edge bg-muted/70"><Icon className="h-6 w-6" /></span>
+                    <h3 className="mt-5 text-xl font-semibold">{l.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{l.summary}</p>
+                  </div>
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">Read Document <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">Swipe To Explore All Three Documents</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => scrollLegal(-1)} aria-label="Previous Legal Document" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
+              <button type="button" onClick={() => scrollLegal(1)} aria-label="Next Legal Document" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
