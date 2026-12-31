@@ -120,6 +120,9 @@ function SettingsPage() {
       <Label>Quality & Effects</Label>
       <Select<Quality> label="Quality & Effects" value={s.quality} options={QUALITY} onChange={(v) => s.set({ quality: v })} />
       <p className="mt-2 text-sm text-muted-foreground">2K And 4K Show Every Effect. 480P To 1080P Remove Blur Effects. 142P To 360P Also Remove Shadows And Animations To Save Battery. Photos Always Load In Their Original Quality.</p>
+      <Label>Device Type</Label>
+      <Select<"pc" | "laptop" | "tablet" | "tv" | "mobile"> label="Device Type" value={s.deviceType} options={[{id:"pc",label:"PC"},{id:"laptop",label:"Laptop"},{id:"tablet",label:"Tablet"},{id:"tv",label:"TV"},{id:"mobile",label:"Mobile"}]} onChange={(v) => s.set({ deviceType: v })} />
+      <p className="mt-2 text-sm text-muted-foreground">Adjusts Layout Density, Content Width, And Interface Spacing For Your Selected Device Type. You Can Change It At Any Time.</p>
       <Label>Slideshow Motion</Label>
       <Select<Motion> label="Slideshow Motion" value={s.motion} options={MOTION} onChange={(v) => s.set({ motion: v })} />
 
