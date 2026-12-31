@@ -29,20 +29,15 @@ export const recordPublicContentEngagement = createServerFn({ method: "POST" })
 
     if (targetResult.error || !targetResult.data) return { ok: false };
 
-    const { error } = await supabaseAdmin.from("content_engagement").upsert(
-      {
-        content_type: data.type,
-        content_id: data.id,
-        user_id: user?.id ?? null,
-        visitor_id: data.visitorId,
-        event_type: data.event,
-        dwell_seconds: data.event === "dwell" ? data.seconds : 0,
-      },
-      {
-        onConflict: "content_type,content_id,visitor_id,event_type",
-        ignoreDuplicates: true,
-      },
-    );
+    const { error } = await supabaseAdmin.from("content_engagement").insert({
+      content_type: data.type,
+      content_id: data.id,
+      user_id: user?.id ?? null,
+      visitor_id: data.visitorId,
+      event_type: data.event,
+      dwell_seconds: data.event === "dwell" ? data.seconds : 0,
+    });
+    if (error?.code === "23505") return { ok: true, duplicate: true };
     if (error) throw new Error("Content Engagement Could Not Be Recorded.");
     return { ok: true };
   });
