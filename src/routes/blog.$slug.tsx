@@ -22,12 +22,14 @@ export const Route = createFileRoute("/blog/$slug")({
     const title = loaderData ? `${loaderData.seo_title || loaderData.title} — Sheikh Sanawar` : "Blog Post — Sheikh Sanawar";
     const desc = loaderData ? loaderData.seo_description || loaderData.excerpt : "A Post From Sheikh Sanawar.";
     return {
+      links: loaderData ? [{ rel: "canonical", href: `https://sheikhsanawar.lovable.app/blog/${encodeURIComponent(loaderData.slug)}` }] : [],
       meta: [
         { title },
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
+        ...(loaderData ? [{ property: "og:url", content: `https://sheikhsanawar.lovable.app/blog/${encodeURIComponent(loaderData.slug)}` }] : []),
         { name: "twitter:card", content: "summary" },
         ...(loaderData ? [{ name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" }] : [{ name: "robots", content: "noindex" }]),
       ],
