@@ -16,18 +16,28 @@ export const Route = createFileRoute("/profile/$username")({
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(profileQuery(params.username));
     if (!p) throw notFound();
-    return { name: p.name || p.username, username: p.username };
+    return { name: p.name || p.username, username: p.username, bio: p.bio || "", avatarUrl: p.avatar_url || "" };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData ? [
-      { title: `${loaderData.name} (@${loaderData.username}) — Sheikh Sanawar Community` },
-      { name: "description", content: `See ${loaderData.name}'s Profile And Posts On The Sheikh Sanawar Community.` },
-      { property: "og:title", content: `${loaderData.name} (@${loaderData.username})` },
-      { property: "og:description", content: `See ${loaderData.name}'s Profile And Posts.` },
-      { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary" },
-    ] : [{ title: "Profile — Sheikh Sanawar" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ loaderData }) => {
+    const title = loaderData ? `${loaderData.name} (@${loaderData.username}) — Sheikh Sanawar Community` : "Profile — Sheikh Sanawar";
+    const description = loaderData?.bio?.trim().slice(0, 155) || (loaderData ? `View ${loaderData.name}'s Public Profile, Posts, And Community Activity.` : "Public Community Profile.");
+    const canonical = loaderData ? `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}` : undefined;
+    const schema = loaderData ? { "@context": "https://schema.org", "@type": "ProfilePage", name: title, description, url: canonical, mainEntity: { "@type": "Person", name: loaderData.name, alternateName: loaderData.username, description, image: loaderData.avatarUrl || undefined } } : null;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { name: "robots", content: loaderData ? "index, follow, max-image-preview:large" : "noindex" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "profile" },
+        ...(loaderData?.avatarUrl ? [{ property: "og:image", content: loaderData.avatarUrl }] : []),
+        { name: "twitter:card", content: loaderData?.avatarUrl ? "summary_large_image" : "summary" },
+      ],
+      links: canonical ? [{ rel: "canonical", href: canonical }] : [],
+      scripts: schema ? [{ type: "application/ld+json", children: JSON.stringify(schema).replace(/</g, "\\u003c") }] : [],
+    };
+  },
   errorComponent: ProfileError,
   notFoundComponent: () => <div className="mx-auto max-w-3xl px-[1.15rem] pt-12"><p className="text-lg">This Profile Was Not Found.</p><Link to="/community" className="btn-solid mt-6 inline-block rounded-2xl px-6 py-3">Back To Community</Link></div>,
   component: ProfilePage,
