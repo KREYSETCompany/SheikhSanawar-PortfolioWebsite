@@ -285,3 +285,25 @@ export const addQnAComment=createServerFn({method:'POST'}).inputValidator((v:unk
 export const deleteQnAComment=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{
  const u=await auth();await api(`/rest/v1/content_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};
 });
+
+export type SiteSearchResult = { type: 'post'|'question'|'answer'; title: string; excerpt: string; slug: string; url: string; created_at: string };
+export const searchSiteContent=createServerFn({method:'GET'})
+ .inputValidator((v:unknown)=>z.object({query:z.string().trim().min(2).max(240)}).parse(v))
+ .handler(async({data}):Promise<SiteSearchResult[]>=>{
+  const term=data.query.replace(/[,*()]/g,' ').trim();
+  const pattern=encodeURIComponent('%'+term+'%');
+  const [posts,questions,answers]=await Promise.all([
+   api('/rest/v1/blog_posts?status=eq.published&or=(title.ilike.'+pattern+',body.ilike.'+pattern+',excerpt.ilike.'+pattern+')&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=30'),
+   api('/rest/v1/questions?or=(title.ilike.'+pattern+',body.ilike.'+pattern+')&select=title,body,slug,created_at&order=created_at.desc&limit=30'),
+   api('/rest/v1/question_answers?body=ilike.'+pattern+'&select=body,question_id,created_at&order=created_at.desc&limit=30')
+  ]);
+  const answerResults=await Promise.all((answers as {body:string;question_id:string;created_at:string}[]).map(async a=>{
+   const q=await api('/rest/v1/questions?id=eq.'+a.question_id+'&select=title,slug&limit=1');
+   return q[0]?{type:'answer' as const,title:q[0].title,excerpt:a.body.slice(0,260),slug:q[0].slug,url:'/questions/'+q[0].slug,created_at:a.created_at}:null;
+  }));
+  return [
+   ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string}[]).map(p=>({type:'post' as const,title:p.title,excerpt:p.excerpt||p.body.slice(0,260),slug:p.slug,url:'/blog/'+p.slug,created_at:p.published_at})),
+   ...(questions as {title:string;body:string;slug:string;created_at:string}[]).map(q=>({type:'question' as const,title:q.title,excerpt:q.body.slice(0,260),slug:q.slug,url:'/questions/'+q.slug,created_at:q.created_at})),
+   ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null)
+  ].slice(0,60);
+ });
