@@ -6,7 +6,7 @@ import { renderErrorPage } from "./lib/error-page";
 // Lists Public Profiles And Public Community Content For Search Engines.
 async function sitemap(origin: string): Promise<Response> {
   const base = (process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || "").replace(/\/+$/, "");
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "";
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_ANON_KEY"] || "";
   const headers = { apikey: key };
   const urls: { path: string; lastmod?: string }[] = [
     { path: "/" }, { path: "/about" }, { path: "/gallery" }, { path: "/blog" },
