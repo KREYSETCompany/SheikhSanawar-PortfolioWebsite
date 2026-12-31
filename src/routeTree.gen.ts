@@ -202,7 +202,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/music': typeof MusicRoute
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
@@ -231,7 +230,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/music'
     | '/about'
     | '/account'
     | '/auth'
@@ -257,7 +255,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/music'
     | '/about'
     | '/account'
     | '/auth'
@@ -282,7 +279,6 @@ export interface FileRouteTypes {
     | '/legal'
   id:
     | '__root__'
-    | '/music'
     | '/'
     | '/about'
     | '/account'
@@ -343,11 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/music': {
-      id: '/music'
-      path: '/music'
-      fullPath: '/music'
-      preLoaderRoute: typeof MusicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
