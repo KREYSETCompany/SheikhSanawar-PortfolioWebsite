@@ -54,10 +54,10 @@ function StayConnected() {
       <h2 className="mt-14 font-serif text-4xl font-bold tracking-tight">Email</h2>
       <div className="relative mt-5">
        <div id="email-card-rail" className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]">
-        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[17rem] min-w-[min(82vw,21rem)] snap-start flex-col items-center justify-between rounded-[2rem] p-6 text-center">
-          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-20 w-20 rounded-[1.6rem] object-contain"/>
-          <p data-preserve-case className="break-all text-xl font-semibold tracking-tight">{e.address}</p>
-          <a data-preserve-case href={`mailto:${e.address}`} className="email-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold">Visit Email <ArrowRight className="h-4 w-4"/></a>
+        {emails.map((e) => { const gmail=e.address.toLowerCase().endsWith("@gmail.com"); return <article key={e.label} style={{"--brand-accent":gmail?"#4285f4":"#3978ff"} as React.CSSProperties} className="email-brand-card liquid-glass flex min-h-[14.5rem] min-w-[min(78vw,17rem)] snap-start flex-col items-center justify-between rounded-[1.65rem] p-4 text-center sm:min-w-[17rem] sm:p-5">
+          <img src={gmail?"/gmail.png":"/kreyset.png"} alt={gmail?"Gmail":"KREYSET"} className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-full bg-white p-2 object-contain sm:h-20 sm:w-20 sm:p-2.5"/>
+          <p data-preserve-case className="max-w-full break-all text-base font-semibold tracking-tight sm:text-lg">{e.address}</p>
+          <a data-preserve-case href={`mailto:${e.address}`} className="email-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold">Visit Email <ArrowRight className="h-4 w-4"/></a>
         </article>; })}
        </div>
        <button type="button" aria-label="Next Email Card" onClick={()=>document.getElementById("email-card-rail")?.scrollBy({left:document.getElementById("email-card-rail")!.clientWidth*.82,behavior:"smooth"})} className="btn-3d absolute -right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ArrowRight className="h-5 w-5"/></button>
