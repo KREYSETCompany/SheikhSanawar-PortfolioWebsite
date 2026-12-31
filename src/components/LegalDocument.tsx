@@ -3,12 +3,12 @@ import { ArrowLeft, FileText, ShieldCheck } from "lucide-react";
 
 type LegalSection = { readonly title: string; readonly paragraphs: readonly string[]; readonly bullets?: readonly string[] };
 export function LegalDocument({ title, subtitle, updated, documentId, children }: { title: string; subtitle: string; updated: string; documentId: string; children: readonly LegalSection[] }) {
-  return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+  return <div data-legal-document className="legal-document mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
     <Link to="/legal" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Legal Library</Link>
     <article className="overflow-hidden rounded-[2rem] border border-glass-edge bg-card/80 shadow-xl backdrop-blur-xl">
       <header className="border-b border-glass-edge bg-gradient-to-br from-blue-500/10 via-card to-card px-6 py-9 sm:px-10 sm:py-12">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground"><FileText className="h-4 w-4" /> Official Website Documentation</div>
-        <h1 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+        <h1 className="mt-5 max-w-3xl font-sans text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{subtitle}</p>
         <div className="mt-7 grid gap-3 text-sm sm:grid-cols-2">
           <div className="rounded-2xl border border-glass-edge bg-background/65 p-4"><span className="block text-xs text-muted-foreground">Document Reference</span><strong className="mt-1 block">{documentId}</strong></div>
