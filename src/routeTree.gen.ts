@@ -17,9 +17,11 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as FunFactsRouteImport } from './routes/fun-facts'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as HotboardRouteImport } from './routes/hotboard'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
+import { Route as SitemapXmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -71,6 +73,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HotboardRoute = HotboardRouteImport.update({
+  id: '/hotboard',
+  path: '/hotboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -79,6 +86,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StayConnectedRoute = StayConnectedRouteImport.update({
@@ -147,6 +159,12 @@ export interface FileRoutesByFullPath {
   '/fun-facts': typeof FunFactsRoute
   '/gallery': typeof GalleryRoute
   '/help': typeof HelpRoute
+  '/hotboard': typeof HotboardRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
+  '/hotboard': typeof HotboardRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
+  '/hotboard': typeof HotboardRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
   '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/stay-connected': typeof StayConnectedRoute
@@ -217,6 +235,10 @@ export interface FileRouteTypes {
     | '/fun-facts'
     | '/gallery'
     | '/help'
+  | '/hotboard'
+  | '/hotboard'
+    | '/hotboard'
+    | '/sitemap.xml'
     | '/notifications'
     | '/settings'
     | '/stay-connected'
@@ -287,6 +309,8 @@ export interface RootRouteChildren {
   FunFactsRoute: typeof FunFactsRoute
   GalleryRoute: typeof GalleryRoute
   HelpRoute: typeof HelpRoute
+  HotboardRoute: typeof HotboardRoute
+  SitemapXmlRoute: typeof SitemapXmlRoute
   NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   StayConnectedRoute: typeof StayConnectedRoute
@@ -358,6 +382,20 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hotboard': {
+      id: '/hotboard'
+      path: '/hotboard'
+      fullPath: '/hotboard'
+      preLoaderRoute: typeof HotboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -463,6 +501,8 @@ const rootRouteChildren: RootRouteChildren = {
   FunFactsRoute: FunFactsRoute,
   GalleryRoute: GalleryRoute,
   HelpRoute: HelpRoute,
+  HotboardRoute: HotboardRoute,
+  SitemapXmlRoute: SitemapXmlRoute,
   NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,
