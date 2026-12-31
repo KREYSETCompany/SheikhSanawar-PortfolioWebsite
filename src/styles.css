@@ -735,3 +735,58 @@ html.rm body::before { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .friend-celebration-glow, .friend-avatar-enter { animation: none !important; }
 }
+
+
+/* Lightning And Shadow — Editorial White Product Hero */
+.editorial-hero {
+  min-height: clamp(42rem, 88svh, 58rem);
+  color: #fff;
+  background: radial-gradient(ellipse 48rem 25rem at 50% 4%, rgb(255 255 255 / 10%), transparent 72%), linear-gradient(180deg, #090a0d 0%, #111216 52%, #08090b 100%);
+  perspective: none;
+}
+.editorial-hero::before {
+  content: ""; position: absolute; z-index: 1; top: 10.7rem; left: 50%; width: min(72vw, 48rem); height: 5.5rem;
+  transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at center, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 9%) 34%, transparent 72%);
+  filter: blur(22px);
+}
+.editorial-hero__ambient {
+  position: absolute; z-index: 0; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 34rem 28rem at 18% 64%, rgb(255 255 255 / 8%), transparent 72%), radial-gradient(ellipse 32rem 25rem at 82% 62%, rgb(255 255 255 / 7%), transparent 72%), linear-gradient(115deg, transparent 0 47%, rgb(255 255 255 / 3%) 50%, transparent 53% 100%);
+}
+.editorial-hero__redwash { position: absolute; z-index: 0; width: 19rem; height: 19rem; border-radius: 50%; pointer-events: none; filter: blur(82px); opacity: .2; }
+.editorial-hero__redwash--left { left: -10rem; top: 48%; background: #d51f35; }
+.editorial-hero__redwash--right { right: -11rem; top: 18%; width: 15rem; height: 25rem; background: #b51d2d; opacity: .14; }
+.editorial-hero__heading { text-shadow: none; }
+.editorial-hero__eyebrow { color: rgb(255 255 255 / 48%); font-size: .62rem; font-weight: 600; letter-spacing: .3em; }
+.editorial-hero__title { color: #fff; text-shadow: none !important; animation: none !important; transform: none !important; }
+.editorial-hero__lightline { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 94%), transparent); box-shadow: 0 5px 22px rgb(255 255 255 / 34%), 0 15px 48px rgb(255 255 255 / 12%); }
+.editorial-hero__products { perspective: 1200px; }
+.editorial-product { min-width: 0; text-align: left; }
+.editorial-product__image-wrap {
+  position: relative; display: grid; min-height: 16rem; overflow: hidden; place-items: center; border: 1px solid rgb(255 255 255 / 18%); border-radius: 1.35rem;
+  background: radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 18%), transparent 65%), linear-gradient(145deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), inset 0 -24px 44px rgb(0 0 0 / 28%), 0 28px 70px -38px rgb(0 0 0 / 95%);
+}
+.editorial-product__image-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / 16%), transparent 26% 68%, rgb(255 255 255 / 7%)); mix-blend-mode: screen; }
+.editorial-product__image { display: block; width: 100%; height: 18rem; object-fit: contain; padding: 1rem; filter: brightness(1.12) contrast(1.08) saturate(1.08); transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .45s ease; }
+.editorial-product--sport .editorial-product__image { object-fit: cover; padding: 0; }
+.editorial-product:hover .editorial-product__image { transform: scale(1.045); filter: brightness(1.2) contrast(1.1) saturate(1.12); }
+.editorial-product__caption { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; padding: .9rem .15rem 0; color: rgb(255 255 255 / 62%); }
+.editorial-product__caption span { font-size: .58rem; letter-spacing: .2em; }
+.editorial-product__caption strong { color: rgb(255 255 255 / 94%); font-size: .88rem; font-weight: 500; letter-spacing: .02em; }
+.editorial-hero__centerpiece { align-self: center; justify-self: center; color: rgb(255 255 255 / 38%); text-align: center; }
+.editorial-hero__center-mark { display: block; font-family: Georgia, serif; font-size: clamp(3rem, 5vw, 5rem); font-weight: 400; letter-spacing: -.12em; }
+.editorial-hero__center-rule { display: block; width: 2.5rem; height: 1px; margin: 1.3rem auto; background: rgb(255 255 255 / 35%); }
+.editorial-hero__center-note { font-size: .48rem; letter-spacing: .2em; white-space: nowrap; }
+@media (min-width: 640px) {
+  .editorial-product--polo { transform: translateY(1.4rem) rotateY(5deg); }
+  .editorial-product--sport { transform: translateY(-.8rem) rotateY(-5deg); }
+  .editorial-product__image-wrap { min-height: 20rem; }
+  .editorial-product__image { height: 22rem; }
+}
+@media (dynamic-range: high) and (color-gamut: p3) {
+  .editorial-hero__lightline { background: linear-gradient(90deg, transparent, color(display-p3 1 1 1), transparent); box-shadow: 0 5px 24px color(display-p3 1 1 1 / .48), 0 16px 52px color(display-p3 1 1 1 / .18); }
+  .editorial-product__image-wrap { border-color: color(display-p3 1 1 1 / .24); box-shadow: inset 0 1px 0 color(display-p3 1 1 1 / .38), 0 30px 72px -38px #000; }
+}
+@media (prefers-reduced-motion: reduce) { .editorial-product__image, .editorial-product:hover .editorial-product__image { transition: none; transform: none; } }
