@@ -102,7 +102,7 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
 
   return (
     <div className="mt-3 space-y-3">
-      <Button asChild variant="outline" className="w-full"><Link to="/music"><Music2 className="mr-2 h-4 w-4"/>Open Full-Screen Music Library</Link></Button>
+      <Button asChild variant="outline" className="w-full"><a href="/music"><Music2 className="mr-2 h-4 w-4"/>Open Full-Screen Music Library</a></Button>
       {rows.map((r) => (
         <div key={r.id} className="glass-panel space-y-3 rounded-xl p-4">
           <AudioCoverEditor trackId={r.id} trackName={r.name} {...(r.coverUrl ? { coverUrl: r.coverUrl } : {})} onSaved={m.refreshSaved} />
