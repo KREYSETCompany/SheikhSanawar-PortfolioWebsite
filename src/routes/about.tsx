@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { ABOUT_INTRO, ABOUT_SECTIONS } from "@/lib/about-content";
 import { Disclaimer, InfoNote } from "@/components/SiteNotes";
