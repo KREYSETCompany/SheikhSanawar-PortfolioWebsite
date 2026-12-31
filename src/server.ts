@@ -3,17 +3,40 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
-// Lists Public Pages And Published Posts For Search Engines.
+// Lists Public Profiles And Public Community Content For Search Engines.
 async function sitemap(origin: string): Promise<Response> {
   const base = (process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || "").replace(/\/+$/, "");
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "";
-  const paths = ["/", "/about", "/gallery", "/blog", "/community", "/stay-connected", "/help", "/legal"];
+  const headers = { apikey: key, authorization: \`Bearer \${key}\` };
+  const urls: { path: string; lastmod?: string }[] = [
+    { path: "/" }, { path: "/about" }, { path: "/gallery" }, { path: "/blog" },
+    { path: "/questions" }, { path: "/community" }, { path: "/stay-connected" },
+    { path: "/help" }, { path: "/legal" }, { path: "/hotboard" },
+  ];
   try {
-    const res = await fetch(`${base}/rest/v1/blog_posts?select=slug&status=eq.published&limit=1000`, { headers: { apikey: key } });
-    if (res.ok) for (const p of (await res.json()) as { slug: string }[]) paths.push(`/blog/${encodeURIComponent(p.slug)}`);
-  } catch (error) { console.error(error); }
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${origin}${p}</loc></url>`).join("")}</urlset>`;
-  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } });
+    const [postsResponse, questionsResponse, profilesResponse] = await Promise.all([
+      fetch(\`\${base}/rest/v1/blog_posts?select=slug,updated_at&status=eq.published&order=published_at.desc&limit=5000\`, { headers }),
+      fetch(\`\${base}/rest/v1/questions?select=slug,updated_at&order=created_at.desc&limit=5000\`, { headers }),
+      fetch(\`\${base}/rest/v1/profiles?select=username,updated_at&username=not.is.null&order=created_at.desc&limit=5000\`, { headers }),
+    ]);
+    if (postsResponse.ok) {
+      const posts = await postsResponse.json() as { slug: string; updated_at?: string }[];
+      for (const post of posts) urls.push({ path: \`/blog/\${encodeURIComponent(post.slug)}\`, lastmod: post.updated_at });
+    }
+    if (questionsResponse.ok) {
+      const questions = await questionsResponse.json() as { slug: string; updated_at?: string }[];
+      for (const question of questions) urls.push({ path: \`/questions/\${encodeURIComponent(question.slug)}\`, lastmod: question.updated_at });
+    }
+    if (profilesResponse.ok) {
+      const profiles = await profilesResponse.json() as { username: string; updated_at?: string }[];
+      for (const profile of profiles) urls.push({ path: \`/profile/\${encodeURIComponent(profile.username)}\`, lastmod: profile.updated_at });
+    }
+  } catch (error) {
+    console.error("Sitemap Content Could Not Be Fully Loaded.", error);
+  }
+  const xmlEscape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const xml = \`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\${urls.map((entry) => \`<url><loc>\${xmlEscape(origin + entry.path)}</loc>\${entry.lastmod ? \`<lastmod>\${xmlEscape(entry.lastmod)}</lastmod>\` : ""}</url>\`).join("")}</urlset>\`;
+  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=900" } });
 }
 
 type ServerEntry = {
