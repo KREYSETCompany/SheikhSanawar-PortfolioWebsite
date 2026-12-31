@@ -41,9 +41,10 @@ function QuestionPage(){
  const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
  const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);
  const isOwnQuestion=!!user&&user.id===q.author_id;
- return <Page title="Community Question"><ContentEngagement type="question" id={q.id} />
+ return <Page title="Community Question">
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
+   <ContentEngagement type="question" id={q.id} />
    <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
