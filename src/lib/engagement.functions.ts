@@ -44,15 +44,22 @@ export const getPublicContentEngagementStats = createServerFn({ method: "GET" })
   }).parse(value))
   .handler(async ({ data }) => {
     const admin = supabaseAdmin as any;
-    const { data: events, error } = await admin
-      .from("content_engagement")
-      .select("event_type,dwell_seconds")
-      .eq("content_type", data.type)
-      .eq("content_id", data.id);
-    if (error) return { views: 0, dwellSeconds: 0 };
-    const rows = (events ?? []) as { event_type: string; dwell_seconds: number }[];
-    return {
-      views: rows.filter((event) => event.event_type === "view").length,
-      dwellSeconds: rows.filter((event) => event.event_type === "dwell").reduce((total, event) => total + Number(event.dwell_seconds || 0), 0),
-    };
+    let views = 0;
+    let dwellSeconds = 0;
+    for (let offset = 0; ; offset += 1000) {
+      const { data: events, error } = await admin
+        .from("content_engagement")
+        .select("event_type,dwell_seconds")
+        .eq("content_type", data.type)
+        .eq("content_id", data.id)
+        .range(offset, offset + 999);
+      if (error) return { views: 0, dwellSeconds: 0 };
+      const rows = (events ?? []) as { event_type: string; dwell_seconds: number }[];
+      for (const event of rows) {
+        if (event.event_type === "view") views += 1;
+        if (event.event_type === "dwell") dwellSeconds += Number(event.dwell_seconds || 0);
+      }
+      if (rows.length < 1000) break;
+    }
+    return { views, dwellSeconds };
   });
