@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, FileText, ShieldCheck } from "lucide-react";
 
-type LegalSection = { title: string; paragraphs: string[]; bullets?: string[] };
-export function LegalDocument({ title, subtitle, updated, documentId, children }: { title: string; subtitle: string; updated: string; documentId: string; children: LegalSection[] }) {
+type LegalSection = { readonly title: string; readonly paragraphs: readonly string[]; readonly bullets?: readonly string[] };
+export function LegalDocument({ title, subtitle, updated, documentId, children }: { title: string; subtitle: string; updated: string; documentId: string; children: readonly LegalSection[] }) {
   return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
     <Link to="/legal" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Legal Library</Link>
     <article className="overflow-hidden rounded-[2rem] border border-glass-edge bg-card/80 shadow-xl backdrop-blur-xl">
