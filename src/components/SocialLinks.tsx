@@ -22,9 +22,9 @@ export function SocialLinks(){
  const rail=useRef<HTMLDivElement>(null);
  return <div className="relative">
   <div ref={rail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]" aria-label="Social Platforms">
-   {socialLinks.map(({name,url,icon:I,color})=><article key={name} style={{"--brand-accent":name==="YouTube"?"#ff0033":name==="Instagram"?"#d9468b":name==="X"?"#a8b3c7":name==="Twitch"?"#9146ff":name==="LinkedIn"?"#0a66c2":name==="Reddit"?"#ff4500":name==="Pinterest"?"#bd081c":name==="Facebook"?"#1877f2":name==="Bluesky"?"#1185fe":name==="Substack"?"#ff6719":"#3295c9"} as CSSProperties} className="social-brand-card liquid-glass relative flex min-h-[15.5rem] min-w-[min(76vw,15.5rem)] snap-start flex-col items-center justify-between overflow-hidden rounded-[1.65rem] p-4 text-center sm:min-w-[15.5rem] sm:p-5">
+   {socialLinks.map(({name,url,icon:I,color})=><article key={name} style={{"--brand-accent":name==="YouTube"?"#ff0033":name==="Instagram"?"#d9468b":name==="X"?"#a8b3c7":name==="Twitch"?"#9146ff":name==="LinkedIn"?"#0a66c2":name==="Reddit"?"#ff4500":name==="Pinterest"?"#bd081c":name==="Facebook"?"#1877f2":name==="Bluesky"?"#1185fe":name==="Substack"?"#ff6719":"#3295c9"} as CSSProperties} className="social-brand-card liquid-glass relative flex min-h-[14.75rem] min-w-[min(73vw,14.75rem)] snap-start flex-col items-center justify-between overflow-hidden rounded-[1.65rem] p-4 text-center sm:min-w-[14.75rem] sm:p-4">
     <span className="text-xs font-semibold uppercase tracking-[.2em] text-muted-foreground">{name}</span>
-    <span className="social-brand-mark grid h-20 w-20 place-items-center rounded-full sm:h-[5.5rem] sm:w-[5.5rem]"><I className={`h-14 w-14 ${color} sm:h-16 sm:w-16`}/></span>
+    <span className="social-brand-mark grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full sm:h-20 sm:w-20"><I className={`h-12 w-12 ${color} sm:h-14 sm:w-14`}/></span>
     <a href={url} target="_blank" rel="noreferrer" className="social-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold">Visit Link <ArrowRight className="h-4 w-4"/></a>
    </article>)}
   </div>
