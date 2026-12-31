@@ -78,11 +78,11 @@ export function AccountAudios({ part }: { part: "upload" | "list" }) {
   if (part === "upload") return (
     <div className="card-line mt-6 space-y-3 rounded-2xl p-4">
       <p className="text-lg font-semibold">Add Music</p>
-      <p className="text-sm text-muted-foreground">Upload A Full-Length Audio Track, Add A Caption, And Keep It In Your Music Library.</p>
+      <p className="text-sm text-muted-foreground">Choose A Full-Length Audio Track, Add A Caption, And Save It Directly To Your Account.</p>
       <input ref={input} aria-label="Choose Audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setMsg(""); if (f) setName(f.name.replace(/\.[^.]+$/, "").slice(0, 80)); }} className="sr-only" />
       <input aria-label="Audio Name" placeholder="Name Your Audio" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="field w-full px-4 py-3 text-base" />
       <textarea aria-label="Music Caption" placeholder="Add A Caption (Optional)" value={caption} maxLength={500} onChange={(e) => setCaption(e.target.value)} className="field min-h-20 w-full px-4 py-3 text-base" />
-      <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Saving..." : file ? "Save Your Audio" : "Upload Your Audio"}</Button>
+      <Button onClick={() => (file ? void saveNow() : input.current?.click())} disabled={busy}><Upload className="h-5 w-5" />{busy ? "Adding..." : file ? "Add To Account" : "Choose Audio To Add"}</Button>
       {file && <p className="text-sm">Audio Uploaded.</p>}
       {offer && (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-black/50 p-4"><div role="dialog" aria-modal="true" aria-label="Save Audio To Account" className="w-full max-w-sm space-y-4 bg-background p-5 text-center">
