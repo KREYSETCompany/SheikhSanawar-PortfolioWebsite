@@ -6,7 +6,7 @@ export const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 export function checkAudioFile(f: { name: string; type: string; size: number }): string | null {
   const ext = f.name.toLowerCase().split(".").pop() ?? "";
   const okType = (AUDIO_TYPES as readonly string[]).includes(f.type) || ["mp3", "wav", "ogg", "m4a", "aac", "flac"].includes(ext);
-  if (!okType) return "Choose An MP3, WAV, OGG, M4A, AAC, Or FLAC Audio File.";
+  if (!okType) return "Only MP3, WAV, OGG, M4A, AAC, And FLAC Audio Files Are Supported.";
   if (f.size > MAX_AUDIO_BYTES) return "This File Is Larger Than 20 MB.";
   if (f.size === 0) return "This File Is Empty.";
   return null;
