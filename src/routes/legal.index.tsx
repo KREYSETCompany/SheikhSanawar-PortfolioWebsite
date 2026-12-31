@@ -17,10 +17,10 @@ export const Route = createFileRoute("/legal/")({
         <section className="rounded-[2rem] border border-glass-edge bg-gradient-to-br from-blue-500/10 via-card to-card p-6 shadow-lg backdrop-blur-xl sm:p-9">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground"><BookOpen className="h-4 w-4" /> Document Library</div>
           <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Policies, Rights And Responsibilities</h2>
-          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Review the documents that explain how this website operates, how information may be handled, and the standards expected from community members. Each document is organised as a readable policy with numbered sections.</p>
+          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Review The Documents That Explain How This Website Operates, How Information May Be Handled, And The Standards Expected From Community Members. Each Document Is Organised As A Readable Policy With Numbered Sections.</p>
           <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
-            <div className="rounded-2xl border border-glass-edge bg-background/60 p-4"><ShieldCheck className="mb-2 h-5 w-5"/><strong>Read Before Use</strong><p className="mt-1 text-muted-foreground">Understand the rules that apply to accounts and features.</p></div>
-            <div className="rounded-2xl border border-glass-edge bg-background/60 p-4"><FileText className="mb-2 h-5 w-5"/><strong>Current Published Versions</strong><p className="mt-1 text-muted-foreground">Check the update date shown inside each document.</p></div>
+            <div className="rounded-2xl border border-glass-edge bg-background/60 p-4"><ShieldCheck className="mb-2 h-5 w-5"/><strong>Read Before Use</strong><p className="mt-1 text-muted-foreground">Understand The Rules That Apply To Accounts And Features.</p></div>
+            <div className="rounded-2xl border border-glass-edge bg-background/60 p-4"><FileText className="mb-2 h-5 w-5"/><strong>Current Published Versions</strong><p className="mt-1 text-muted-foreground">Check The Update Date Shown Inside Each Document.</p></div>
           </div>
         </section>
         <div className="space-y-3">
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/legal/")({
             </Link>
           ))}
         </div>
-        <p className="px-2 text-xs leading-5 text-muted-foreground">These documents are published website policies and are not a substitute for advice from a qualified legal professional. Mandatory rights under applicable law remain unaffected.</p>
+        <p className="px-2 text-xs leading-5 text-muted-foreground">These Documents Are Published Website Policies And Are Not A Substitute For Advice From A Qualified Legal Professional. Mandatory Rights Under Applicable Law Remain Unaffected.</p>
       </div>
     </Page>
   ),
