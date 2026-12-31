@@ -4,14 +4,13 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Flame, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
 import { useSettings } from "@/lib/settings";
 import { Intro } from "./Intro";
-import { Hotboard } from "./Hotboard";
 import { DeveloperTheme } from "./DeveloperTheme";
 import { Ventraze } from "./Ventraze";
 
