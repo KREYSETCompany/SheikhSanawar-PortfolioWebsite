@@ -313,6 +313,7 @@ function PasskeyEditor() {
   const [passkeys, setPasskeys] = useState<Array<{id:string;friendly_name?:string;created_at:string;last_used_at?:string}>>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [choice, setChoice] = useState<'device' | 'windows' | 'security-key' | null>(null);
 
   const refresh = useCallback(async () => {
     const { data, error } = await supabase.auth.passkey.list();
@@ -323,16 +324,25 @@ function PasskeyEditor() {
   useEffect(() => { void refresh().catch((error) => setMessage(error instanceof Error ? error.message : 'Passkeys Could Not Be Loaded.')); }, [refresh]);
 
   async function addPasskey() {
-    setBusy(true); setMessage('');
+    if (!choice) {
+      setMessage('Choose A Passkey Method First.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
     try {
       if (!window.isSecureContext || !('PublicKeyCredential' in window)) throw new Error('Passkeys Require HTTPS And A Supported Browser.');
+      const selectedLabel = choice === 'device' ? 'Device Biometrics' : choice === 'windows' ? 'Windows Hello' : 'External Security Key';
       const { data, error } = await supabase.auth.registerPasskey();
       if (error) throw error;
-      setMessage(data?.friendly_name ? `${data.friendly_name} Passkey Added.` : 'Passkey Added Successfully.');
+      setMessage(data?.friendly_name ? `${data.friendly_name} Passkey Added.` : `${selectedLabel} Passkey Added Successfully.`);
+      setChoice(null);
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Passkey Registration Could Not Be Completed.');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function removePasskey(id:string) {
@@ -350,8 +360,28 @@ function PasskeyEditor() {
   return (
     <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7">
       <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5" />Passkeys And Biometrics</h2>
-      <p className="text-sm text-muted-foreground">Add A Passkey To Sign In With Your Device's Available Biometrics, Windows Hello, Or A Security Key. Your Device Controls Which Verification Methods Are Available.</p>
-      <Button type="button" onClick={() => void addPasskey()} disabled={busy}>{busy ? 'Please Wait...' : 'Add A Passkey'}</Button>
+      <p className="text-sm text-muted-foreground">Choose Your Preferred Passkey Method. Your Browser And Device Will Confirm Which Authenticators Are Available.</p>
+      <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Choose Passkey Method">
+        {([
+          { value: 'device', title: 'Face ID / Fingerprint', detail: 'Device Biometrics' },
+          { value: 'windows', title: 'Windows Hello', detail: 'Windows Device Sign-In' },
+          { value: 'security-key', title: 'Security Device', detail: 'External Security Key' },
+        ] as const).map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            disabled={busy}
+            aria-pressed={choice === option.value}
+            onClick={() => { setChoice(option.value); setMessage(''); }}
+            className={`min-h-24 rounded-xl border p-3 text-left transition ${choice === option.value ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border bg-background hover:bg-muted'}`}
+          >
+            <span className="block text-sm font-semibold">{option.title}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{option.detail}</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-xs leading-relaxed text-muted-foreground">This Selection Indicates Your Preference. Supabase Uses The Browser's Native Passkey Prompt, So The Device May Offer A Different Available Method. Face ID And Fingerprint Are Managed By Your Operating System; They Are Not Separate Website Authentication Systems.</p>
+      <Button type="button" onClick={() => void addPasskey()} disabled={busy || !choice}>{busy ? 'Please Wait...' : choice ? 'Continue To Create Passkey' : 'Choose A Passkey Method'}</Button>
       <div className="space-y-2">
         {passkeys.map((passkey) => (
           <div key={passkey.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
