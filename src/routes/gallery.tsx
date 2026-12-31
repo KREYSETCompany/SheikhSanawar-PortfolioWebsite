@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
-import { GalleryVertical, LayoutGrid, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, GalleryVertical, LayoutGrid, Search } from "lucide-react";
 import { PhotoViewer } from "@/components/PhotoViewer";
 import { galleryQuery } from "@/lib/queries";
 import { filterGallery, SORTS, type GallerySort } from "@/lib/gallery-filter";
@@ -39,7 +39,8 @@ function Gallery() {
   const [q, setQ] = useState("");
   const cat = "All";
   const [sort, setSort] = useState<GallerySort>("newest");
-  const [view, setView] = useState<"grid" | "swipe">("grid");
+  const [view, setView] = useState<"grid" | "swipe">("swipe");
+  const [activeSlide, setActiveSlide] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   const items = useMemo(() => filterGallery(data, { q, cat, sort }), [data, q, cat, sort]);
   const close = useCallback(() => setOpen(null), []);
@@ -84,13 +85,22 @@ function Gallery() {
           ))}
         </div>
       ) : (
-        <div className="-mx-[1.15rem] mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[12%] pb-4 [scrollbar-width:none]" aria-label="Swipe Through Photos">
-          {items.map((it, i) => (
-            <button key={it.id} onClick={() => setOpen(i)} aria-label={`Open ${it.title}`}
-              className="w-[76%] shrink-0 snap-center overflow-hidden rounded-[1.6rem] bg-muted shadow-[0_10px_22px_-12px_oklch(0_0_0/0.5)]">
-              <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[3/4] w-full object-cover" draggable={false} />
-            </button>
-          ))}
+        <div className="mt-8">
+          <div className="gallery-stack mx-auto w-[min(100%,28rem)]" aria-label="Layered Photo Carousel">
+            {items.slice(activeSlide, activeSlide + 4).reverse().map((it, depth) => {
+              const realIndex = activeSlide + (3 - depth);
+              return <button key={it.id} type="button" data-depth={3-depth} onClick={() => depth === 3 ? setOpen(activeSlide) : setActiveSlide(Math.min(items.length-1, realIndex))} aria-label={depth === 3 ? `Open ${it.title}` : `Bring ${it.title} Forward`} className="gallery-stack-card bg-muted shadow-2xl">
+                <img src={it.image_url} alt={it.title} loading={depth===3?"eager":"lazy"} className="h-full w-full object-cover" draggable={false}/>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-5 pb-5 pt-16 text-left text-lg font-semibold text-white">{it.title}</span>
+              </button>;
+            })}
+            {items[activeSlide] && <button type="button" onClick={()=>setOpen(activeSlide)} aria-label={`Open ${items[activeSlide].title}`} className="absolute inset-0 z-[6] rounded-[2rem]"/>}
+          </div>
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <button type="button" disabled={activeSlide===0} onClick={()=>setActiveSlide(i=>Math.max(0,i-1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40"><ArrowLeft className="h-4 w-4"/>Previous</button>
+            <span className="text-sm text-muted-foreground">{activeSlide+1} / {items.length}</span>
+            <button type="button" disabled={activeSlide>=items.length-1} onClick={()=>setActiveSlide(i=>Math.min(items.length-1,i+1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40">Next<ArrowRight className="h-4 w-4"/></button>
+          </div>
         </div>
       )}
 
