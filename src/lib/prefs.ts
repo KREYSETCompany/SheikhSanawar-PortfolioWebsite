@@ -42,6 +42,8 @@ export type Prefs = {
   customCursor: boolean;
   optionalCookies: boolean;
   capitalised: boolean;
+  soundEffects: boolean;
+  soundProfile: "rain" | "waterfall" | "echo" | "soft-pop";
   seasonalEffects: boolean;
   nav: "sidebar" | "header";
   customPaletteEnabled: boolean;
@@ -55,7 +57,7 @@ export const TEXT_MAX = 130;
 
 export const DEFAULT_PREFS: Prefs = {
   theme: "dark", visuals: "3d", quality: "4k", motion: "fade", font: "verdana", language: "en",
-  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, seasonalEffects: true, nav: "sidebar",
+  textSize: 80, reduceMotion: false, highContrast: false, customCursor: true, optionalCookies: false, capitalised: false, soundEffects: false, soundProfile: "rain", seasonalEffects: true, nav: "sidebar",
   customPaletteEnabled: false, customBackground: "#111111", customAccent: "#ffffff", customText: "#ffffff",
 };
 
@@ -80,6 +82,8 @@ export function sanitizePrefs(raw: unknown): Prefs {
     customCursor: bool(s.customCursor, d.customCursor),
     optionalCookies: bool(s.optionalCookies, d.optionalCookies),
     capitalised: bool(s.capitalised, d.capitalised),
+    soundEffects: bool(s.soundEffects, d.soundEffects),
+    soundProfile: pick(s.soundProfile, ["rain", "waterfall", "echo", "soft-pop"] as const, d.soundProfile),
     seasonalEffects: bool(s.seasonalEffects, d.seasonalEffects),
     nav: pick(s.nav, ["sidebar", "header"] as const, d.nav),
     customPaletteEnabled: bool(s.customPaletteEnabled, d.customPaletteEnabled),
