@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { recordPublicContentEngagement } from "@/lib/engagement.functions";
 
@@ -17,9 +17,12 @@ function getSessionId() {
 
 export function ContentEngagement({ type, id }: { type: "post" | "question" | "answer"; id: string }) {
   const record = useServerFn(recordPublicContentEngagement);
+  const markerRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const sessionId = getSessionId();
-    let activeSince: number | null = document.visibilityState === "visible" ? Date.now() : null;
+    let inViewport = false;
+    let pageVisible = document.visibilityState === "visible";
+    let activeSince: number | null = null;
     let pendingSeconds = 0;
     let sending = false;
 
@@ -42,40 +45,55 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
       }
     };
 
-    void record({ data: { type, id, sessionId, event: "view", seconds: 0 } }).catch(() => {});
     const accrue = () => {
       if (activeSince !== null) {
         pendingSeconds += Math.max(0, Math.floor((Date.now() - activeSince) / 1000));
         activeSince = Date.now();
       }
     };
+    const syncActiveState = () => {
+      const shouldTrack = inViewport && pageVisible;
+      if (shouldTrack && activeSince === null) activeSince = Date.now();
+      else if (!shouldTrack && activeSince !== null) {
+        accrue();
+        activeSince = null;
+        void sendDwell();
+      }
+    };
+
+    void record({ data: { type, id, sessionId, event: "view", seconds: 0 } }).catch(() => {});
+    const target = markerRef.current?.parentElement || markerRef.current;
+    const observer = new IntersectionObserver(entries => {
+      inViewport = !!entries[0]?.isIntersecting;
+      syncActiveState();
+    }, { threshold: 0.1 });
+    if (target) observer.observe(target);
+
     const interval = window.setInterval(() => {
       accrue();
       if (pendingSeconds >= 15) void sendDwell();
     }, 15000);
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        accrue();
-        activeSince = null;
-        void sendDwell();
-      } else {
-        activeSince = Date.now();
-      }
+      pageVisible = document.visibilityState === "visible";
+      syncActiveState();
     };
     const onPageHide = () => {
       accrue();
       activeSince = null;
+      inViewport = false;
       void sendDwell();
     };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       accrue();
+      activeSince = null;
+      observer.disconnect();
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       void sendDwell();
     };
   }, [id, type, record]);
-  return null;
+  return <span ref={markerRef} aria-hidden="true" className="pointer-events-none absolute h-px w-px opacity-0" />;
 }
