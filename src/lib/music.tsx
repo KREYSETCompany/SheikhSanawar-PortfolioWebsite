@@ -6,7 +6,7 @@ import { getAccountAudios } from "./community.functions";
 import { audioNameSchema } from "./community-schemas";
 import { useAccount } from "./account";
 
-export type Track = { id: string; name: string; description: string; label?: string; src: string; local: boolean; account?: boolean; size?: number; coverUrl?: string };
+export type Track = { id: string; name: string; caption?: string; description: string; label?: string; src: string; local: boolean; account?: boolean; size?: number; coverUrl?: string };
 export const VELVET: Track = { id: "velvet-love", name: "Velvet Love", description: "Velvet Love By KREYSET (AI)", label: "KREYSET AI", src: velvet.url, local: false };
 
 type Music = {
@@ -14,7 +14,7 @@ type Music = {
   tracks: Track[]; current: Track; defaultId: string;
   toggle: () => void; play: (id: string) => void; next: () => void; prev: () => void;
   setEnabled: (v: boolean) => void; setMuted: (v: boolean) => void; setVolume: (v: number) => void; setDefault: (id: string) => void;
-  addLocal: (f: File, name: string) => Promise<string | null>; removeLocal: (id: string) => Promise<void>;
+  addLocal: (f: File, name: string, caption?: string) => Promise<string | null>; removeLocal: (id: string) => Promise<void>;
   refreshSaved: () => Promise<void>;
 };
 const MusicCtx = createContext<Music | null>(null);
@@ -32,7 +32,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     if(!owner){setSaved([]);return;}
     const rows=await listSaved();
     if(savedOwner.current!==owner)return;
-    setSaved(previous=>rows.map((row:{id:string;name:string;url:string;cover_url?:string})=>({id:row.id,name:row.name,description:'Saved In Your Account',src:previous.find(t=>t.id===row.id)?.src??row.url,local:false,account:true,...(row.cover_url?{coverUrl:row.cover_url}:{})}))); 
+    setSaved(previous=>rows.map((row:{id:string;name:string;caption?:string;url:string;cover_url?:string})=>({id:row.id,name:row.name,caption:row.caption??'',description:'Saved In Your Account',src:previous.find(t=>t.id===row.id)?.src??row.url,local:false,account:true,...(row.cover_url?{coverUrl:row.cover_url}:{})}))); 
   },[user?.id,listSaved]);
   useEffect(()=>{setSaved([]);void refreshSaved().catch(()=>undefined);},[refreshSaved]);
   const [enabled, setEnabledState] = useState(true);
@@ -56,7 +56,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       if (typeof s.defaultId === "string") d = s.defaultId;
     } catch { /* Keep Defaults */ }
     listLocal().then((rows) => {
-      const t = rows.map((r) => { const src = URL.createObjectURL(r.blob); urls.current.push(src); return { id: r.id, name: r.name, description: "Your Upload · On This Device Only", src, local: true, size: r.size }; });
+      const t = rows.map((r) => { const src = URL.createObjectURL(r.blob); urls.current.push(src); return { id: r.id, name: r.name, description: "Your Upload · On This Device Only", caption: r.caption ?? "", src, local: true, size: r.size }; });
       setLocal(t);
       const ok = d === VELVET.id || t.some((x) => x.id === d) ? d : VELVET.id;
       setDefaultId(ok); setCurrentId(ok);
@@ -100,16 +100,16 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   };
   const setEnabled = (v: boolean) => { setEnabledState(v); if (!v) audio.current?.pause(); };
 
-  const addLocal = async (f: File, name: string) => {
+  const addLocal = async (f: File, name: string, caption = "") => {
     const named=audioNameSchema.safeParse(name);
     if(!named.success)return "Please Enter An Audio Name.";
     const bad = checkAudioFile(f);
     if (bad) return bad;
     const id = crypto.randomUUID();
-    try { await putLocal({ id, name: named.data, type: f.type, size: f.size, blob: f }); }
+    try { await putLocal({ id, name: named.data, caption: caption.trim().slice(0,500), type: f.type, size: f.size, blob: f }); }
     catch { return "This Browser Could Not Save The File. Storage May Be Full Or Blocked."; }
     const src = URL.createObjectURL(f); urls.current.push(src);
-    setLocal((l) => [...l, { id, name: named.data, description: "Your Upload · On This Device Only", src, local: true, size: f.size }]);
+    setLocal((l) => [...l, { id, name: named.data, caption: caption.trim().slice(0,500), description: "Your Upload · On This Device Only", src, local: true, size: f.size }]);
     return null;
   };
   const removeLocal = async (id: string) => {
