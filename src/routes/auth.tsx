@@ -1,6 +1,6 @@
 import { PlacePicker } from "@/components/PlacePicker";
 import { IdHint } from "@/components/IdHint";
-import { loginWithId } from "@/lib/login.functions";
+import { loginWithId, loginWithPin } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { createFileRoute, Navigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
@@ -72,6 +72,8 @@ function SignIn() {
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loginMethod, setLoginMethod] = useState<'password' | 'passkey' | 'pin'>('password');
+  const [loginPin, setLoginPin] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [resetMode, setResetMode] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -136,9 +138,20 @@ function SignIn() {
         });
         setMsg(error ? error.message : 'Password Reset Link Sent. Check Your Email.');
       } else if (mode === 'in') {
-        const tokens = await loginWithId({ data: { id: email, password } });
-        const { error } = await supabase.auth.setSession(tokens);
-        setMsg(error ? error.message : 'Signed In Successfully.');
+        if (loginMethod === 'password') {
+          const tokens = await loginWithId({ data: { id: email, password } });
+          const { error } = await supabase.auth.setSession(tokens);
+          if (error) throw error;
+        } else if (loginMethod === 'pin') {
+          const result = await loginWithPin({ data: { id: email, pin: loginPin } });
+          const { error } = await supabase.auth.verifyOtp({ token_hash: result.tokenHash, type: 'magiclink' });
+          if (error) throw error;
+        } else {
+          if (!window.isSecureContext || !('PublicKeyCredential' in window)) throw new Error('Passkeys Require A Supported Browser And A Secure HTTPS Connection.');
+          const { error } = await supabase.auth.signInWithPasskey();
+          if (error) throw error;
+        }
+        setMsg('Signed In Successfully.');
       } else {
         if (step !== 3) {
           setMsg('Please Complete Every Account Creation Step.');
@@ -361,13 +374,36 @@ function SignIn() {
               <Field label="Username, Email, Or Phone Number" icon={<Mail className="h-5 w-5" />}>
                 <input data-preserve-case aria-label="Username, Email, Or Phone Number" type="text" autoComplete="username" placeholder="Type Any One Of These" className="field min-h-14 w-full pl-12 pr-4" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required /><IdHint value={email} />
               </Field>
-              <PasswordField
-                value={password}
-                onChange={setPassword}
-                show={showPassword}
-                onToggle={() => setShowPassword((visible) => !visible)}
-                autoComplete="current-password"
-              />
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">Choose How You Want To Sign In</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { value: 'password', label: 'Password' },
+                    { value: 'passkey', label: 'Fingerprint' },
+                    { value: 'passkey', label: 'Face ID' },
+                    { value: 'pin', label: 'Login PIN' },
+                  ].map((option) => (
+                    <button key={option.label} type="button" onClick={() => setLoginMethod(option.value as 'password' | 'passkey' | 'pin')} aria-pressed={loginMethod === option.value} className={`min-h-12 rounded-xl border px-3 text-sm font-semibold transition-colors ${loginMethod === option.value ? 'border-foreground bg-foreground text-background' : 'border-border bg-background hover:bg-muted'}`}>
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {loginMethod === 'password' ? (
+                <PasswordField
+                  value={password}
+                  onChange={setPassword}
+                  show={showPassword}
+                  onToggle={() => setShowPassword((visible) => !visible)}
+                  autoComplete="current-password"
+                />
+              ) : loginMethod === 'pin' ? (
+                <Field label="6-Digit Login PIN" icon={<LockKeyhole className="h-5 w-5" />}>
+                  <input aria-label="6-Digit Login PIN" type="password" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" maxLength={6} className="field min-h-14 w-full pl-12 pr-4 tracking-[0.4em]" value={loginPin} onChange={(event) => setLoginPin(event.target.value.replace(/\\D/g, '').slice(0, 6))} required />
+                </Field>
+              ) : (
+                <p className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">Your Device Will Open Its Passkey Prompt. Fingerprint, Face ID, Windows Hello, Or A Security Key May Be Available Depending On Your Device.</p>
+              )}
               <div className="flex justify-end">
                 <button type="button" onClick={openReset} className="text-sm font-semibold underline underline-offset-4 hover:text-primary">
                   Forgot Password?
@@ -392,7 +428,7 @@ function SignIn() {
               : resetMode
                 ? 'Send Reset Link'
                 : mode === 'in'
-                  ? 'Sign In'
+                  ? loginMethod === 'passkey' ? 'Continue With Passkey' : loginMethod === 'pin' ? 'Sign In With PIN' : 'Sign In'
                   : step < 3
                     ? 'Continue'
                     : 'Create Account'}
