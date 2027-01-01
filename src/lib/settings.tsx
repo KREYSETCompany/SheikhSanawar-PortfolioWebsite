@@ -53,6 +53,28 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const fontStyles: Partial<Record<Prefs["font"], string>> = {
+      seasons: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Bodoni+Moda:wght@400;600;700&display=swap",
+      comic: "https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap",
+      pixel: "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap",
+      signature: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&display=swap",
+      roboto: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
+    };
+    const id = "ss-selected-font-stylesheet";
+    const existing = document.getElementById(id) as HTMLLinkElement | null;
+    const href = fontStyles[prefs.font];
+    if (!href) {
+      existing?.remove();
+      return;
+    }
+    const link = existing ?? document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = href;
+    if (!existing) document.head.appendChild(link);
+  }, [prefs.font]);
+
+  useEffect(() => {
     const r = document.documentElement;
     const fx = effectsFor(prefs.quality);
     r.classList.toggle("dark", prefs.theme === "dark" || (prefs.theme === "system" && systemDark));
