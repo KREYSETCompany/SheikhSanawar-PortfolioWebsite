@@ -55,7 +55,7 @@ export function AccountSwitcher() {
   async function signInto(a: Saved) {
     setEmail(a.email);
     setPassword("");
-    setMsg("Enter This Account's Password To Switch In This Tab.");
+    setMsg("Enter This Account's Password To Continue.");
   }
 
   async function submitLogin(e: FormEvent<HTMLFormElement>) {
@@ -85,7 +85,7 @@ export function AccountSwitcher() {
           <header className="flex items-center justify-between border-b border-glass-edge px-5 py-4 sm:px-8">
             <div>
               <p className="text-lg font-semibold">Account Switcher</p>
-              <p className="text-xs text-muted-foreground">Manage The Account Used In This Tab.</p>
+              <p className="text-xs text-muted-foreground">Manage Your Saved Accounts.</p>
             </div>
             <Button type="button" variant="outline" size="icon" className="rounded-full" aria-label="Close Account Switcher" onClick={() => setOpen(false)}><X /></Button>
           </header>
@@ -93,7 +93,7 @@ export function AccountSwitcher() {
             <section className="space-y-4">
               <div>
                 <p className="text-2xl font-semibold">Your Accounts</p>
-                <p className="mt-1 text-sm text-muted-foreground">Choose An Account, Then Confirm Its Password. Other Browser Tabs Keep Their Own Sessions.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Choose An Account And Confirm Its Password To Switch.</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 {list.map((a) => (
@@ -103,13 +103,13 @@ export function AccountSwitcher() {
                     {a.id === user?.id && <Check className="h-5 w-5 shrink-0 text-primary" />}
                   </button>
                 ))}
-                {list.length === 0 && <div className="rounded-2xl border border-dashed border-glass-edge p-6 text-sm text-muted-foreground">No Other Accounts Have Been Used In This Tab Yet.</div>}
+                {list.length === 0 && <div className="rounded-2xl border border-dashed border-glass-edge p-6 text-sm text-muted-foreground">No Saved Accounts Yet.</div>}
               </div>
             </section>
             <section className="space-y-5 rounded-3xl border border-glass-edge bg-card/60 p-5 shadow-2xl backdrop-blur-xl sm:p-7">
               <div>
                 <p className="text-xl font-semibold">Sign In To An Account</p>
-                <p className="mt-1 text-sm text-muted-foreground">This Changes The Session In This Tab Only.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Sign In To Switch Your Active Account.</p>
               </div>
               <form className="space-y-3" onSubmit={submitLogin}>
                 <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
@@ -126,7 +126,7 @@ export function AccountSwitcher() {
             </section>
           </main>
           <footer className="border-t border-glass-edge px-5 py-4 text-center text-xs text-muted-foreground sm:px-8">
-            Account Sessions Are Isolated Per Tab. Signing In Or Out Here Does Not Sign Out Other Tabs.
+            Your Saved Accounts Are Kept Separate. Sign In To Switch Accounts.
           </footer>
         </div>
       )}
