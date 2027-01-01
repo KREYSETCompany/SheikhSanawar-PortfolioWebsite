@@ -5,20 +5,9 @@ import type { Database } from './types';
 const SUPABASE_URL = "https://aaoimpafsqdzndhnykud.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PErr11wC23_JtiqFceh0Ow_SLgn9pwG";
 
-function getTabSessionId() {
-  if (typeof window === 'undefined') return 'server';
-  const key = 'ss-auth-tab-id';
-  try {
-    let id = window.sessionStorage.getItem(key);
-    if (!id) {
-      id = crypto.randomUUID();
-      window.sessionStorage.setItem(key, id);
-    }
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
+// Each Browser Tab Gets A Fresh Runtime ID. sessionStorage Can Be Cloned
+// When A User Duplicates A Tab, So It Must Not Be Used To Derive The Auth Lock Key.
+const TAB_SESSION_ID = typeof window === 'undefined' ? 'server' : crypto.randomUUID();
 
 function getAuthStorage() {
   if (typeof window === 'undefined') return undefined;
@@ -34,7 +23,7 @@ function getAuthStorage() {
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     storage: getAuthStorage(),
-    storageKey: `sb-aaoimpafsqdzndhnykud-auth-token-${getTabSessionId()}`,
+    storageKey: `sb-aaoimpafsqdzndhnykud-auth-token-${TAB_SESSION_ID}`,
     persistSession: true,
     autoRefreshToken: true,
     experimental: { passkey: true },
