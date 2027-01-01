@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
-import { useVersion, LATEST } from "@/lib/versions";
+import { useVersion, LATEST, VERSIONS } from "@/lib/versions";
 
 // Shown On The Notifications Page When A New Version Is Ready.
 export function UpdateNotice() {
@@ -20,6 +20,12 @@ export function VersionPanel() {
     <section className="card-line mt-6 space-y-3 rounded-3xl p-5">
       <h2 className="text-xl font-semibold">Versions And Updates</h2>
       <p>Your Version: {v.applied}</p>
+      <div className="space-y-4 pt-2">
+        {VERSIONS.map((release) => <article key={release.id} className="rounded-2xl border border-border bg-background/40 p-4">
+          <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Version {release.id}</h3><time className="text-xs text-muted-foreground">{release.date}</time></div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{release.notes.map((note) => <li key={note}>{note}</li>)}</ul>
+        </article>)}
+      </div>
       {!v.isLatest && <button type="button" className="btn-solid rounded-2xl px-4 py-2" onClick={v.update}>Update To {LATEST}</button>}
       {v.canUndo && <button type="button" className="btn-3d rounded-2xl px-4 py-2" onClick={v.undo}>Undo Version</button>}
       {v.undone && <p className="text-sm">You Will Move Back To The Latest Version Within 12 Hours.</p>}

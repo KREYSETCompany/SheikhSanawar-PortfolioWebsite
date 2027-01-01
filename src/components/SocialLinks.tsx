@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useRef, type CSSProperties } from 'react';
 import { FaYoutube,FaInstagram,FaXTwitter,FaTwitch,FaLinkedin,FaReddit,FaPinterest,FaFacebook,FaQuora,FaMedium,FaBandcamp,FaBluesky } from 'react-icons/fa6';
 import { SiSubstack } from 'react-icons/si';
@@ -21,6 +21,7 @@ export const socialLinks=[
 ];
 export function SocialLinks(){
  const rail=useRef<HTMLDivElement>(null);
+ const move=(direction:number)=>{const node=rail.current;if(node)node.scrollBy({left:direction*node.clientWidth*.82,behavior:'smooth'});};
  return <div className="relative">
   <div ref={rail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none]" aria-label="Social Platforms">
    {socialLinks.map(({name,url,icon:I,color})=><article key={name} style={{"--brand-accent":name==="YouTube"?"#ff0033":name==="Instagram"?"#d9468b":name==="X"?"#a8b3c7":name==="Twitch"?"#9146ff":name==="LinkedIn"?"#0a66c2":name==="Reddit"?"#ff4500":name==="Pinterest"?"#bd081c":name==="Facebook"?"#1877f2":name==="Bluesky"?"#1185fe":name==="Substack"?"#ff6719":"#3295c9"} as CSSProperties} className="social-brand-card liquid-glass relative flex min-h-[14.25rem] min-w-[min(71vw,14.25rem)] snap-start flex-col items-center justify-between overflow-hidden rounded-[1.65rem] p-4 text-center sm:min-w-[14.25rem] sm:p-4">
@@ -29,6 +30,10 @@ export function SocialLinks(){
     <a href={url} target="_blank" rel="noreferrer" className="social-brand-visit inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold">Visit Link <ArrowRight className="h-4 w-4"/></a>
    </article>)}
   </div>
-  <button type="button" aria-label="Next Social Media Card" onClick={()=>rail.current?.scrollBy({left:rail.current.clientWidth*.82,behavior:"smooth"})} className="btn-3d absolute -right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ArrowRight className="h-5 w-5"/></button>
+  <div className="mt-1 flex items-center justify-between gap-3">
+   <button type="button" aria-label="Previous Social Media Card" onClick={()=>move(-1)} className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full"><ArrowLeft className="h-4 w-4"/></button>
+   <p className="text-xs text-muted-foreground">Swipe To Explore Social Platforms</p>
+   <button type="button" aria-label="Next Social Media Card" onClick={()=>move(1)} className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full"><ArrowRight className="h-4 w-4"/></button>
+  </div>
  </div>;
 }

@@ -54,12 +54,6 @@ function AuthPage() {
         <RecoveryForm />
       ) : user && new URLSearchParams(window.location.search).get('mode') !== 'up' ? (
         <Navigate to="/" />
-      ) : false ? (
-        <div className="mx-auto max-w-xl">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Your Account</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Profile</h1>
-          <ProfileForm />
-        </div>
       ) : (
         <SignIn />
       )}
@@ -647,7 +641,7 @@ function ProfileForm() {
       </label>
       <div className="flex gap-3">
         <Button>Save Profile</Button>
-        <Button type="button" variant="outline" onClick={() => void supabase.auth.signOut()}><LogOut />Sign Out</Button>
+        <Button type="button" variant="outline" onClick={() => void supabase.auth.signOut({ scope: "local" })}><LogOut />Sign Out</Button>
       </div>
       {msg && <p role="status">{msg}</p>}
     </form>

@@ -1,9 +1,9 @@
-import { loginWithId } from "@/lib/login.functions";
+import { loginWithId, loginWithPin } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeftRight, Check, UserRound, X } from "lucide-react";
+import { ArrowLeftRight, Check, Fingerprint, KeyRound, ScanFace, ShieldCheck, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
@@ -13,10 +13,10 @@ type Saved = { id: string; email: string };
 const KEY = "ss-saved-accounts";
 export const readAccounts = (): Saved[] => {
   if (typeof window === "undefined") return [];
-  try { return JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Saved[]; } catch { return []; }
+  try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as Saved[]; } catch { return []; }
 };
 const write = (list: Saved[]) => {
-  try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
 };
 export const forgetAccount = (id: string) => write(readAccounts().filter((a) => a.id !== id));
 
@@ -26,6 +26,8 @@ export function AccountSwitcher() {
   const [list, setList] = useState<Saved[]>([]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loginPin, setLoginPin] = useState("");
+  const [loginMethod, setLoginMethod] = useState<"password" | "pin" | "passkey">("password");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const loadProfile = useServerFn(getProfile);
@@ -50,7 +52,9 @@ export function AccountSwitcher() {
       }
       setList(readAccounts());
     });
-    return () => { cancelled = true; };
+    const syncSaved = () => setList(readAccounts());
+    window.addEventListener("storage", syncSaved);
+    return () => { cancelled = true; window.removeEventListener("storage", syncSaved); };
   }, [user, open]);
 
   async function signInto(a: Saved) {
@@ -64,10 +68,21 @@ export function AccountSwitcher() {
     setBusy(true);
     setMsg("");
     try {
-      const tokens = await loginWithId({ data: { id: email, password } });
-      const { error } = await supabase.auth.setSession(tokens);
-      if (error) throw error;
+      if (loginMethod === "password") {
+        const tokens = await loginWithId({ data: { id: email, password } });
+        const { error } = await supabase.auth.setSession(tokens);
+        if (error) throw error;
+      } else if (loginMethod === "pin") {
+        const result = await loginWithPin({ data: { id: email, pin: loginPin } });
+        const { error } = await supabase.auth.verifyOtp({ token_hash: result.tokenHash, type: "magiclink" });
+        if (error) throw error;
+      } else {
+        if (!window.isSecureContext || !("PublicKeyCredential" in window)) throw new Error("Passkeys Require A Supported Browser And A Secure HTTPS Connection.");
+        const { error } = await supabase.auth.signInWithPasskey();
+        if (error) throw error;
+      }
       setPassword("");
+      setLoginPin("");
       setOpen(false);
     } catch (error) {
       setMsg(error instanceof Error ? error.message : "Unable To Sign In. Check Your Details And Try Again.");
@@ -112,15 +127,23 @@ export function AccountSwitcher() {
                 <p className="text-xl font-semibold">Sign In To An Account</p>
                 <p className="mt-1 text-sm text-muted-foreground">Sign In To Switch Your Active Account.</p>
               </div>
+              <div className="grid grid-cols-3 gap-2">
+                <button type="button" onClick={() => setLoginMethod("password")} aria-pressed={loginMethod === "password"} className="rounded-xl border border-border px-2 py-3 text-xs"><KeyRound className="mx-auto mb-1 h-4 w-4"/>Password</button>
+                <button type="button" onClick={() => setLoginMethod("pin")} aria-pressed={loginMethod === "pin"} className="rounded-xl border border-border px-2 py-3 text-xs"><ShieldCheck className="mx-auto mb-1 h-4 w-4"/>Login Passcode</button>
+                <button type="button" onClick={() => setLoginMethod("passkey")} aria-pressed={loginMethod === "passkey"} className="rounded-xl border border-border px-2 py-3 text-xs"><Fingerprint className="mx-auto mb-1 h-4 w-4"/>Passkey</button>
+              </div>
               <form className="space-y-3" onSubmit={submitLogin}>
-                <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
+                {loginMethod !== "passkey" && <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
                   <input data-preserve-case type="text" autoComplete="username" required placeholder="Enter Your Account Details" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label className="block space-y-2 text-sm font-medium">Password
+                </label>}
+                {loginMethod === "password" && <label className="block space-y-2 text-sm font-medium">Password
                   <input data-preserve-case type="password" autoComplete="current-password" required placeholder="Enter Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
-                </label>
+                </label>}
+                {loginMethod === "pin" && <label className="block space-y-2 text-sm font-medium">Six-Digit Login Passcode<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className="field w-full px-4 py-3" value={loginPin} onChange={(e) => setLoginPin(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))} /></label>}
+                {loginMethod === "passkey" && <p className="text-sm text-muted-foreground">Your Browser Will Offer Available Passkeys. Your Device May Use Fingerprint, Face Recognition, Windows Hello, Or A Registered Security Key.</p>}
                 <Button className="w-full rounded-full" disabled={busy}>{busy ? "Signing In..." : "Switch Account"}</Button>
               </form>
+              <div className="rounded-xl border border-border bg-background/50 p-3"><p className="flex items-center gap-2 text-sm font-medium"><ScanFace className="h-4 w-4"/>FaceRIFY</p><p className="mt-1 text-xs text-muted-foreground">FaceRIFY Requires Its Approved Verification Provider And Privacy Setup Before It Can Be Enabled.</p><Button type="button" variant="outline" disabled className="mt-3 w-full rounded-full">FaceRIFY Not Yet Available</Button></div>
               <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
               <a href="/auth?mode=up" className="btn-3d block rounded-full px-4 py-3 text-center">Create An Account</a>
               <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted-foreground">{msg}</p>
