@@ -66,10 +66,21 @@ export function AccountSwitcher() {
     setBusy(true);
     setMsg("");
     try {
-      const tokens = await loginWithId({ data: { id: email, password } });
-      const { error } = await supabase.auth.setSession(tokens);
-      if (error) throw error;
+      if (loginMethod === "password") {
+        const tokens = await loginWithId({ data: { id: email, password } });
+        const { error } = await supabase.auth.setSession(tokens);
+        if (error) throw error;
+      } else if (loginMethod === "pin") {
+        const result = await loginWithPin({ data: { id: email, pin: loginPin } });
+        const { error } = await supabase.auth.verifyOtp({ token_hash: result.tokenHash, type: "magiclink" });
+        if (error) throw error;
+      } else {
+        if (!window.isSecureContext || !("PublicKeyCredential" in window)) throw new Error("Passkeys Require A Supported Browser And A Secure HTTPS Connection.");
+        const { error } = await supabase.auth.signInWithPasskey();
+        if (error) throw error;
+      }
       setPassword("");
+      setLoginPin("");
       setOpen(false);
     } catch (error) {
       setMsg(error instanceof Error ? error.message : "Unable To Sign In. Check Your Details And Try Again.");
