@@ -647,7 +647,7 @@ function ProfileForm() {
       </label>
       <div className="flex gap-3">
         <Button>Save Profile</Button>
-        <Button type="button" variant="outline" onClick={() => void supabase.auth.signOut()}><LogOut />Sign Out</Button>
+        <Button type="button" variant="outline" onClick={() => void supabase.auth.signOut({ scope: "local" })}><LogOut />Sign Out</Button>
       </div>
       {msg && <p role="status">{msg}</p>}
     </form>
