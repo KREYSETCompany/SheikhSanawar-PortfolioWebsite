@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check Out Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set Up Bun
         uses: oven-sh/setup-bun@v2
       - name: Install Dependencies
