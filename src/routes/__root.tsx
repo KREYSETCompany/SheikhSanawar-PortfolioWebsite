@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "google-site-verification", content: "wa-sNE3eTXUF0rbtePzFXVS8W2EIpJ9UbmCiqqlSG-U" },
+      { name: "google-site-verification", content: "j6muxMQ4659tHDUfFBaZjOekkihFB8OULs9402yROX0" },
       { title: "Sheikh Sanawar - Portfolio Website" },
       { name: "description", content: "Sheikh Sanawar Also Known As GamerOwlen. A Content Creator, Gamer, And The Founder/CEO Of KREYSET. The Official Portfolio Website To Get Everything From Sheikh Sanawar." },
       { name: "author", content: "Sheikh Sanawar" },
