@@ -52,7 +52,9 @@ export function AccountSwitcher() {
       }
       setList(readAccounts());
     });
-    return () => { cancelled = true; };
+    const syncSaved = () => setList(readAccounts());
+    window.addEventListener("storage", syncSaved);
+    return () => { cancelled = true; window.removeEventListener("storage", syncSaved); };
   }, [user, open]);
 
   async function signInto(a: Saved) {
@@ -141,6 +143,7 @@ export function AccountSwitcher() {
                 {loginMethod === "passkey" && <p className="text-sm text-muted-foreground">Your Browser Will Offer Available Passkeys. Your Device May Use Fingerprint, Face Recognition, Windows Hello, Or A Registered Security Key.</p>}
                 <Button className="w-full rounded-full" disabled={busy}>{busy ? "Signing In..." : "Switch Account"}</Button>
               </form>
+              <div className="rounded-xl border border-border bg-background/50 p-3"><p className="flex items-center gap-2 text-sm font-medium"><ScanFace className="h-4 w-4"/>FaceRIFY</p><p className="mt-1 text-xs text-muted-foreground">FaceRIFY Requires Its Approved Verification Provider And Privacy Setup Before It Can Be Enabled.</p><Button type="button" variant="outline" disabled className="mt-3 w-full rounded-full">FaceRIFY Not Yet Available</Button></div>
               <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
               <a href="/auth?mode=up" className="btn-3d block rounded-full px-4 py-3 text-center">Create An Account</a>
               <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted-foreground">{msg}</p>
