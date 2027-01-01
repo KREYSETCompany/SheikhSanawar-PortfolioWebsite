@@ -188,9 +188,9 @@ function AccountSecurityCarousel({ email }: { email: string }) {
           <Button type="button" size="icon" variant="outline" aria-label="Next Security Section" disabled={activeSlide === slides.length - 1} onClick={() => goToSlide(activeSlide + 1)}><ChevronRight /></Button>
         </div>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Security Sections">
+      <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Security Section Navigation">
         {slides.map((slide, index) => (
-          <button key={slide.title} type="button" role="tab" aria-selected={activeSlide === index} onClick={() => goToSlide(index)}
+          <button key={slide.title} type="button" aria-current={activeSlide === index ? "step" : undefined} onClick={() => goToSlide(index)}
             className={activeSlide === index ? "shrink-0 rounded-full border border-primary bg-primary/10 px-3 py-2 text-xs font-medium text-foreground" : "shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"}>
             {slide.title}
           </button>
