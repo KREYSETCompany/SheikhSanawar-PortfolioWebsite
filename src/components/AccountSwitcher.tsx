@@ -125,13 +125,20 @@ export function AccountSwitcher() {
                 <p className="text-xl font-semibold">Sign In To An Account</p>
                 <p className="mt-1 text-sm text-muted-foreground">Sign In To Switch Your Active Account.</p>
               </div>
+              <div className="grid grid-cols-3 gap-2">
+                <button type="button" onClick={() => setLoginMethod("password")} aria-pressed={loginMethod === "password"} className="rounded-xl border border-border px-2 py-3 text-xs"><KeyRound className="mx-auto mb-1 h-4 w-4"/>Password</button>
+                <button type="button" onClick={() => setLoginMethod("pin")} aria-pressed={loginMethod === "pin"} className="rounded-xl border border-border px-2 py-3 text-xs"><ShieldCheck className="mx-auto mb-1 h-4 w-4"/>Login Passcode</button>
+                <button type="button" onClick={() => setLoginMethod("passkey")} aria-pressed={loginMethod === "passkey"} className="rounded-xl border border-border px-2 py-3 text-xs"><Fingerprint className="mx-auto mb-1 h-4 w-4"/>Passkey</button>
+              </div>
               <form className="space-y-3" onSubmit={submitLogin}>
-                <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
+                {loginMethod !== "passkey" && <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
                   <input data-preserve-case type="text" autoComplete="username" required placeholder="Enter Your Account Details" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label className="block space-y-2 text-sm font-medium">Password
+                </label>}
+                {loginMethod === "password" && <label className="block space-y-2 text-sm font-medium">Password
                   <input data-preserve-case type="password" autoComplete="current-password" required placeholder="Enter Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
-                </label>
+                </label>}
+                {loginMethod === "pin" && <label className="block space-y-2 text-sm font-medium">Six-Digit Login Passcode<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className="field w-full px-4 py-3" value={loginPin} onChange={(e) => setLoginPin(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))} /></label>}
+                {loginMethod === "passkey" && <p className="text-sm text-muted-foreground">Your Browser Will Offer Available Passkeys. Your Device May Use Fingerprint, Face Recognition, Windows Hello, Or A Registered Security Key.</p>}
                 <Button className="w-full rounded-full" disabled={busy}>{busy ? "Signing In..." : "Switch Account"}</Button>
               </form>
               <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
