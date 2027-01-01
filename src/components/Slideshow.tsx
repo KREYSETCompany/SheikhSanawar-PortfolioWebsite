@@ -31,15 +31,15 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
       <div className="relative aspect-[4/5] overflow-hidden bg-muted" role="region" aria-roledescription="Slideshow" aria-label="Photo Slideshow">
         {motion === "slide" ? (
           <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${index * 100}%)` }}>
-            {items.map((it) => <img key={it.id} src={it.image_url} alt={it.title} className="h-full w-full shrink-0 object-contain" draggable={false} />)}
+            {items.map((it) => <img key={it.id} src={it.image_url} alt={`Sheikh Sanawar #${items.indexOf(it) + 1}`} className="h-full w-full shrink-0 object-contain" draggable={false} />)}
           </div>
         ) : motion === "fade" ? (
           items.map((it, i) => (
-            <img key={it.id} src={it.image_url} alt={i === index ? it.title : ""} aria-hidden={i !== index} draggable={false}
+            <img key={it.id} src={it.image_url} alt={i === index ? `Sheikh Sanawar #${i + 1}` : ""} aria-hidden={i !== index} draggable={false}
               className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`} />
           ))
         ) : (
-          <img src={cur.image_url} alt={cur.title} className="h-full w-full object-contain" draggable={false} />
+          <img src={cur.image_url} alt={`Sheikh Sanawar #${index + 1}`} className="h-full w-full object-contain" draggable={false} />
         )}
 
         <button onClick={() => setPanel(!panel)} aria-label="Slideshow Options" aria-expanded={panel}
@@ -49,9 +49,9 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
           {autoplay ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}</button>
         {n > 1 && <>
           <button onClick={() => go(-1)} aria-label="Previous Photo"
-            className="btn-3d absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
+            className="btn-3d absolute !left-3 !right-auto !top-1/2 !bottom-auto z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
           <button onClick={() => go(1)} aria-label="Next Photo"
-            className="btn-3d absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
+            className="btn-3d absolute !right-3 !left-auto !top-1/2 !bottom-auto z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
         </>}
 
         {panel && (
@@ -67,8 +67,9 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
           </div>
         )}
       </div>
-      <div className="flex justify-center border-t border-border bg-card px-6 py-3">
-        <p className="text-base" aria-live="polite"><OdometerValue value={index + 1} /> / <OdometerValue value={n} /></p>
+      <div className="flex flex-col items-center gap-1 border-t border-border bg-card px-6 py-3">
+        <p className="text-base font-medium" aria-live="polite">Sheikh Sanawar #{index + 1}</p>
+        <p className="text-sm text-muted-foreground"><OdometerValue value={index + 1} /> / <OdometerValue value={n} /></p>
       </div>
     </div>
   );
