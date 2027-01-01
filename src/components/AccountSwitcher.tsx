@@ -2,16 +2,21 @@ import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeftRight, UserRound } from "lucide-react";
+import { ArrowLeftRight, Check, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 
-type Saved = { id: string; email: string; access_token: string; refresh_token: string };
+type Saved = { id: string; email: string };
 const KEY = "ss-saved-accounts";
-export const readAccounts = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
-const write = (list: Saved[]) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage blocked */ } };
+export const readAccounts = (): Saved[] => {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Saved[]; } catch { return []; }
+};
+const write = (list: Saved[]) => {
+  try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
+};
 export const forgetAccount = (id: string) => write(readAccounts().filter((a) => a.id !== id));
 
 export function AccountSwitcher() {
@@ -21,53 +26,108 @@ export function AccountSwitcher() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const loadProfile = useServerFn(getProfile);
   const [people, setPeople] = useState<Record<string, { name: string; avatar_url?: string | null }>>({});
 
   useEffect(() => {
     if (!open) return;
-    for (const a of list) void loadProfile({ data: { id: a.id } }).then((p) => { if (p) setPeople((all) => ({ ...all, [a.id]: { name: p.name || p.username, avatar_url: p.avatar_url ?? null } })); }).catch(() => {});
+    for (const a of list) {
+      void loadProfile({ data: { id: a.id } })
+        .then((p) => { if (p) setPeople((all) => ({ ...all, [a.id]: { name: p.name || p.username, avatar_url: p.avatar_url ?? null } })); })
+        .catch(() => {});
+    }
   }, [open, list, loadProfile]);
 
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data: { session: s } }) => {
-      if (s) write([...readAccounts().filter((a) => a.id !== s.user.id), { id: s.user.id, email: s.user.email ?? "Account", access_token: s.access_token, refresh_token: s.refresh_token }]);
+    let cancelled = false;
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (cancelled) return;
+      if (session) {
+        const next = [...readAccounts().filter((a) => a.id !== session.user.id), { id: session.user.id, email: session.user.email ?? "Account" }];
+        write(next);
+      }
       setList(readAccounts());
     });
+    return () => { cancelled = true; };
   }, [user, open]);
 
-  async function use(a: Saved) {
-    const { error } = await supabase.auth.setSession(a);
-    if (error) { forgetAccount(a.id); setList(readAccounts()); setMsg("Please Add This Account Again."); } else setOpen(false);
+  async function signInto(a: Saved) {
+    setEmail(a.email);
+    setPassword("");
+    setMsg("Enter This Account's Password To Switch In This Tab.");
+  }
+
+  async function submitLogin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    try {
+      const tokens = await loginWithId({ data: { id: email, password } });
+      const { error } = await supabase.auth.setSession(tokens);
+      if (error) throw error;
+      setPassword("");
+      setOpen(false);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Unable To Sign In. Check Your Details And Try Again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <>
-      <Button variant="outline" size="icon" className="rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => setOpen(true)}><ArrowLeftRight /></Button>
+      <Button variant="outline" size="icon" className="rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => { setMsg(""); setOpen(true); }}>
+        <ArrowLeftRight />
+      </Button>
       {open && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Switch Account" className="solid-glass pop max-h-[85vh] w-full max-w-sm space-y-2 overflow-y-auto rounded-3xl p-5 text-center" onClick={(e) => e.stopPropagation()}>
-            <p className="text-xl font-semibold">Accounts</p>
-            {list.map((a) => (
-              <button key={a.id} data-preserve-case onClick={() => void use(a)} className="btn-soft flex w-full items-center gap-3 rounded-full px-3 py-2 text-left">
-                {people[a.id]?.avatar_url ? <img src={people[a.id]?.avatar_url ?? ""} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted"><UserRound className="h-5 w-5" /></span>}
-                <span className="min-w-0 flex-1 text-left"><span className="block truncate font-medium">{people[a.id]?.name ?? a.email}</span><span className="block truncate text-xs text-muted-foreground">{a.email}</span></span>{a.id === user?.id ? "✓" : ""}
-              </button>
-            ))}
-            <form className="space-y-2 pt-3" onSubmit={async (e) => {
-              e.preventDefault();
-              const { error } = await loginWithId({ data: { id: email, password } }).then((t) => supabase.auth.setSession(t)).catch((e: Error) => ({ error: e }));
-              if (error) setMsg(error.message); else { setEmail(""); setPassword(""); setOpen(false); }
-            }}>
-              <input data-preserve-case type="text" autoComplete="username" required aria-label="Username, Email, Or Phone Number" placeholder="Details (Username, Email, Or Phone)" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <input data-preserve-case type="password" required aria-label="Password" placeholder="Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <Button className="w-full rounded-full">Log In</Button>
-            </form>
-            <a href="/auth?mode=up" className="btn-3d mt-2 block rounded-full px-4 py-2 text-center">Create An Account</a>
-            <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
-            <p role="status" className="text-sm">{msg}</p>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
-          </div>
+        <div className="fixed inset-0 z-[140] flex min-h-[100dvh] flex-col overflow-y-auto bg-background/95 text-foreground backdrop-blur-2xl" role="dialog" aria-modal="true" aria-label="Account Switcher">
+          <header className="flex items-center justify-between border-b border-glass-edge px-5 py-4 sm:px-8">
+            <div>
+              <p className="text-lg font-semibold">Account Switcher</p>
+              <p className="text-xs text-muted-foreground">Manage The Account Used In This Tab.</p>
+            </div>
+            <Button type="button" variant="outline" size="icon" className="rounded-full" aria-label="Close Account Switcher" onClick={() => setOpen(false)}><X /></Button>
+          </header>
+          <main className="mx-auto grid w-full max-w-5xl flex-1 content-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_1fr] lg:gap-12">
+            <section className="space-y-4">
+              <div>
+                <p className="text-2xl font-semibold">Your Accounts</p>
+                <p className="mt-1 text-sm text-muted-foreground">Choose An Account, Then Confirm Its Password. Other Browser Tabs Keep Their Own Sessions.</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                {list.map((a) => (
+                  <button key={a.id} type="button" onClick={() => void signInto(a)} className="flex min-w-0 items-center gap-3 rounded-2xl border border-glass-edge bg-card/60 p-4 text-left transition hover:bg-muted/70">
+                    {people[a.id]?.avatar_url ? <img src={people[a.id]?.avatar_url ?? ""} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-muted"><UserRound className="h-5 w-5" /></span>}
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{people[a.id]?.name ?? a.email}</span><span className="block truncate text-sm text-muted-foreground">{a.email}</span></span>
+                    {a.id === user?.id && <Check className="h-5 w-5 shrink-0 text-primary" />}
+                  </button>
+                ))}
+                {list.length === 0 && <div className="rounded-2xl border border-dashed border-glass-edge p-6 text-sm text-muted-foreground">No Other Accounts Have Been Used In This Tab Yet.</div>}
+              </div>
+            </section>
+            <section className="space-y-5 rounded-3xl border border-glass-edge bg-card/60 p-5 shadow-2xl backdrop-blur-xl sm:p-7">
+              <div>
+                <p className="text-xl font-semibold">Sign In To An Account</p>
+                <p className="mt-1 text-sm text-muted-foreground">This Changes The Session In This Tab Only.</p>
+              </div>
+              <form className="space-y-3" onSubmit={submitLogin}>
+                <label className="block space-y-2 text-sm font-medium">Username, Email, Or Phone Number
+                  <input data-preserve-case type="text" autoComplete="username" required placeholder="Enter Your Account Details" className="field w-full px-4 py-3" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <label className="block space-y-2 text-sm font-medium">Password
+                  <input data-preserve-case type="password" autoComplete="current-password" required placeholder="Enter Password" className="field w-full px-4 py-3" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </label>
+                <Button className="w-full rounded-full" disabled={busy}>{busy ? "Signing In..." : "Switch Account"}</Button>
+              </form>
+              <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/account`, queryParams: { prompt: "select_account" } } })}><FcGoogle aria-hidden className="h-5 w-5" />Continue With Google</Button>
+              <a href="/auth?mode=up" className="btn-3d block rounded-full px-4 py-3 text-center">Create An Account</a>
+              <p role="status" aria-live="polite" className="min-h-5 text-sm text-muted-foreground">{msg}</p>
+            </section>
+          </main>
+          <footer className="border-t border-glass-edge px-5 py-4 text-center text-xs text-muted-foreground sm:px-8">
+            Account Sessions Are Isolated Per Tab. Signing In Or Out Here Does Not Sign Out Other Tabs.
+          </footer>
         </div>
       )}
     </>
