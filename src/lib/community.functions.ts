@@ -323,30 +323,53 @@ export const searchSiteContent=createServerFn({method:'GET'})
      prompt:"You Are Ventraze AI Search. Extract 4 to 7 concise search phrases and related keywords that preserve the user's intent. Return only comma-separated phrases. Do not answer the user. Query: "+original,
      maxOutputTokens:120
     });
-    const candidates=expanded.text.split(/[,\n]/).map(x=>x.trim().replace(/^["'\s]+|["'\s]+$/g,"")).filter(x=>x.length>=2&&x.length<=90);
+    const candidates=expanded.text.split(/[,\\n]/).map(x=>x.trim().replace(/^["'\\s]+|["'\\s]+$/g,"")).filter(x=>x.length>=2&&x.length<=90);
     terms=[...new Set([original,...candidates])].slice(0,7);
    }catch(error){console.warn("Ventraze Search Expansion Unavailable; Using Exact Query",error);}
   }
   const all=await Promise.all(terms.map(async term=>{
-   const pattern=encodeURIComponent('%'+term.replace(/[,*()]/g,' ')+'%');
-   const [posts,questions,answers]=await Promise.all([
-    api('/rest/v1/blog_posts?status=eq.published&or=(title.ilike.'+pattern+',body.ilike.'+pattern+',excerpt.ilike.'+pattern+')&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20'),
-    api('/rest/v1/questions?or=(title.ilike.'+pattern+',body.ilike.'+pattern+')&select=title,body,slug,created_at&order=created_at.desc&limit=20'),
-    api('/rest/v1/question_answers?body=ilike.'+pattern+'&select=body,question_id,created_at&order=created_at.desc&limit=20')
+   const pattern=encodeURIComponent("%"+term.replace(/[,*()]/g," ")+"%");
+   const [posts,questions,answers,profiles,gallery]=await Promise.all([
+    api("/rest/v1/blog_posts?status=eq.published&or=(title.ilike."+pattern+",body.ilike."+pattern+",excerpt.ilike."+pattern+")&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20"),
+    api("/rest/v1/questions?or=(title.ilike."+pattern+",body.ilike."+pattern+")&select=title,body,slug,created_at&order=created_at.desc&limit=20"),
+    api("/rest/v1/question_answers?body=ilike."+pattern+"&select=body,question_id,created_at&order=created_at.desc&limit=20"),
+    api("/rest/v1/profiles?or=(name.ilike."+pattern+",username.ilike."+pattern+",bio.ilike."+pattern+")&select=id,name,username,bio&limit=30"),
+    api("/rest/v1/gallery_items?or=(title.ilike."+pattern+",caption.ilike."+pattern+",category.ilike."+pattern+")&select=id,title,caption,category,tags&limit=30")
    ]);
    const answerResults=await Promise.all((answers as {body:string;question_id:string;created_at:string}[]).map(async a=>{
-    const q=await api('/rest/v1/questions?id=eq.'+a.question_id+'&select=title,slug&limit=1');
-    return q[0]?{type:'answer' as const,title:q[0].title,excerpt:a.body.slice(0,260),slug:q[0].slug,url:'/questions/'+q[0].slug,created_at:a.created_at}:null;
+    const q=await api("/rest/v1/questions?id=eq."+a.question_id+"&select=title,slug&limit=1");
+    return q[0]?{type:"answer" as const,title:q[0].title,excerpt:a.body.slice(0,260),slug:q[0].slug,url:"/questions/"+q[0].slug,created_at:a.created_at}:null;
+   }));
+   const profileResults=(profiles as {id:string;name:string;username:string;bio:string|null}[]).map(p=>({
+    type:"profile" as const,title:p.name||p.username,excerpt:p.bio||"Community Profile",slug:p.username,url:"/profile/"+encodeURIComponent(p.username),created_at:""
+   }));
+   const galleryResults=(gallery as {id:string;title:string;caption:string|null;category:string;tags:string[]|null}[]).map(g=>({
+    type:"gallery" as const,title:g.title,excerpt:[g.category,g.caption,...(g.tags||[])].filter(Boolean).join(" · ").slice(0,260),slug:g.id,url:"/gallery",created_at:""
    }));
    return [
-    ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string}[]).map(p=>({type:'post' as const,title:p.title,excerpt:p.excerpt||p.body.slice(0,260),slug:p.slug,url:'/blog/'+p.slug,created_at:p.published_at})),
-    ...(questions as {title:string;body:string;slug:string;created_at:string}[]).map(q=>({type:'question' as const,title:q.title,excerpt:q.body.slice(0,260),slug:q.slug,url:'/questions/'+q.slug,created_at:q.created_at})),
-    ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null)
+    ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string}[]).map(p=>({type:"post" as const,title:p.title,excerpt:p.excerpt||p.body.slice(0,260),slug:p.slug,url:"/blog/"+p.slug,created_at:p.published_at})),
+    ...(questions as {title:string;body:string;slug:string;created_at:string}[]).map(q=>({type:"question" as const,title:q.title,excerpt:q.body.slice(0,260),slug:q.slug,url:"/questions/"+q.slug,created_at:q.created_at})),
+    ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null),
+    ...profileResults,
+    ...galleryResults
    ];
   }));
   const unique=new Map<string,SiteSearchResult>();
   for(const item of all.flat()) unique.set(item.type+":"+item.slug,item);
-  return [...unique.values()].slice(0,60);
+  const pages=[
+   {type:"page" as const,title:"Sheikh Sanawar — Homepage",excerpt:"Main Portfolio, Creator Identity, Gallery, Blog, Community, Contact, And Legal Documents.",slug:"home",url:"/",created_at:""},
+   {type:"page" as const,title:"About Me",excerpt:"Public Biography, GamerOwlen, KREYSET, Interests, And Ambitions.",slug:"about",url:"/about",created_at:""},
+   {type:"page" as const,title:"Gallery",excerpt:"Browse Photos In Grid Or Layered Carousel View.",slug:"gallery",url:"/gallery",created_at:""},
+   {type:"page" as const,title:"Blog",excerpt:"Published Articles And Written Content.",slug:"blog",url:"/blog",created_at:""},
+   {type:"page" as const,title:"Community",excerpt:"Discover Community Profiles And Connect With Members.",slug:"community",url:"/community",created_at:""},
+   {type:"page" as const,title:"Questions And Answers",excerpt:"Browse Questions, Discussions, And Answers.",slug:"questions",url:"/questions",created_at:""},
+   {type:"page" as const,title:"Hotboard",excerpt:"Discover Trending Community Posts And Questions Called Hotdishes.",slug:"hotboard",url:"/hotboard",created_at:""},
+   {type:"page" as const,title:"Help & Support",excerpt:"Frequently Asked Questions And Website Help.",slug:"help",url:"/help",created_at:""},
+   {type:"page" as const,title:"Stay Connected",excerpt:"Social Profiles, Email Cards, And Contact Form.",slug:"stay-connected",url:"/stay-connected",created_at:""},
+   {type:"page" as const,title:"Terms, Policies And Guidelines",excerpt:"Terms & Conditions, Privacy Policies, And Community Guidelines.",slug:"legal",url:"/legal",created_at:""}
+  ];
+  for(const page of pages)if((page.title+" "+page.excerpt).toLowerCase().includes(original.toLowerCase()))unique.set(page.type+":"+page.slug,page);
+  return [...unique.values()].slice(0,100);
  });
 export const clearNotification=createServerFn({method:'POST'})
  .inputValidator((v:unknown)=>z.object({id:z.string().min(1).max(100)}).parse(v))
