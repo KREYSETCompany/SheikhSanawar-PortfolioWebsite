@@ -93,7 +93,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <Link to="/" onClick={() => setMenu(false)} className="truncate font-sans text-2xl font-semibold tracking-tight">Sheikh Sanawar</Link>
           <div className="flex min-w-0 shrink-0 items-center gap-2">
             <HeaderProfile />
-            <Link to="/search" aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
+            <Link to="/search" search={{ query: "" }} aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
             <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Flame className="hotboard-fire h-5 w-5" /></Link>
             <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
