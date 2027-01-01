@@ -871,3 +871,24 @@ html.rm .ventraze-shell { animation: none !important; }
   .auth-scene::before { animation: none; }
 }
 html.rm .auth-scene::before { animation: none; }
+
+
+/* Formal Legal Document Presentation */
+[data-legal-document] {
+  --legal-paper: #fbf8ef;
+  --legal-paper-alt: #f4efdf;
+  --legal-ink: #29271f;
+  --legal-muted: #686251;
+  --legal-gold: #a77b28;
+  --legal-gold-edge: #b99a5b66;
+  --legal-gold-wash: #b99a5b1a;
+}
+.dark [data-legal-document] {
+  --legal-paper: #17150f;
+  --legal-paper-alt: #211d14;
+  --legal-ink: #f0eadb;
+  --legal-muted: #b8ad94;
+  --legal-gold: #d7b56d;
+  --legal-gold-edge: #d7b56d55;
+  --legal-gold-wash: #d7b56d14;
+}

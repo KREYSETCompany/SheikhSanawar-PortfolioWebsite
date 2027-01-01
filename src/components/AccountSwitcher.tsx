@@ -1,6 +1,7 @@
 import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, Check, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
@@ -80,8 +81,8 @@ export function AccountSwitcher() {
       <Button variant="outline" size="icon" className="rounded-full" aria-label="Switch Account" title="Switch Account" onClick={() => { setMsg(""); setOpen(true); }}>
         <ArrowLeftRight />
       </Button>
-      {open && (
-        <div className="fixed inset-0 z-[140] flex min-h-[100dvh] flex-col overflow-y-auto bg-background/95 text-foreground backdrop-blur-2xl" role="dialog" aria-modal="true" aria-label="Account Switcher">
+      {open && createPortal((
+        <div className="fixed inset-0 z-[9999] flex min-h-[100dvh] flex-col overflow-y-auto bg-background/95 text-foreground backdrop-blur-2xl" role="dialog" aria-modal="true" aria-label="Account Switcher">
           <header className="flex items-center justify-between border-b border-glass-edge px-5 py-4 sm:px-8">
             <div>
               <p className="text-lg font-semibold">Account Switcher</p>
@@ -129,7 +130,7 @@ export function AccountSwitcher() {
             Your Saved Accounts Are Kept Separate. Sign In To Switch Accounts.
           </footer>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }
