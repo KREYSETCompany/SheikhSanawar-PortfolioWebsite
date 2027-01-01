@@ -13,10 +13,10 @@ type Saved = { id: string; email: string };
 const KEY = "ss-saved-accounts";
 export const readAccounts = (): Saved[] => {
   if (typeof window === "undefined") return [];
-  try { return JSON.parse(sessionStorage.getItem(KEY) ?? "[]") as Saved[]; } catch { return []; }
+  try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as Saved[]; } catch { return []; }
 };
 const write = (list: Saved[]) => {
-  try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
 };
 export const forgetAccount = (id: string) => write(readAccounts().filter((a) => a.id !== id));
 
