@@ -102,9 +102,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ] }) },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Bodoni+Moda:wght@400;600;700&family=Comic+Neue:wght@400;700&family=Pixelify+Sans:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -124,7 +121,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TV9WSJQF');",
+            __html: "(function(w,d){var load=function(){w.dataLayer=w.dataLayer||[];w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-TV9WSJQF';d.head.appendChild(s);};if('requestIdleCallback'in w){w.requestIdleCallback(load,{timeout:2500});}else{w.setTimeout(load,1800);}})(window,document);",
           }}
         />
         <HeadContent />

@@ -124,7 +124,7 @@ function AccountPage() {
             <TabsContent value="friends" className="mt-5">
               <FriendsPanel userId={user.id} />
             </TabsContent>
-            <TabsContent value="security" className="mt-5">
+            <TabsContent value="security" forceMount className="mt-5 data-[state=inactive]:hidden">
               <AccountSecurityCarousel email={user.email ?? ''} />
             </TabsContent>
             <TabsContent value="audio" className="mt-5 space-y-5">
@@ -148,6 +148,7 @@ function AccountPage() {
 function AccountSecurityCarousel({ email }: { email: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const activeSlideRef = useRef(0);
   const slides = [
     { title: 'Email Address' },
     { title: 'Password' },
@@ -161,15 +162,31 @@ function AccountSecurityCarousel({ email }: { email: string }) {
     const track = trackRef.current;
     if (!track) return;
     const next = Math.max(0, Math.min(slides.length - 1, index));
-    track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+    activeSlideRef.current = next;
+    if (track.clientWidth > 0) track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
     setActiveSlide(next);
   }
 
-  function handleScroll() {
+  useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-    setActiveSlide(Math.max(0, Math.min(slides.length - 1, next)));
+    const restorePosition = () => {
+      if (track.clientWidth > 0) {
+        track.scrollTo({ left: activeSlideRef.current * track.clientWidth, behavior: 'auto' });
+      }
+    };
+    const observer = new ResizeObserver(restorePosition);
+    observer.observe(track);
+    restorePosition();
+    return () => observer.disconnect();
+  }, []);
+
+  function handleScroll() {
+    const track = trackRef.current;
+    if (!track || track.clientWidth <= 0) return;
+    const next = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+    activeSlideRef.current = next;
+    setActiveSlide(next);
   }
 
   return (

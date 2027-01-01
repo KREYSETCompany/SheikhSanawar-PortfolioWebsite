@@ -227,7 +227,7 @@ function SignIn() {
   const stepLabels = ['About You', 'Username', 'Account'];
 
   return (
-    <div className="card-ink overflow-hidden rounded-[1.75rem] lg:grid lg:grid-cols-[0.82fr_1.18fr]">
+    <div className="auth-scene card-ink overflow-hidden rounded-[1.75rem] lg:grid lg:grid-cols-[0.82fr_1.18fr]">
       <aside className="hidden border-r-2 border-ink bg-muted/45 p-8 lg:flex lg:flex-col lg:justify-between">
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Sheikh Sanawar</p>
