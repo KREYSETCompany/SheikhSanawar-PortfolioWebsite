@@ -19,8 +19,8 @@ import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HotboardRouteImport } from './routes/hotboard'
 import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StayConnectedRouteImport } from './routes/stay-connected'
 import { Route as ApiVentrazeRouteImport } from './routes/api/ventraze'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -171,9 +171,9 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/questions/$slug': typeof QuestionsSlugRoute
-  '/questions/': typeof QuestionsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/questions/': typeof QuestionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -196,9 +196,9 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/questions/$slug': typeof QuestionsSlugRoute
-  '/questions': typeof QuestionsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/legal': typeof LegalIndexRoute
+  '/questions': typeof QuestionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,9 +222,9 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/questions/$slug': typeof QuestionsSlugRoute
-  '/questions/': typeof QuestionsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
+  '/questions/': typeof QuestionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -249,9 +249,9 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/profile/$username'
     | '/questions/$slug'
-    | '/questions/'
     | '/blog/'
     | '/legal/'
+    | '/questions/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -274,9 +274,9 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/profile/$username'
     | '/questions/$slug'
-    | '/questions'
     | '/blog'
     | '/legal'
+    | '/questions'
   id:
     | '__root__'
     | '/'
@@ -299,9 +299,9 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/profile/$username'
     | '/questions/$slug'
-    | '/questions/'
     | '/blog/'
     | '/legal/'
+    | '/questions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -324,10 +324,10 @@ export interface RootRouteChildren {
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
-  QuestionsIndexRoute: typeof QuestionsIndexRoute
   QuestionsSlugRoute: typeof QuestionsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
+  QuestionsIndexRoute: typeof QuestionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -507,6 +507,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HotboardRoute: HotboardRoute,
   NotificationsRoute: NotificationsRoute,
+  SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   StayConnectedRoute: StayConnectedRoute,
   ApiVentrazeRoute: ApiVentrazeRoute,
@@ -515,10 +516,10 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
-  QuestionsIndexRoute: QuestionsIndexRoute,
   QuestionsSlugRoute: QuestionsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
+  QuestionsIndexRoute: QuestionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
