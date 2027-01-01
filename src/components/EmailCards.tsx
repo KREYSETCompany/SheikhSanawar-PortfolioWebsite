@@ -28,8 +28,8 @@ export function EmailCards() {
           );
         })}
       </div>
-      <div className="mt-1 flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">Swipe To Explore Email Addresses</p>
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <p className="min-w-0 flex-1 text-center text-xs text-muted-foreground">Swipe To Explore Email Addresses</p>
         <div className="flex gap-2">
           <button type="button" onClick={() => move(-1)} aria-label="Previous Email" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ArrowLeft className="h-4 w-4" /></button>
           <button type="button" onClick={() => move(1)} aria-label="Next Email" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ArrowRight className="h-4 w-4" /></button>
