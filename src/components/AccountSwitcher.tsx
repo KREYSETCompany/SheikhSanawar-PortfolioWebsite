@@ -1,9 +1,9 @@
-import { loginWithId } from "@/lib/login.functions";
+import { loginWithId, loginWithPin } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeftRight, Check, UserRound, X } from "lucide-react";
+import { ArrowLeftRight, Check, Fingerprint, KeyRound, ScanFace, ShieldCheck, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
@@ -26,6 +26,8 @@ export function AccountSwitcher() {
   const [list, setList] = useState<Saved[]>([]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loginPin, setLoginPin] = useState("");
+  const [loginMethod, setLoginMethod] = useState<"password" | "pin" | "passkey">("password");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const loadProfile = useServerFn(getProfile);
