@@ -15,7 +15,7 @@ import { AdminPanel } from '@/components/AdminPanel';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
-import { AccountSwitcher, forgetAccount, readAccounts } from '@/components/AccountSwitcher';
+import { AccountSwitcher } from '@/components/AccountSwitcher';
 import { setLoginPin } from '@/lib/login.functions';
 import { useAccount } from '@/lib/account';
 import { getDeveloperAccess, getFullProfile, getProfile, recordAccountSecurityEvent, saveProfile } from '@/lib/community.functions';
@@ -55,13 +55,9 @@ function AccountPage() {
   async function signOut() {
     await cache.cancelQueries();
     cache.clear();
+    // Sign Out Only The Current Tab. Remembered Accounts Contain Labels, Not
+    // Session Tokens, So Never Attempt To Restore Another Account Automatically.
     await supabase.auth.signOut({ scope: 'local' });
-    if (user) forgetAccount(user.id);
-    for (const next of readAccounts()) {
-      const { error } = await supabase.auth.setSession(next);
-      if (!error) return void (await navigate({ to: '/account', replace: true }));
-      forgetAccount(next.id);
-    }
     await navigate({ to: '/auth', replace: true });
   }
 
