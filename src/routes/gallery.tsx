@@ -91,6 +91,7 @@ function Gallery() {
               <>
                 {[{ position: "left", index: (activeSlide - 1 + items.length) % items.length }, { position: "right", index: (activeSlide + 1) % items.length }].map(({ position, index }) => {
                   const it = items[index];
+                  if (!it) return null;
                   return <button key={position} type="button" data-position={position} onClick={() => setActiveSlide(index)} aria-label={`Show Sheikh Sanawar #${index + 1}`} className="gallery-stack-card gallery-stack-side bg-muted shadow-2xl">
                     <img src={it.image_url} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false}/>
                   </button>;

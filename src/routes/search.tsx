@@ -7,7 +7,7 @@ import { searchSiteContent } from "@/lib/community.functions";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({
-    query: typeof search.query === "string" ? search.query : "",
+    query: typeof search["query"] === "string" ? search["query"] : "",
   }),
   head: () => ({ meta: [
     { title: "Search — Sheikh Sanawar" },
