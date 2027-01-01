@@ -46,8 +46,8 @@ export function PhotoViewer({ items, index, onIndex, onClose }: { items: Gallery
           </>)}
         </TransformWrapper>
         {n > 1 && <>
-          <button onClick={() => go(-1)} aria-label="Previous Photo" className="btn-3d absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
-          <button onClick={() => go(1)} aria-label="Next Photo" className="btn-3d absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
+          <button onClick={() => go(-1)} aria-label="Previous Photo" className="btn-3d absolute !left-3 !right-auto !top-1/2 !bottom-auto z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
+          <button onClick={() => go(1)} aria-label="Next Photo" className="btn-3d absolute !right-3 !left-auto !top-1/2 !bottom-auto z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
         </>}
       </div>
       <div className="flex items-end justify-between gap-4 border-t-2 border-ink px-[1.15rem] py-4">
