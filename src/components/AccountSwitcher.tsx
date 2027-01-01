@@ -1,6 +1,6 @@
 import { loginWithId } from "@/lib/login.functions";
 import { FcGoogle } from "react-icons/fc";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, Check, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
@@ -58,7 +58,7 @@ export function AccountSwitcher() {
     setMsg("Enter This Account's Password To Switch In This Tab.");
   }
 
-  async function submitLogin(e: React.FormEvent<HTMLFormElement>) {
+  async function submitLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     setMsg("");
