@@ -4,8 +4,8 @@ import { VentrazeHistory } from '@/components/VentrazeHistory';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { useCallback, useEffect, useState } from 'react';
-import { Activity, Code2, KeyRound, LogOut, Mail, Music2, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Activity, ChevronLeft, ChevronRight, Code2, Fingerprint, KeyRound, LogOut, Mail, Music2, ScanFace, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
 import { ActivityPanel } from '@/components/ActivityPanel';
@@ -128,11 +128,8 @@ function AccountPage() {
             <TabsContent value="friends" className="mt-5">
               <FriendsPanel userId={user.id} />
             </TabsContent>
-            <TabsContent value="security" className="mt-5 space-y-5">
-              <EmailEditor email={user.email ?? ''} />
-              <PasswordEditor />
-              <LoginPinEditor />
-              <PasskeyEditor />
+            <TabsContent value="security" className="mt-5">
+              <AccountSecurityCarousel email={user.email ?? ''} />
             </TabsContent>
             <TabsContent value="audio" className="mt-5 space-y-5">
               <section className="glass-panel rounded-2xl p-5 sm:p-7">
@@ -148,6 +145,92 @@ function AccountPage() {
         </>
       )}
     </div>
+  );
+}
+
+
+function AccountSecurityCarousel({ email }: { email: string }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const slides = [
+    { title: 'Email Address' },
+    { title: 'Password' },
+    { title: 'Login PIN' },
+    { title: 'FaceRIFY' },
+    { title: 'Passkeys' },
+    { title: 'Security Verification' },
+  ];
+
+  function goToSlide(index: number) {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = Math.max(0, Math.min(slides.length - 1, index));
+    track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+    setActiveSlide(next);
+  }
+
+  function handleScroll() {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+    setActiveSlide(Math.max(0, Math.min(slides.length - 1, next)));
+  }
+
+  return (
+    <section className="space-y-4" aria-label="Account Security Carousel">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">Account Security</p>
+          <p className="text-xs text-muted-foreground">Swipe Or Use The Arrows To Move Between Sections.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button type="button" size="icon" variant="outline" aria-label="Previous Security Section" disabled={activeSlide === 0} onClick={() => goToSlide(activeSlide - 1)}><ChevronLeft /></Button>
+          <Button type="button" size="icon" variant="outline" aria-label="Next Security Section" disabled={activeSlide === slides.length - 1} onClick={() => goToSlide(activeSlide + 1)}><ChevronRight /></Button>
+        </div>
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Security Section Navigation">
+        {slides.map((slide, index) => (
+          <button key={slide.title} type="button" aria-current={activeSlide === index ? "step" : undefined} onClick={() => goToSlide(index)}
+            className={activeSlide === index ? "shrink-0 rounded-full border border-primary bg-primary/10 px-3 py-2 text-xs font-medium text-foreground" : "shrink-0 rounded-full border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"}>
+            {slide.title}
+          </button>
+        ))}
+      </div>
+      <div ref={trackRef} onScroll={handleScroll} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth rounded-2xl" style={{ scrollbarWidth: 'none' }}>
+        <div className="w-full shrink-0 snap-center"><EmailEditor email={email} /></div>
+        <div className="w-full shrink-0 snap-center"><PasswordEditor /></div>
+        <div className="w-full shrink-0 snap-center"><LoginPinEditor /></div>
+        <div className="w-full shrink-0 snap-center">
+          <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7">
+            <h2 className="flex items-center gap-3 text-xl font-semibold"><ScanFace className="h-5 w-5" />FaceRIFY</h2>
+            <p className="text-sm text-muted-foreground">FaceRIFY Is Planned As A Separate Facial Verification Method. It Is Not A Passkey, Face ID, Or Fingerprint Authentication.</p>
+            <div className="rounded-xl border border-border bg-background/50 p-4">
+              <p className="font-semibold">Managed Provider: Regula</p>
+              <p className="mt-1 text-sm text-muted-foreground">The Approved Provider Uses A Liveness Check And Face Comparison To Verify An Enrolled Identity.</p>
+              <p className="mt-3 text-sm font-medium">Enrollment Is Not Available Yet.</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Before Enrollment Can Be Enabled, The Required Age-Appropriate Consent, Provider Terms, Privacy Notice, Data Retention, And Account Configuration Must Be Confirmed. No Camera Capture Or Face Data Is Collected In This Section.</p>
+            </div>
+            <Button type="button" disabled>FaceRIFY Enrollment Coming Later</Button>
+          </section>
+        </div>
+        <div className="w-full shrink-0 snap-center"><PasskeyEditor /></div>
+        <div className="w-full shrink-0 snap-center">
+          <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7">
+            <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5" />Security Verification</h2>
+            <p className="text-sm text-muted-foreground">This Section Will Bring Together Additional Verification For Sensitive Account Actions, Such As Changing Login Methods Or Updating Important Security Settings.</p>
+            <div className="rounded-xl border border-border bg-background/50 p-4">
+              <p className="font-medium">Current Protection</p>
+              <p className="mt-1 text-sm text-muted-foreground">Password Changes Require The Current Password. Login PIN Changes Also Require The Current Password. Other Sensitive Actions Must Not Be Treated As FaceRIFY-Protected Until The Verification Flow Is Implemented And Tested.</p>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">FaceRIFY-Based Verification Will Be Added Only After Its Provider Integration And Privacy Requirements Are Completed.</p>
+          </section>
+        </div>
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>{activeSlide + 1} Of {slides.length}</span>
+        <span>{slides[activeSlide]?.title}</span>
+      </div>
+    </section>
   );
 }
 
@@ -359,7 +442,7 @@ function PasskeyEditor() {
 
   return (
     <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-7">
-      <h2 className="flex items-center gap-3 text-xl font-semibold"><ShieldCheck className="h-5 w-5" />Passkeys And Biometrics</h2>
+      <h2 className="flex items-center gap-3 text-xl font-semibold"><Fingerprint className="h-5 w-5" />Passkeys And Device Biometrics</h2>
       <p className="text-sm text-muted-foreground">Choose Your Preferred Passkey Method. Your Browser And Device Will Confirm Which Authenticators Are Available.</p>
       <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="Choose Passkey Method">
         {([
