@@ -302,7 +302,7 @@ export const deleteQnAComment=createServerFn({method:'POST'}).inputValidator((v:
  const u=await auth();await api(`/rest/v1/content_comments?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);return {ok:true};
 });
 
-export type SiteSearchResult = { type: 'post'|'question'|'answer'; title: string; excerpt: string; slug: string; url: string; created_at: string };
+export type SiteSearchResult = { type: 'post'|'question'|'answer'|'profile'|'gallery'|'page'; title: string; excerpt: string; slug: string; url: string; created_at: string };
 export const searchSiteContent=createServerFn({method:'GET'})
  .inputValidator((v:unknown)=>z.object({query:z.string().trim().min(2).max(240)}).parse(v))
  .handler(async({data}):Promise<SiteSearchResult[]>=>{
