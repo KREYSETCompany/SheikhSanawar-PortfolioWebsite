@@ -20,7 +20,7 @@ Design proposal only. No production database, authentication settings, published
 - The existing `profiles.id` is tied to `auth.users.id`; application data and RLS policies use that identity as the account boundary.
 - `public.account_contacts` currently stores one phone number per user and has `user_id` as its primary key. It does not store email addresses.
 - Current sign-in resolves an email directly through Supabase Auth, resolves phone numbers through `account_contacts`, and resolves usernames through `profiles`.
-- Current account switching persists access and refresh tokens in browser localStorage. This should be replaced with a safer account-switching design rather than expanded.
+- Supabase browser auth now uses sessionStorage, scoped to each browser tab. The account switcher stores only account IDs and email labels in that tab's sessionStorage; it does not persist bearer tokens in localStorage. Switching accounts re-authenticates in the current tab.\n- Independent tab sessions are intended: Tab A can remain signed into Account A while Tab B uses Account B, and separate tabs may also use the same account. Signing out in one tab must not revoke the other tab's local session.
 - Existing Google OAuth and password recovery depend on Supabase Auth's identity/email model.
 
 ## Recommended Architecture
@@ -49,9 +49,9 @@ Showing usernames before password verification reveals that an email address or 
 3. Design a reversible contact-identity migration. Backfill current emails from Auth and phones from `account_contacts` without exposing contact values to the browser.
 4. Design internal auth principal assignment for existing accounts and a compatible path for new signups. Do not rewrite existing Auth identities until a tested migration and rollback plan exist.
 5. Implement server-only discovery and password verification, then the account-selection UI.
-6. Replace localStorage bearer-token persistence in the account switcher with a safer session/account switching approach.
+6. Keep account-switcher metadata tab-scoped and never persist access or refresh tokens in localStorage. Require re-authentication when switching to a remembered account in the current tab.\n7. Verify two-tab isolation, including same-account sessions, different-account sessions, token refresh, OAuth callback handling, and sign-out in one tab.\n8. Add automated tests for cross-tab session isolation and RLS isolation.
 7. Add automated tests for duplicate email, duplicate phone, unique email, unique phone, username login, wrong passwords, recovery, OAuth, and cross-account RLS isolation.
-8. Run a staging migration and end-to-end tests before any production migration or deployment.
+10. Run a staging migration and end-to-end tests before any production migration or deployment.
 
 ## Explicitly Out Of Scope Until Separately Designed
 
