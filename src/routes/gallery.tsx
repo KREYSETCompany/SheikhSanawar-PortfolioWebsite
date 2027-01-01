@@ -80,7 +80,7 @@ function Gallery() {
           {items.map((it, i) => (
             <button key={it.id} onClick={() => setOpen(i)} aria-label={`Open ${it.title}`}
               className="group overflow-hidden rounded-2xl bg-muted shadow-[0_10px_22px_-12px_oklch(0_0_0/0.5)]">
-              <img src={it.image_url} alt={it.title} loading="lazy" className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              <img src={it.image_url} alt={`Sheikh Sanawar #${i + 1}`} loading="lazy" className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             </button>
           ))}
         </div>
@@ -93,7 +93,7 @@ function Gallery() {
                   const it = items[index];
                   if (!it) return null;
                   return <button key={position} type="button" data-position={position} onClick={() => setActiveSlide(index)} aria-label={`Show Sheikh Sanawar #${index + 1}`} className="gallery-stack-card gallery-stack-side bg-muted shadow-2xl">
-                    <img src={it.image_url} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false}/>
+                    <img src={it.image_url} alt={`Sheikh Sanawar #${index + 1}`} loading="lazy" className="h-full w-full object-cover" draggable={false}/>
                   </button>;
                 })}
               </>
@@ -102,6 +102,7 @@ function Gallery() {
               <img src={items[activeSlide].image_url} alt={`Sheikh Sanawar #${activeSlide + 1}`} loading="eager" className="h-full w-full object-cover" draggable={false}/>
             </button>}
           </div>
+          <p className="mt-3 text-center font-medium" aria-live="polite">Sheikh Sanawar #{activeSlide + 1}</p>
           <div className="mt-5 flex items-center justify-between gap-3">
             <button type="button" disabled={activeSlide===0} onClick={()=>setActiveSlide(i=>Math.max(0,i-1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40"><ArrowLeft className="h-4 w-4"/>Previous</button>
             <span className="text-sm text-muted-foreground">{activeSlide+1} / {items.length}</span>
