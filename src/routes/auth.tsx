@@ -54,12 +54,6 @@ function AuthPage() {
         <RecoveryForm />
       ) : user && new URLSearchParams(window.location.search).get('mode') !== 'up' ? (
         <Navigate to="/" />
-      ) : false ? (
-        <div className="mx-auto max-w-xl">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Your Account</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Profile</h1>
-          <ProfileForm />
-        </div>
       ) : (
         <SignIn />
       )}
