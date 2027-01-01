@@ -59,6 +59,7 @@ export type Database = {
       }
       account_audios: {
         Row: {
+          caption: string
           created_at: string
           id: string
           name: string
@@ -68,6 +69,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          caption?: string
           created_at?: string
           id?: string
           name: string
@@ -76,6 +78,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          caption?: string
           created_at?: string
           id?: string
           name?: string
@@ -83,12 +86,6 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
-      }
-      account_login_pins: {
-        Row: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts: number; locked_until: string | null; updated_at: string }
-        Insert: { user_id: string; pin_salt: string; pin_hash: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
-        Update: { user_id?: string; pin_salt?: string; pin_hash?: string; failed_attempts?: number; locked_until?: string | null; updated_at?: string }
         Relationships: []
       }
       account_contacts: {
@@ -120,6 +117,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      account_login_pins: {
+        Row: {
+          failed_attempts: number
+          locked_until: string | null
+          pin_hash: string
+          pin_salt: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash: string
+          pin_salt: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash?: string
+          pin_salt?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       blog_posts: {
         Row: {
@@ -433,6 +458,7 @@ export type Database = {
           event_type?: string
           id?: string
           user_id?: string | null
+          visitor_id?: string
         }
         Relationships: []
       }
@@ -722,6 +748,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null
+          bio: string
           created_at: string
           discoverable_by_email: boolean
           discoverable_by_phone: boolean
@@ -733,6 +760,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_path?: string | null
+          bio?: string
           created_at?: string
           discoverable_by_email?: boolean
           discoverable_by_phone?: boolean
@@ -743,6 +771,7 @@ export type Database = {
         }
         Update: {
           avatar_path?: string | null
+          bio?: string
           created_at?: string
           discoverable_by_email?: boolean
           discoverable_by_phone?: boolean
@@ -975,7 +1004,10 @@ export type Database = {
         Returns: boolean
       }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
-      increment_account_login_pin_failures: { Args: { p_user_id: string }; Returns: undefined }
+      increment_account_login_pin_failures: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
       profile_badge: { Args: { profile_id: string }; Returns: string }
       respond_to_call: {
         Args: { p_action: string; p_answer?: Json; p_call_id: string }
