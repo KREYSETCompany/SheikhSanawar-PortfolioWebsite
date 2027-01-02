@@ -40,12 +40,14 @@ export async function auth(): Promise<{ id: string; token: string; user: { email
   return { id: user.id as string, token, user };
 }
 
-export async function signed(path: string, bucket = 'blog-media', token?: string) {
-  const result = await api(`/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, 'POST', { expiresIn: 3600 }, token);
-  const publicUrl = (process.env['VITE_SUPABASE_URL'] || config().url).replace(/\/$/, '');
-  const signedPath = String(result.signedURL || '');
-  if (!signedPath) throw new Error('Media URL Could Not Be Created.');
-  return /^https?:\/\//i.test(signedPath) ? signedPath : `${publicUrl}/storage/v1/${signedPath.replace(/^\/+/, '')}`;
+export async function signed(path: string, bucket = 'blog-media', _token?: string) {
+  if (!['blog-media', 'account-audio'].includes(bucket) || !path || path.length > 300 || path.includes('..') || path.startsWith('/')) {
+    throw new Error('Media Path Is Not Allowed.');
+  }
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) throw new Error('Media URL Could Not Be Created.');
+  return data.signedUrl;
 }
 
 export async function publicProfile(id: string): Promise<Profile | null> {
