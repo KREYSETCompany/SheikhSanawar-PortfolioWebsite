@@ -6,7 +6,9 @@ import { Page } from "@/components/PageIntro";
 import { Button } from "@/components/ui/button";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { useAccount } from "@/lib/account";
-import { createAnswer, getQuestion } from "@/lib/community.functions";
+import { createAnswer, getQuestion, updateQuestion } from "@/lib/community.functions";
+import { CategoryPicker } from "@/components/CategoryPicker";
+import { parseHashtags } from "@/lib/community-schemas";
 import { fullDate } from "@/lib/dates";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ReportContent } from "@/components/ReportContent";
@@ -39,8 +41,8 @@ export const Route = createFileRoute("/questions/$slug")({
 });
 
 function QuestionPage(){
- const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const router=useRouter();
- const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);
+ const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const saveQuestion=useServerFn(updateQuestion);const router=useRouter();
+ const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);const [editing,setEditing]=useState(false);const [editTitle,setEditTitle]=useState(q.title);const [editBody,setEditBody]=useState(q.body);const [editCategory,setEditCategory]=useState(q.category);const [editTags,setEditTags]=useState(q.tags.join(", "));
  if (!q) return null;
  const isOwnQuestion=!!user&&user.id===q.author_id;
  return <Page title="Community Question">
@@ -52,6 +54,14 @@ function QuestionPage(){
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
    <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
    <div className="mt-2"><ReportContent type="question" id={q.id}/></div><QnAEngagement type="question" id={q.id}/>
+   {isOwnQuestion&&<Button type="button" variant="outline" className="mt-3" onClick={()=>setEditing(v=>!v)}> {editing?"Close Editor":"Edit Your Question"} </Button>}
+   {editing&&isOwnQuestion&&<form className="mt-4 space-y-3 rounded-2xl border border-glass-edge p-4" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{const cleanTags=parseHashtags(editTags);if(cleanTags.length>10)throw new Error("You Can Add Up To 10 Tags.");await saveQuestion({data:{id:q.id,title:editTitle,body:editBody,category:editCategory,tags:cleanTags}});setEditing(false);await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Updated.");}finally{setBusy(false);}}}>
+    <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-3 py-2" value={editTitle} onChange={e=>setEditTitle(e.target.value)} minLength={8} maxLength={180} required/></label>
+    <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-3 py-2" value={editBody} onChange={e=>setEditBody(e.target.value)} minLength={10} maxLength={12000} required/></label>
+    <label className="block text-sm font-medium">Category<span className="mt-1 block"><CategoryPicker value={editCategory} onChange={setEditCategory}/></span></label>
+    <label className="block text-sm font-medium">Tags<input className="field mt-1 w-full px-3 py-2" value={editTags} onChange={e=>setEditTags(e.target.value)} maxLength={300}/></label>
+    {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}<Button type="submit" disabled={busy}>{busy?"Saving...":"Save Changes"}</Button>
+   </form>}
   </article>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Answers</h2>
