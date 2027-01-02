@@ -16,7 +16,14 @@ export function nextVersionId(current: string): string {
   if (parts.length !== 2 || !parts.every((part) => /^[0-9]+$/.test(part))) {
     throw new Error("Version Must Use Major.Minor Format.");
   }
-  return `${parts[0]}.${Number(parts[1]) + 1}`;
+  const digits = parts[1].split("");
+  let carry = 1;
+  for (let index = digits.length - 1; index >= 0 && carry; index -= 1) {
+    const value = Number(digits[index]) + carry;
+    digits[index] = String(value % 10);
+    carry = value > 9 ? 1 : 0;
+  }
+  return `${parts[0]}.${carry ? "1" : ""}${digits.join("")}`;
 }
 const PREVIOUS = VERSIONS[1]!.id;
 const KEY = "ss-version", LIMIT = 12 * 60 * 60 * 1000;
