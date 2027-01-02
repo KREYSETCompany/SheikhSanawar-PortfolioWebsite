@@ -116,8 +116,13 @@ export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:
 export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema,caption:z.string().trim().max(500).optional()}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name,...(data.caption!==undefined?{caption:data.caption}:{})},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});
 export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{
- const caller=await auth();
-const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media,author_id`,'GET',undefined,caller.token);if(!rows[0])return [];const ownerId=rows[0].author_id as string;const media=await Promise.all(((rows[0].media??[]) as Media[]).map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));return media.flatMap(m=>m?[m]:[]);});
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data:post,error}=await supabaseAdmin.from('blog_posts').select('media,author_id').eq('id',data.postId).eq('status','published').maybeSingle();
+ if(error||!post)return [];
+ const ownerId=post.author_id as string;
+ const media=await Promise.all(((post.media??[]) as Media[]).filter(m=>m.type==='image'||m.type==='video').map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));
+ return media.flatMap(m=>m?[m]:[]);
+});
 export type Notice = { id: string; kind: 'like'|'comment'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'|'site_update'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const [rows,updates,reads]=await Promise.all([
  api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token),
