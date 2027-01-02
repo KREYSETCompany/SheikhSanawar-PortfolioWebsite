@@ -6,7 +6,9 @@ import { Page } from "@/components/PageIntro";
 import { Button } from "@/components/ui/button";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { useAccount } from "@/lib/account";
-import { createAnswer, getQuestion, updateQuestion } from "@/lib/community.functions";
+import { createAnswer, getQuestion, updateQuestion, type Media } from "@/lib/community.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { QuestionMedia } from "@/components/QuestionMedia";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { parseHashtags } from "@/lib/community-schemas";
 import { fullDate } from "@/lib/dates";
@@ -42,23 +44,32 @@ export const Route = createFileRoute("/questions/$slug")({
 
 function QuestionPage(){
  const q=Route.useLoaderData();const {user,ready}=useAccount();const answer=useServerFn(createAnswer);const saveQuestion=useServerFn(updateQuestion);const router=useRouter();
- const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);const [editing,setEditing]=useState(false);const [editTitle,setEditTitle]=useState(q.title);const [editBody,setEditBody]=useState(q.body);const [editCategory,setEditCategory]=useState(q.category);const [editTags,setEditTags]=useState(q.tags.join(", "));
+ const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [showComposer,setShowComposer]=useState(false);const [editing,setEditing]=useState(false);const [editTitle,setEditTitle]=useState(q.title);const [editBody,setEditBody]=useState(q.body);const [editCategory,setEditCategory]=useState(q.category);const [editTags,setEditTags]=useState(q.tags.join(", "));const [editMedia,setEditMedia]=useState<Media[]>(q.media??[]);
  if (!q) return null;
  const isOwnQuestion=!!user&&user.id===q.author_id;
+ async function uploadEditMedia(files: FileList | null) {
+  if (!files || !user) return;
+  setBusy(true); setMessage("");
+  try { const added: Media[]=[]; if(files.length+editMedia.length>8)throw new Error("Choose Up To Eight Files In Total.");
+   for(const file of Array.from(files)){const type=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":null;if(!type||file.type==="image/svg+xml"||!file.size||file.size>50*1048576)throw new Error("Choose An Image, Audio, Or Video Up To 50 MB.");const path=`${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g,"")||"bin"}`;const {error}=await supabase.storage.from("blog-media").upload(path,file);if(error)throw error;added.push({path,type,name:file.name.slice(0,100)});}
+   setEditMedia(current=>[...current,...added]);
+  }catch(err){setMessage(err instanceof Error?err.message:"Media Upload Failed.");}finally{setBusy(false);}
+ }
  return <Page title="Community Question">
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
    <ContentEngagement type="question" id={q.id} />
    <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1><div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{q.category}</span>{q.tags.map(tag=><span key={tag} className="rounded-full border border-border px-2.5 py-1 text-xs">#{tag}</span>)}</div>
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
-   <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
+   <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p><QuestionMedia questionId={q.id}/>
    <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
    <div className="mt-2"><ReportContent type="question" id={q.id}/></div><QnAEngagement type="question" id={q.id}/>
    {isOwnQuestion&&<Button type="button" variant="outline" className="mt-3" onClick={()=>setEditing(v=>!v)}> {editing?"Close Editor":"Edit Your Question"} </Button>}
-   {editing&&isOwnQuestion&&<form className="mt-4 space-y-3 rounded-2xl border border-glass-edge p-4" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{const cleanTags=parseHashtags(editTags);if(cleanTags.length>10)throw new Error("You Can Add Up To 10 Tags.");await saveQuestion({data:{id:q.id,title:editTitle,body:editBody,category:editCategory,tags:cleanTags}});setEditing(false);await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Updated.");}finally{setBusy(false);}}}>
+   {editing&&isOwnQuestion&&<form className="mt-4 space-y-3 rounded-2xl border border-glass-edge p-4" onSubmit={async e=>{e.preventDefault();setBusy(true);setMessage("");try{const cleanTags=parseHashtags(editTags);if(cleanTags.length>10)throw new Error("You Can Add Up To 10 Tags.");await saveQuestion({data:{id:q.id,title:editTitle,body:editBody,category:editCategory,tags:cleanTags,media:editMedia}});setEditing(false);await router.invalidate();}catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Updated.");}finally{setBusy(false);}}}>
     <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-3 py-2" value={editTitle} onChange={e=>setEditTitle(e.target.value)} minLength={8} maxLength={180} required/></label>
     <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-3 py-2" value={editBody} onChange={e=>setEditBody(e.target.value)} minLength={10} maxLength={12000} required/></label>
     <label className="block text-sm font-medium">Category<span className="mt-1 block"><CategoryPicker value={editCategory} onChange={setEditCategory}/></span></label>
+    <label className="block text-sm font-medium">Media<input type="file" multiple accept="image/*,video/*,audio/*" disabled={busy||editMedia.length>=8} onChange={e=>void uploadEditMedia(e.target.files)} className="field mt-1 w-full px-3 py-2"/><span className="mt-1 block text-xs text-muted-foreground">Up To Eight Images, Videos, Or Audio Files.</span></label><div className="space-y-2">{editMedia.map(item=><div key={item.path} className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2"><span className="min-w-0 truncate text-sm">{item.name}</span><button type="button" className="text-destructive" onClick={()=>setEditMedia(current=>current.filter(m=>m.path!==item.path))}>Remove</button></div>)}</div>
     <label className="block text-sm font-medium">Tags<input className="field mt-1 w-full px-3 py-2" value={editTags} onChange={e=>setEditTags(e.target.value)} maxLength={300}/></label>
     {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}<Button type="submit" disabled={busy}>{busy?"Saving...":"Save Changes"}</Button>
    </form>}
