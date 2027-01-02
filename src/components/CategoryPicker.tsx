@@ -4,7 +4,7 @@ import { DISCOVERY_CATEGORIES } from "@/lib/discovery-taxonomy";
 
 const icons = [Users, Cpu, Gamepad2, BookOpen, HeartHandshake, Code2, BrainCircuit, Smartphone, Camera, Cloud, GraduationCap, BriefcaseBusiness, Quote, ShieldCheck, Monitor, Sparkles, Building2, Layers3];
 const marks: Record<string, string> = { KREYSET: "K", "Sheikh Sanawar": "SS", GamerOwlen: "GO", Google: "G", Meta: "∞", NVIDIA: "N", Samsung: "S", Apple: "A", Microsoft: "M" };
-const aliases: Record<string, string> = { ai: "artificial intelligence machine learning generative ai", tech: "technology software hardware", phones: "phones mobiles smartphones", creator: "content creation content creators", qna: "questions and answers" };
+const aliases: Record<string, string> = { ai: "artificial intelligence machine learning generative ai", tech: "technology software hardware", phones: "phones mobiles smartphones", creator: "content creation content creators", qna: "questions and answers", sex: "sex education sexual health reproductive health consent" };
 
 function Visual({ name, index }: { name: string; index: number }) {
   const Icon = icons[index % icons.length];
