@@ -97,10 +97,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <HeaderProfile />
             <Link to="/search" search={{ query: "" }} aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
             <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Flame className="hotboard-fire h-5 w-5" /></Link>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d relative z-[70] grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-8">
+        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8">
           <div onClick={(event) => event.stopPropagation()} className="grid w-full max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             {pages.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-32 flex-col items-center justify-center gap-3 rounded-3xl bg-card/95 px-3 py-5 text-center transition hover:-translate-y-1 hover:bg-muted sm:min-h-40">
