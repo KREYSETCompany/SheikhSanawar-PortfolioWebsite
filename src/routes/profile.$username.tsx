@@ -8,7 +8,6 @@ import { getProfileFollowState, getPublicProfileFollowCounts, setProfileFollow }
 import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
-import { useAccount } from "@/lib/account";
 import { Music2 } from "lucide-react";
 
 const profileQuery = (username: string) => queryOptions({ queryKey: ["profile", username.toLowerCase()], queryFn: () => getFullProfile({ data: { username } }) });
@@ -88,7 +87,7 @@ function ProfilePage() {
             {post.media?.[0]?.url && <img src={post.media[0].url} alt={post.media[0].name || post.title} loading="lazy" className="mb-4 aspect-video w-full rounded-2xl object-cover" />}
             <p className="text-sm text-muted-foreground">{monthYear(post.published_at)}</p>
             <p className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
-            <p data-viewer-case={p.id !== user?.id ? "" : undefined} className="mt-2 line-clamp-3 text-muted-foreground">{post.excerpt || post.body}</p>
+            <p className="mt-2 line-clamp-3 text-muted-foreground">{post.excerpt || post.body}</p>
           </Link>
         )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
       </div>
