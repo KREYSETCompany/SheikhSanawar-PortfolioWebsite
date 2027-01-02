@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useRef, useState } from "react";
-import { ArrowUpRight, Send, ChevronLeft, ChevronRight, FileText, ShieldCheck, Users } from "lucide-react";
+import { ArrowUpRight, Send, FileText, ShieldCheck, Users } from "lucide-react";
 import { Slideshow } from "@/components/Slideshow";
 import { TypingHero } from "@/components/TypingHero";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -45,7 +45,6 @@ function Index() {
   const { gallery, blog } = Route.useLoaderData();
   const [idx, setIdx] = useState(0);
   const legalCarousel = useRef<HTMLDivElement>(null);
-  const scrollLegal = (direction: number) => legalCarousel.current?.scrollBy({ left: direction * (legalCarousel.current.clientWidth * 0.86), behavior: "smooth" });
   const onIndex = useCallback((i: number) => setIdx(i), []);
 
   return (
