@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
-import { Clock3, Eye, Heart, MessageCircle } from 'lucide-react';
+import { Clock3, Eye, Heart, MessageCircle, TrendingUp } from 'lucide-react';
 import { getCreatorAnalytics } from '@/lib/analytics.functions';
 import { useAccount } from '@/lib/account';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs';
@@ -20,11 +20,13 @@ export function AnalyticsPanel() {
   const [from, setFrom] = useState(() => new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10));
   const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
   const [offset, setOffset] = useState(0);
+  const [chartMetric, setChartMetric] = useState<'views' | 'likes' | 'comments' | 'seconds'>('views');
   const load = useServerFn(getCreatorAnalytics);
   const start = new Date(`${from}T00:00:00Z`).getTime();
   const end = new Date(`${to}T00:00:00Z`).getTime() + 86400000;
   const valid = Number.isFinite(start) && Number.isFinite(end) && end > start && end - start <= 366 * 86400000;
-  const query = useQuery({ queryKey: ['creator-analytics', user?.id, from, to, offset], queryFn: () => load({ data: { from: new Date(start).toISOString(), to: new Date(end).toISOString(), offset } }), enabled: !!user && valid });
+  const query = useQuery({ queryKey: ['creator-analytics', user?.id, from, to, offset], queryFn: () => load({ data: { from: new Date(start).toISOString(), to: new Date(end).toISOString(), offset } }), enabled: !!user && valid, refetchInterval: 30000, refetchIntervalInBackground: false, refetchOnWindowFocus: true });
+  const daily = query.data?.daily ?? [];
   const totals = useMemo(() => (query.data?.totals ?? []).reduce((sum, item) => ({ items: sum.items + item.items, views: sum.views + item.views, likes: sum.likes + item.likes, comments: sum.comments + item.comments, seconds: sum.seconds + item.seconds }), { items: 0, views: 0, likes: 0, comments: 0, seconds: 0 }), [query.data]);
   return <section className="min-w-0 space-y-5">
     <div className="glass-panel space-y-4 rounded-2xl p-4 sm:p-6">
@@ -40,6 +42,32 @@ export function AnalyticsPanel() {
     {query.error && <div role="alert" className="rounded-2xl border border-destructive/40 p-4 text-sm">Analytics Could Not Be Loaded. {query.error.message}</div>}
     {query.data && <>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4"><Metric icon={Eye} label="Views" value={totals.views.toLocaleString()} /><Metric icon={Heart} label="Likes" value={totals.likes.toLocaleString()} /><Metric icon={MessageCircle} label="Comments" value={totals.comments.toLocaleString()} /><Metric icon={Clock3} label="Time Spent" value={duration(totals.seconds)} /></div>
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-6" aria-label="Analytics Activity Graph">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="flex items-center gap-2 text-lg font-semibold"><TrendingUp className="h-5 w-5"/>Daily Activity</h3><p className="mt-1 text-xs text-muted-foreground">Your Content Performance Across The Selected Date Range.</p></div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-emerald-500"/>Auto-Refresh · 30s</span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose Analytics Graph Metric">
+          {([{ id: 'views', label: 'Views' }, { id: 'likes', label: 'Likes' }, { id: 'comments', label: 'Comments' }, { id: 'seconds', label: 'Time Spent' }] as const).map((option) => (
+            <button key={option.id} type="button" aria-pressed={chartMetric === option.id} onClick={() => setChartMetric(option.id)} className={chartMetric === option.id ? "rounded-full border border-primary bg-primary/10 px-3 py-1.5 text-xs font-semibold" : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"}>{option.label}</button>
+          ))}
+        </div>
+        {daily.length ? <div className="mt-5">
+          <div className="flex h-36 items-end gap-1.5 border-b border-border pb-1 sm:gap-2">
+            {daily.map((point) => {
+              const value = point[chartMetric];
+              const peak = Math.max(1, ...daily.map((item) => item[chartMetric]));
+              const height = value > 0 ? Math.max(5, (value / peak) * 100) : 2;
+              const shown = chartMetric === 'seconds' ? duration(value) : value.toLocaleString();
+              return <div key={point.date} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${point.date}: ${shown} ${chartMetric === 'seconds' ? '' : chartMetric}`}>
+                <span className="hidden text-[10px] tabular-nums text-muted-foreground group-hover:block">{chartMetric === 'seconds' ? value + 's' : value}</span>
+                <div className="w-full max-w-7 rounded-t-md bg-primary/80 transition-[height] duration-500 group-hover:bg-primary" style={{ height: `${height}%` }} />
+              </div>;
+            })}
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] text-muted-foreground"><span>{daily[0]?.date}</span><span>{daily.at(-1)?.date}</span></div>
+        </div> : <div className="mt-5 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No Activity In This Date Range Yet.</div>}
+      </section>
       <Tabs defaultValue="post" className="min-w-0">
         <TabsList aria-label="Analytics Content Type" className="flex h-auto w-full max-w-full items-center justify-start gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:thin]">{TYPES.map(type => <TabsTrigger key={type.id} value={type.id} className="min-h-11 min-w-[6rem] shrink-0 px-4">{type.label}</TabsTrigger>)}</TabsList>
         {TYPES.map(type => {

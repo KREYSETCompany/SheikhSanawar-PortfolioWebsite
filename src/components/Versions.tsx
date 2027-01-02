@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Sparkles } from "lucide-react";
-import { useVersion, LATEST, VERSIONS } from "@/lib/versions";
+import { ArrowUpRight, History, Sparkles } from "lucide-react";
+import { useVersion, LATEST, VERSIONS, nextVersionId } from "@/lib/versions";
 
 // Shown On The Notifications Page When A New Version Is Ready.
 export function UpdateNotice() {
@@ -18,8 +18,8 @@ export function VersionPanel() {
   const v = useVersion();
   return (
     <section className="card-line mt-6 space-y-3 rounded-3xl p-5">
-      <h2 className="text-xl font-semibold">Versions And Updates</h2>
-      <p>Your Version: {v.applied}</p>
+      <h2 className="flex items-center gap-2 text-xl font-semibold"><History className="h-5 w-5"/>Versions And Updates</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p>Your Version: {v.applied}</p><p className="text-xs text-muted-foreground">Next Sequence: {nextVersionId(LATEST)}</p></div>
       <Link to="/version-index" className="btn-3d inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm">Version Index <ArrowUpRight className="h-4 w-4"/></Link>
       <div className="space-y-4 pt-2">
         {VERSIONS.map((release) => <article key={release.id} className="rounded-2xl border border-border bg-background/40 p-4">

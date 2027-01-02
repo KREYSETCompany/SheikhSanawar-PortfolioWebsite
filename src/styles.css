@@ -1032,3 +1032,9 @@ header button[aria-controls="site-menu"] {
   .note-card .text-base { font-size: .9rem; line-height: 1.45; }
   .note-card .text-sm { font-size: .75rem; }
 }
+
+
+@keyframes auth-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

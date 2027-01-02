@@ -5,12 +5,11 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X, Flame } from "lucide-react";
+import { Bell, BookOpen, CircleHelp, CircleUserRound, Flame, Home, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSiteUpdate, getProfile } from "@/lib/community.functions";
-import { useSettings } from "@/lib/settings";
 import { Intro } from "./Intro";
 import { DeveloperTheme } from "./DeveloperTheme";
 import { Ventraze } from "./Ventraze";
@@ -27,14 +26,20 @@ export function AccountBar() {
 }
 
 const pages = [
+  { to: "/", label: "Home", icon: Home },
   { to: "/about", label: "About Me", icon: UserRound },
   { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/blog", label: "Blog", icon: BookOpen },
   { to: "/questions", label: "Q&A", icon: MessageCircleQuestion },
   { to: "/community", label: "Community", icon: Users },
   { to: "/stay-connected", label: "Stay Connected", icon: Send },
-  { to: "/legal", label: "Legal", icon: Scale },
+  { to: "/hotboard", label: "Hotboard", icon: Flame },
+  { to: "/search", label: "Search", icon: Search },
+  { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/account", label: "Account", icon: CircleUserRound },
+  { to: "/settings", label: "Settings", icon: Settings },
   { to: "/help", label: "Help", icon: CircleHelp },
+  { to: "/legal", label: "Legal", icon: Scale },
 ] as const;
 
 function HeaderProfile() {
@@ -60,10 +65,26 @@ function HeaderProfile() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [liveToast, setLiveToast] = useState<{title:string;message:string}|null>(null);
+  const [authTransition, setAuthTransition] = useState<"welcome" | "created" | null>(null);
   const version = useVersion();
   const { user } = useAccount();
   useAccountRealtime(user?.id);
   const publishRelease = useServerFn(ensureSiteUpdate);
+  useEffect(() => {
+    let timer = 0;
+    const onAuthTransition = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: string }>).detail;
+      setAuthTransition(detail?.kind === "account-created" ? "created" : "welcome");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setAuthTransition(null), 1900);
+    };
+    window.addEventListener("account-auth-transition", onAuthTransition);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("account-auth-transition", onAuthTransition);
+    };
+  }, []);
+
   useEffect(() => {
     const onToast = (event: Event) => {
       const detail = (event as CustomEvent<{title?:string;message?:string}>).detail;
@@ -91,7 +112,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <DeveloperTheme />
       <Intro />
-      <header className={`sticky top-0 z-[60] bg-background ${menu ? "border-b border-transparent" : "header-bar"}`}>
+      <header className={`sticky top-0 z-[100] bg-background ${menu ? "border-b border-transparent" : "header-bar"}`}>
         <div className="relative flex h-16 w-full flex-nowrap items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" onClick={() => setMenu(false)} className="min-w-0 truncate font-sans text-xl font-semibold leading-none tracking-tight sm:text-2xl">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
@@ -101,17 +122,34 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d relative z-[70] grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {menu && createPortal(<nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[65] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8">
-          <div onClick={(event) => event.stopPropagation()} className="grid w-full max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      </header>
+      {menu && createPortal(
+        <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[90] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-black/80 px-3 py-8 backdrop-blur-xl sm:px-6">
+          <div onClick={(event) => event.stopPropagation()} className="mx-auto my-auto grid w-full max-w-5xl grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {pages.map(({ to, label, icon: Icon }) => (
-              <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-32 flex-col items-center justify-center gap-3 rounded-3xl bg-card/95 px-3 py-5 text-center transition hover:-translate-y-1 hover:bg-muted sm:min-h-40">
-                <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
-                <span className="text-base font-semibold leading-tight">{label}</span>
+              <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-28 flex-col items-center justify-center gap-2.5 rounded-2xl bg-card/95 px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-muted sm:min-h-32 sm:rounded-3xl">
+                <Icon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" aria-hidden="true" />
+                <span className="text-sm font-semibold leading-tight sm:text-base">{label}</span>
               </Link>
             ))}
           </div>
-        </nav>, document.body)}
-      </header>
+        </nav>,
+        document.body,
+      )}
+      {authTransition && createPortal(
+        <div role="status" aria-live="polite" className="fixed inset-0 z-[120] grid place-items-center bg-background/85 px-5 text-center backdrop-blur-xl animate-in fade-in duration-300 motion-reduce:animate-none">
+          <div className="auth-scene card-ink w-full max-w-md rounded-[2rem] p-8 shadow-2xl animate-in zoom-in-95 duration-500 motion-reduce:animate-none">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-border bg-card">
+              <UserRound className="h-8 w-8" aria-hidden="true" />
+            </div>
+            <p className="mt-5 font-serif text-3xl font-bold">{authTransition === "created" ? "Account Created" : "Welcome Back"}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{authTransition === "created" ? "Your New Account Is Ready." : "Your Account Is Ready."}</p>
+            <div className="mx-auto mt-6 h-1 w-24 overflow-hidden rounded-full bg-muted"><div className="h-full w-full origin-left animate-[auth-progress_1.7s_ease-out_forwards] bg-foreground motion-reduce:animate-none" /></div>
+          </div>
+        </div>,
+        document.body,
+      )}
+
       {version.isLatest && <><Extras /><Translator /></>}
 
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">

@@ -6,7 +6,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Activity, ChevronLeft, ChevronRight, Code2, Fingerprint, KeyRound, LogOut, Mail, Music2, ScanFace, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
+import { Activity, BarChart3, ChevronLeft, ChevronRight, Code2, Fingerprint, KeyRound, LogOut, Mail, Music2, ScanFace, ShieldCheck, UserRound, UsersRound } from 'lucide-react';
 import { z } from 'zod';
 import { AccountAudios } from '@/components/AccountAudios';
 import { ActivityPanel } from '@/components/ActivityPanel';
@@ -91,8 +91,8 @@ function AccountPage() {
           </div>
 
           <Tabs defaultValue="profile" className="mt-7">
-            <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl p-1">
-              <TabsTrigger value="analytics" className="min-h-12 min-w-[5.5rem] shrink-0 px-3 text-xs sm:text-sm">Analytics</TabsTrigger>
+            <TabsList aria-label="Account Sections" className="flex h-auto w-full max-w-full items-center justify-start gap-1 overflow-x-auto rounded-2xl p-1 [scrollbar-width:thin]">
+              <TabsTrigger value="analytics" title="Analytics" aria-label="Analytics" className="min-h-12 min-w-[5.5rem] shrink-0 flex-col gap-1 px-3 text-center text-xs sm:flex-row sm:text-sm"><BarChart3 className="h-4 w-4"/><span className="text-[0.68rem] leading-tight sm:text-sm">Analytics</span></TabsTrigger>
               <TabsTrigger value="activity" title="Activity" aria-label="Activity" className="min-h-12 min-w-[5.5rem] shrink-0 flex-col gap-1 px-3 text-center text-xs sm:flex-row sm:text-sm"><Activity className="h-4 w-4"/><span className="text-[0.68rem] leading-tight sm:text-sm">Activity</span></TabsTrigger>
               <TabsTrigger value="profile" title="Profile" aria-label="Profile" className="min-h-12 min-w-[5.5rem] shrink-0 flex-col gap-1 px-3 text-center text-xs sm:flex-row sm:text-sm"><UserRound className="h-4 w-4" /><span className="text-[0.68rem] leading-tight sm:text-sm">Profile</span></TabsTrigger>
               <TabsTrigger value="friends" title="Friends & Contacts" aria-label="Friends & Contacts" className="min-h-12 min-w-[5.5rem] shrink-0 flex-col gap-1 px-3 text-center text-xs sm:flex-row sm:text-sm"><UsersRound className="h-4 w-4" /><span className="text-[0.68rem] leading-tight sm:text-sm">Friends & Contacts</span></TabsTrigger>
