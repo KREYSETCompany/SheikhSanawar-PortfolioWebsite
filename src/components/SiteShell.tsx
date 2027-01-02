@@ -65,17 +65,18 @@ function HeaderProfile() {
 export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [liveToast, setLiveToast] = useState<{title:string;message:string}|null>(null);
-  const [authTransition, setAuthTransition] = useState(false);
+  const [authTransition, setAuthTransition] = useState<"welcome" | "created" | null>(null);
   const version = useVersion();
   const { user } = useAccount();
   useAccountRealtime(user?.id);
   const publishRelease = useServerFn(ensureSiteUpdate);
   useEffect(() => {
     let timer = 0;
-    const onAuthTransition = () => {
-      setAuthTransition(true);
+    const onAuthTransition = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind?: string }>).detail;
+      setAuthTransition(detail?.kind === "account-created" ? "created" : "welcome");
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setAuthTransition(false), 1900);
+      timer = window.setTimeout(() => setAuthTransition(null), 1900);
     };
     window.addEventListener("account-auth-transition", onAuthTransition);
     return () => {
@@ -141,8 +142,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-border bg-card">
               <UserRound className="h-8 w-8" aria-hidden="true" />
             </div>
-            <p className="mt-5 font-serif text-3xl font-bold">Welcome Back</p>
-            <p className="mt-2 text-sm text-muted-foreground">Your Account Is Ready.</p>
+            <p className="mt-5 font-serif text-3xl font-bold">{authTransition === "created" ? "Account Created" : "Welcome Back"}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{authTransition === "created" ? "Your New Account Is Ready." : "Your Account Is Ready."}</p>
             <div className="mx-auto mt-6 h-1 w-24 overflow-hidden rounded-full bg-muted"><div className="h-full w-full origin-left animate-[auth-progress_1.7s_ease-out_forwards] bg-foreground motion-reduce:animate-none" /></div>
           </div>
         </div>,
