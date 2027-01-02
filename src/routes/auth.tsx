@@ -170,6 +170,7 @@ function SignIn() {
         if (error) {
           setMsg(error.message);
         } else if (!data.session) {
+          window.dispatchEvent(new CustomEvent('account-auth-transition', { detail: { kind: 'account-created' } }));
           setMsg('Account Created. Check Your Email to Confirm It.');
         } else {
           const profile = profileSchema.safeParse({
@@ -280,7 +281,8 @@ function SignIn() {
         )}
 
         <form
-          className="mt-6 space-y-4 lg:mt-0"
+          key={`${mode}-${step}-${resetMode ? "reset" : "normal"}`}
+          className="mt-6 space-y-4 animate-in fade-in slide-in-from-right-3 duration-300 motion-reduce:animate-none lg:mt-0"
           onSubmit={resetMode ? submit : mode === 'up' && step < 3 ? nextStep : submit}
         >
           {resetMode ? (
