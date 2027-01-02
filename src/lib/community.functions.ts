@@ -86,13 +86,14 @@ export const publishPost = createServerFn({method:'POST'}).inputValidator((v:unk
  const slug=`post-${crypto.randomUUID()}`;
  await api('/rest/v1/blog_posts','POST',{...data,slug,author_id:u.id,excerpt:data.body.slice(0,240),status:'published',published_at:new Date().toISOString()},u.token); return {slug};
 });
-export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(180),body:z.string().trim().max(20000),code:z.string().max(20000),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
+export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(180),body:z.string().trim().max(20000),code:z.string().max(20000),media:z.array(z.object({path:z.string().max(300),type:z.enum(['image','audio','video']),name:z.string().max(100)})).max(8),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
  const u=await auth();
+ if(data.media.some(m=>!ownedPath(m.path,u.id))) throw new Error('Invalid Media File.');
  const existing=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id,media`,'GET',undefined,u.token);
  if(!existing[0])throw new Error('This Post Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
  const hasMedia=Array.isArray(existing[0].media)&&existing[0].media.length>0;
  if(!data.body.trim()&&!data.code.trim()&&!hasMedia)throw new Error('Add Text, Code, Or Media Before Saving.');
- const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
+ const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,media:data.media,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Post Could Not Be Updated. Please Try Again.');
  return {ok:true};
 });
