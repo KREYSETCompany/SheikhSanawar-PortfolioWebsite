@@ -46,7 +46,7 @@ function QuestionPage(){
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
    <ContentEngagement type="question" id={q.id} />
-   <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
+   <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1><div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{q.category}</span>{q.tags.map(tag=><span key={tag} className="rounded-full border border-border px-2.5 py-1 text-xs">#{tag}</span>)}</div>
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
    <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
