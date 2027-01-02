@@ -11,7 +11,7 @@ export function PostMedia({ postId }: { postId: string }) {
   const [at, setAt] = useState(0);
   const slides = data?.filter((m) => m.type !== 'audio') ?? [];
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
-  const arrow = 'btn-3d absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full';
+  const arrow = 'btn-3d absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-glass-edge bg-card/90 p-0 shadow-lg [&_svg]:h-5 [&_svg]:w-5';
   return (
     <div className="mt-8 space-y-5">
       {slides.length > 0 && (
@@ -24,8 +24,8 @@ export function PostMedia({ postId }: { postId: string }) {
                 </div>
               ))}
             </div>
-            {at > 0 && <button type="button" aria-label="Previous" onClick={() => go(at - 1)} className={`${arrow} left-2`}><ChevronLeft /></button>}
-            {at < slides.length - 1 && <button type="button" aria-label="Next" onClick={() => go(at + 1)} className={`${arrow} right-2`}><ChevronRight /></button>}
+            {at > 0 && <button type="button" aria-label="Previous" onClick={() => go(at - 1)} className={`${arrow} left-2`}><ChevronLeft aria-hidden="true" /></button>}
+            {at < slides.length - 1 && <button type="button" aria-label="Next" onClick={() => go(at + 1)} className={`${arrow} right-2`}><ChevronRight aria-hidden="true" /></button>}
           </div>
           {slides.length > 1 && <div className="mt-3 flex justify-center gap-1.5">{slides.map((m, i) => <span key={m.path} className={`h-2 w-2 rounded-full ${i === at ? 'bg-primary' : 'bg-muted-foreground/40'}`} />)}</div>}
         </div>
