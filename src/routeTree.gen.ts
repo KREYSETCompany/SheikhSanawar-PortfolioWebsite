@@ -506,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/version-index': {
+      id: '/version-index'
+      path: '/version-index'
+      fullPath: '/version-index'
+      preLoaderRoute: typeof VersionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -533,6 +540,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   LegalIndexRoute: LegalIndexRoute,
   QuestionsIndexRoute: QuestionsIndexRoute,
+  VersionIndexRoute: VersionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
