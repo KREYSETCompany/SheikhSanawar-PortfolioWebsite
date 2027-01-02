@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Clock3, Search, Volume2 } from "lucide-react";
+import { ArrowLeft, Clock3, Search } from "lucide-react";
 import { ReadAloudButton } from "@/components/ReadAloudButton";
 import { VERSIONS, LATEST, nextVersionId } from "@/lib/versions";
 
