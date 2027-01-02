@@ -8,8 +8,8 @@ import { getProfileFollowState, getPublicProfileFollowCounts, setProfileFollow }
 import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
-import { useAccount } from "@/lib/account";
 import { Music2 } from "lucide-react";
+import { useAccount } from "@/lib/account";
 
 const profileQuery = (username: string) => queryOptions({ queryKey: ["profile", username.toLowerCase()], queryFn: () => getFullProfile({ data: { username } }) });
 
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/profile/$username")({
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(profileQuery(params.username));
     if (!p) throw notFound();
-    return { name: p.name || p.username, username: p.username, bio: p.bio || "" };
+    return { name: p.name || p.username, username: p.username, bio: p.bio || "", avatarUrl: p.avatar_url || "" };
   },
   head: ({ loaderData }) => ({
     meta: loaderData ? [
@@ -27,13 +27,15 @@ export const Route = createFileRoute("/profile/$username")({
       { property: "og:title", content: `${loaderData.name} (@${loaderData.username})` },
       { property: "og:description", content: `See ${loaderData.name}'s Public Profile And Posts.` },
       { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: loaderData.avatarUrl ? "summary_large_image" : "summary" },
+      ...(loaderData.avatarUrl ? [{ property: "og:image", content: loaderData.avatarUrl }, { name: "twitter:image", content: loaderData.avatarUrl }] : []),
     ] : [{ title: "Profile — Sheikh Sanawar" }, { name: "robots", content: "noindex" }],
     links: loaderData ? [{ rel: "canonical", href: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}` }] : [],
     scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({
       "@context": "https://schema.org", "@type": "Person",
       name: loaderData.name, alternateName: loaderData.username,
       description: loaderData.bio,
+      image: loaderData.avatarUrl || undefined,
       url: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}`,
     }).replace(/</g, "\\u003c") }] : [],
   }),
@@ -49,6 +51,7 @@ function ProfileError() {
 
 function ProfilePage() {
   const { username } = Route.useParams();
+  const { user } = useAccount();
   const { data: p } = useSuspenseQuery(profileQuery(username));
   useProfileRealtime(p?.id);
   const cache = useQueryClient();
@@ -88,7 +91,7 @@ function ProfilePage() {
             {post.media?.[0]?.url && <img src={post.media[0].url} alt={post.media[0].name || post.title} loading="lazy" className="mb-4 aspect-video w-full rounded-2xl object-cover" />}
             <p className="text-sm text-muted-foreground">{monthYear(post.published_at)}</p>
             <p className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
-            <p data-viewer-case={p.id !== user?.id ? "" : undefined} className="mt-2 line-clamp-3 text-muted-foreground">{post.excerpt || post.body}</p>
+            <p className="mt-2 line-clamp-3 text-muted-foreground">{post.excerpt || post.body}</p>
           </Link>
         )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
       </div>

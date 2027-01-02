@@ -9,9 +9,9 @@ export const Route = createFileRoute('/community')({
   head: () => ({
     meta: [
       { title: 'Community — Sheikh Sanawar' },
-      { name: 'description', content: 'Find People, Send Friend Requests, Message, And Call Friends In The Sheikh Sanawar Community.' },
+      { name: 'description', content: 'Explore Public Creator Profiles, Technology Discussions, Gaming, And Community Posts.' },
       { property: 'og:title', content: 'Community — Sheikh Sanawar' },
-      { property: 'og:description', content: 'Find People, Send Friend Requests, Message, And Call Friends.' },
+      { property: 'og:description', content: 'Explore Public Creator Profiles And Community Content.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
     ],

@@ -28,11 +28,12 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
+        ...(loaderData ? [{ name: "keywords", content: [loaderData.category, ...loaderData.tags].join(", ") }] : []),
         ...(loaderData ? [{ property: "og:url", content: `https://sheikhsanawar.lovable.app/blog/${encodeURIComponent(loaderData.slug)}` }] : []),
         { name: "twitter:card", content: "summary" },
         ...(loaderData ? [{ name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" }] : [{ name: "robots", content: "noindex" }]),
       ],
-      scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title, description: desc, datePublished: loaderData.published_at, author: { "@type": "Person", name: loaderData.author?.name || loaderData.author?.username } }).replace(/</g, "\\u003c") }] : [],
+      scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title, description: desc, datePublished: loaderData.published_at, mainEntityOfPage: `https://sheikhsanawar.lovable.app/blog/${encodeURIComponent(loaderData.slug)}`, keywords: [loaderData.category, ...loaderData.tags].join(", "), author: { "@type": "Person", name: loaderData.author?.name || loaderData.author?.username } }).replace(/</g, "\\u003c") }] : [],
     };
   },
   component: Post,

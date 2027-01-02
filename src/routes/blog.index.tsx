@@ -7,14 +7,15 @@ import { blogQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
 import { PostComposer } from "@/components/PostComposer";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
+import { DiscoveryCategories } from "@/components/DiscoveryCategories";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Blog — Sheikh Sanawar" },
-      { name: "description", content: "Read And Write Blog Posts To Other Know Your Thoughts About The Portfolio Website Of Sheikh Sanawar." },
+      { name: "description", content: "Explore Articles By Sheikh Sanawar About Technology, Gaming, Artificial Intelligence, Content Creation, KREYSET, And Digital Innovation." },
       { property: "og:title", content: "Blog — Sheikh Sanawar" },
-      { property: "og:description", content: "Read And Write Blog Posts To Other Know Your Thoughts About The Portfolio Website Of Sheikh Sanawar." },
+      { property: "og:description", content: "Explore Articles By Sheikh Sanawar About Technology, Gaming, Artificial Intelligence, Content Creation, KREYSET, And Digital Innovation." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -40,7 +41,6 @@ function Blog() {
   const { data } = useSuspenseQuery(blogQuery);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const cats = ["All", ...Array.from(new Set(data.map((p) => p.category)))];
   const posts = useMemo(() => {
     const t = q.trim().toLowerCase();
     return data.filter((p) => (cat === "All" || p.category === cat)
@@ -53,17 +53,15 @@ function Blog() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Stories, Ideas, And Projects—Browse At Your Own Pace.</p>
       <PostComposer />
 
+      <DiscoveryCategories active={cat} onSelect={setCat} />
+
       {data.length > 1 && (
         <>
           <label className="field mt-8 flex items-center gap-2 rounded-full px-4 py-2.5">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Posts" aria-label="Search Posts" maxLength={60} className="w-full bg-transparent text-base outline-none" />
           </label>
-          {cats.length > 2 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cats.map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={`rounded-full px-4 py-2 text-base ${cat === c ? "btn-solid" : "btn-soft"}`}>{c}</button>)}
-            </div>
-          )}
+
         </>
       )}
 

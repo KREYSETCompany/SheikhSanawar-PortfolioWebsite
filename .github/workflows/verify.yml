@@ -27,7 +27,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run ESLint On Changed TypeScript Files
         run: |
-          git diff --name-only HEAD^ HEAD -- '*.ts' '*.tsx' | xargs -r bunx eslint --rule 'prettier/prettier: off'
+          git diff --name-only --diff-filter=ACMRT HEAD^ HEAD -- '*.ts' '*.tsx' | xargs -r bunx eslint --rule 'prettier/prettier: off'
       - name: Run TypeScript Check
         run: bunx tsc --noEmit
       - name: Run Tests

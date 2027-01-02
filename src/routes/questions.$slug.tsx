@@ -22,7 +22,7 @@ export const Route = createFileRoute("/questions/$slug")({
   head: ({loaderData}) => {
     const q=loaderData;
     const description=q?.body.slice(0,300)||"A Community Question And Its Answers.";
-    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"url":`https://sheikhsanawar.lovable.app/questions/${q.slug}#answer-${a.id}`,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
+    const schema=q?{"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":q.body,"dateCreated":q.created_at,"author":{"@type":"Person","name":q.author?.name||q.author?.username||"Community Member"},"answerCount":q.answers.length,"keywords":[q.category,...q.tags].join(", "),"suggestedAnswer":q.answers.map(a=>({"@type":"Answer","text":a.body,"dateCreated":a.created_at,"url":`https://sheikhsanawar.lovable.app/questions/${q.slug}#answer-${a.id}`,"author":{"@type":"Person","name":a.author?.name||a.author?.username||"Community Member"}}))}}:null;
     return {links:q?[{rel:"canonical",href:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[],meta:[
       {title:q? q.title+" — Questions And Answers":"Question — Sheikh Sanawar"},
       {name:"description",content:description},
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/questions/$slug")({
       {property:"og:title",content:q?.title||"Community Question"},
       {property:"og:description",content:description},
       {property:"og:type",content:"article"},
+      ...(q?[{name:"keywords",content:[q.category,...q.tags].join(", ")}]:[]),
       ...(q?[{property:"og:url",content:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[]),
     ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
   },
@@ -46,7 +47,7 @@ function QuestionPage(){
   <Link to="/questions" className="text-sm text-muted-foreground hover:underline">← All Questions</Link>
   <article className="card-line mt-5 rounded-3xl p-5 sm:p-7">
    <ContentEngagement type="question" id={q.id} />
-   <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1>
+   <h1 className="font-serif text-2xl font-bold leading-tight sm:text-3xl">{q.title}</h1><div className="mt-3 flex flex-wrap gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{q.category}</span>{q.tags.map(tag=><span key={tag} className="rounded-full border border-border px-2.5 py-1 text-xs">#{tag}</span>)}</div>
    <div className="mt-4"><ProfileIdentity profile={q.author}/></div>
    <p className="mt-5 whitespace-pre-line text-base leading-relaxed">{q.body}</p>
    <p className="mt-5 text-xs text-muted-foreground">Asked {fullDate(q.created_at)} · {q.answers.length} {q.answers.length===1?"Answer":"Answers"}</p>
