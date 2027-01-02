@@ -30,6 +30,7 @@ export const Route = createFileRoute("/questions/$slug")({
       {property:"og:title",content:q?.title||"Community Question"},
       {property:"og:description",content:description},
       {property:"og:type",content:"article"},
+      ...(q?[{name:"keywords",content:[q.category,...q.tags].join(", ")}]:[]),
       ...(q?[{property:"og:url",content:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[]),
     ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
   },
