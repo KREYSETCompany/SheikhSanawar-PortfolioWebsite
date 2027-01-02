@@ -11,7 +11,6 @@ import { PostSocial } from "@/components/PostSocial";
 import { PostEditor } from "@/components/PostEditor";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ReportContent } from "@/components/ReportContent";
-import { useAccount } from "@/lib/account";
 
 export const Route = createFileRoute("/blog/$slug")({
   beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
@@ -63,7 +62,6 @@ function PostError() {
 
 function Post() {
   const { slug } = Route.useParams();
-  const { user } = useAccount();
   const { data: post } = useSuspenseQuery(blogPostQuery(slug));
   if (!post) return null;
   return (
