@@ -11,8 +11,10 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://sheikhsanawar.lovable.app/blog" }],
     meta: [
       { title: "Blog — Sheikh Sanawar" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "description", content: "Explore Articles By Sheikh Sanawar About Technology, Gaming, Artificial Intelligence, Content Creation, KREYSET, And Digital Innovation." },
       { property: "og:title", content: "Blog — Sheikh Sanawar" },
       { property: "og:description", content: "Explore Articles By Sheikh Sanawar About Technology, Gaming, Artificial Intelligence, Content Creation, KREYSET, And Digital Innovation." },
