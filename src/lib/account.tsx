@@ -40,7 +40,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
       if (session?.user) {
         setUser(session.user);
-        try { sessionStorage.setItem(`ss-account-session:${session.user.id}`, JSON.stringify(session)); } catch { /* Session Storage Unavailable */ }
       }
       else if (event === 'SIGNED_OUT') setUser(null);
 
@@ -63,9 +62,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!active || authRevision !== snapshotRevision) return;
       if (!error) {
         setUser(session?.user ?? null);
-        if (session?.user) {
-          try { sessionStorage.setItem(`ss-account-session:${session.user.id}`, JSON.stringify(session)); } catch { /* Session Storage Unavailable */ }
-        }
       }
       setReady(true);
       void router.invalidate();
