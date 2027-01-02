@@ -9,6 +9,7 @@ import { getFullProfile } from "@/lib/community.functions";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { monthYear } from "@/lib/dates";
 import { Music2 } from "lucide-react";
+import { useAccount } from "@/lib/account";
 
 const profileQuery = (username: string) => queryOptions({ queryKey: ["profile", username.toLowerCase()], queryFn: () => getFullProfile({ data: { username } }) });
 
@@ -48,6 +49,7 @@ function ProfileError() {
 
 function ProfilePage() {
   const { username } = Route.useParams();
+  const { user } = useAccount();
   const { data: p } = useSuspenseQuery(profileQuery(username));
   useProfileRealtime(p?.id);
   const cache = useQueryClient();
