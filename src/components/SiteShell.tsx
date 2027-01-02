@@ -124,7 +124,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </header>
       {menu && createPortal(
         <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[90] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-black/80 px-3 py-8 backdrop-blur-xl sm:px-6">
-          <div onClick={(event) => event.stopPropagation()} className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          <div onClick={(event) => event.stopPropagation()} className="mx-auto my-auto grid w-full max-w-5xl grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {pages.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-28 flex-col items-center justify-center gap-2.5 rounded-2xl bg-card/95 px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-muted sm:min-h-32 sm:rounded-3xl">
                 <Icon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" aria-hidden="true" />
