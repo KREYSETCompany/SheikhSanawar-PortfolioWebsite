@@ -10,7 +10,7 @@ const Account = createContext<{ user: User | null; ready: boolean }>({ user: nul
 
 function clientDetails() {
   const ua = navigator.userAgent;
-  const browser = /Edg\\//.test(ua) ? 'Microsoft Edge' : /Firefox\\//.test(ua) ? 'Firefox' : /Chrome\\//.test(ua) ? 'Chrome' : /Safari\\//.test(ua) ? 'Safari' : 'Other';
+  const browser = /Edg[/]/.test(ua) ? 'Microsoft Edge' : /Firefox[/]/.test(ua) ? 'Firefox' : /Chrome[/]/.test(ua) ? 'Chrome' : /Safari[/]/.test(ua) ? 'Safari' : 'Other';
   const operatingSystem = /Windows NT/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /(iPhone|iPad|iPod)/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
   const device = /(iPad|Tablet)/i.test(ua) ? 'Tablet' : /(Mobile|Android|iPhone|iPod)/i.test(ua) ? 'Mobile' : 'Desktop';
   return { device, operatingSystem, browser };
