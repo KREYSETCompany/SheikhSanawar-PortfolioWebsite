@@ -18,7 +18,7 @@ function VersionIndex() {
   const overview = "Website Version Index. Latest Recorded Version " + LATEST + ". This page lists published website versions and their performance, reliability, accessibility, and interface changes.";
   const term = search.trim().toLowerCase();
   const releases = VERSIONS.filter((release) =>
-    !term || [release.id, release.date, ...release.notes].some((value) => value.toLowerCase().includes(term)),
+    !term || [release.id, release.date, release.title, release.category, release.why ?? "", ...release.areas, ...release.notes].some((value) => value.toLowerCase().includes(term)),
   );
 
   return <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
@@ -44,12 +44,15 @@ function VersionIndex() {
     </header>
     <section className="mt-6 space-y-3" aria-label="Website Version History">
       {releases.length ? releases.map((release) => {
-        const description = "Version " + release.id + ". Released " + release.date + ". " + release.notes.join(". ") + ".";
+        const description = `Version ${release.id}. ${release.title}. Released ${release.date}. ${release.why ?? ""} ${release.notes.join(". ")}. Areas: ${release.areas.join(", ")}.`;
         return <article key={release.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-foreground/30 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Version {release.id}</h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5"/>{release.date}</span>
           </div>
+          <p className="mt-1 font-medium">{release.title}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{release.category} · {release.areas.join(", ")}</p>
+          {release.why && <p className="mt-2 text-sm leading-6">Why: {release.why}</p>}
           <ul className="mt-3 grid gap-2 text-sm leading-6 text-muted-foreground sm:grid-cols-2">{release.notes.map(note=><li key={note} className="flex items-start gap-2 rounded-xl bg-muted/35 px-3 py-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/60"/><span>{note}</span></li>)}</ul>
           <div className="mt-4"><ReadAloudButton text={description} label="Listen To Version"/></div>
         </article>;
