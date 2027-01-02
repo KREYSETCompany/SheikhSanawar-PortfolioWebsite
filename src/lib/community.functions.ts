@@ -173,13 +173,14 @@ export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise
 });
 export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({slug:z.string().regex(/^[a-z0-9-]{1,140}$/)}).parse(v)).handler(async({data}):Promise<(QuestionSummary&{answers:QuestionAnswer[]})|null>=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const {data:q,error}=await supabaseAdmin.from('questions').select('id,slug,title,body,created_at,updated_at,author_id').eq('slug',data.slug).maybeSingle();
+ const {data:questionRow,error}=await supabaseAdmin.from('questions').select('*').eq('slug',data.slug).maybeSingle();
  if(error)throw new Error('Question Could Not Be Loaded.');
  if(!questionRow)return null;
  const q=questionRow as unknown as Omit<QuestionSummary,'author'|'answer_count'>;
  const {data:answers,error:answerError}=await supabaseAdmin.from('question_answers').select('id,question_id,body,created_at,updated_at,author_id').eq('question_id',q.id).order('created_at',{ascending:true});
  if(answerError)throw new Error('Answers Could Not Be Loaded.');
- return {...q,author:await publicProfile(q.author_id),answer_count:answers?.length??0,answers:await Promise.all((answers??[]).map(async a=>({...a,author:await publicProfile(a.author_id)})))};
+ const answerRows=(answers??[]) as unknown as Omit<QuestionAnswer,'author'>[];
+ return {...q,author:await publicProfile(q.author_id),answer_count:answerRows.length,answers:await Promise.all(answerRows.map(async a=>({...a,author:await publicProfile(a.author_id)})))};
 });
 export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80).default('General'),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10).default([])}).parse(v)).handler(async({data})=>{
  const u=await auth();const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
