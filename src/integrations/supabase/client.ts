@@ -20,21 +20,45 @@ function getTabSessionId() {
   }
 }
 
+// One Stored Session Per Account, Shared By All Tabs, So A Rotated Refresh Token
+// Is Never Left Behind In A Stale Copy. Each Tab Only Remembers Which Account It Uses.
+const SESSION_KEY = `sb-aaoimpafsqdzndhnykud-auth-token-${getTabSessionId()}`;
+const vaultKey = (id: string) => `ss-account-session:${id}`;
+export const activeAccount = () => window.sessionStorage.getItem('ss-auth-active') ?? window.localStorage.getItem('ss-auth-last');
+export const setActiveAccount = (id: string) => window.sessionStorage.setItem('ss-auth-active', id);
+export const savedSession = (id: string) => window.localStorage.getItem(vaultKey(id));
+export const dropSavedSession = (id: string) => window.localStorage.removeItem(vaultKey(id));
+
 function getAuthStorage() {
   if (typeof window === 'undefined') return undefined;
-  // Browser sessionStorage Is Scoped To This Tab. Do Not Broker Or Share Auth
-  // Tokens Through LocalStorage Across Preview Tabs.
-  try {
-    return window.sessionStorage;
-  } catch {
-    return undefined;
-  }
+  return {
+    getItem(key: string) {
+      if (key !== SESSION_KEY) return window.localStorage.getItem(key);
+      const id = activeAccount();
+      if (id) setActiveAccount(id); // Pin This Tab, So Another Tab Cannot Change Its Account.
+      return id ? savedSession(id) : null;
+    },
+    setItem(key: string, value: string) {
+      if (key !== SESSION_KEY) return window.localStorage.setItem(key, value);
+      const id = (JSON.parse(value) as { user?: { id?: string } }).user?.id;
+      if (!id) return;
+      window.localStorage.setItem(vaultKey(id), value);
+      window.localStorage.setItem('ss-auth-last', id);
+      setActiveAccount(id);
+    },
+    removeItem(key: string) {
+      if (key !== SESSION_KEY) return window.localStorage.removeItem(key);
+      const id = activeAccount();
+      if (id) dropSavedSession(id);
+      setActiveAccount('');
+    },
+  };
 }
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     storage: getAuthStorage(),
-    storageKey: `sb-aaoimpafsqdzndhnykud-auth-token-${getTabSessionId()}`,
+    storageKey: SESSION_KEY,
     persistSession: true,
     autoRefreshToken: true,
     experimental: { passkey: true },
