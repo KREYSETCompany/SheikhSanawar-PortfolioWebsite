@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Accessibility, Bell, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CircleUserRound, Download, Eye, FileText, Globe, Image, Lock, MessageCircle, Music, Search, Send, Settings2, ShieldCheck, SkipForward, UserRound, Users, Volume2 } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, CircleHelp, CircleUserRound, Eye, FileText, Globe, Image, Lock, MessageCircle, Search, Send, Settings2, ShieldCheck, SkipForward, UserRound, Users, Volume2 } from "lucide-react";
 import { Page } from "@/components/PageIntro";
 
 export const Route = createFileRoute("/help")({
