@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,7 +10,6 @@ import { createQuestion, getQuestions } from "@/lib/community.functions";
 import { fullDate } from "@/lib/dates";
 
 export const Route = createFileRoute("/questions/")({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   head: () => ({ meta: [
     { title: "Questions And Answers — Sheikh Sanawar" },
     { name: "description", content: "Ask Questions, Share Helpful Answers, And Learn With The Sheikh Sanawar Community." },
@@ -20,7 +17,7 @@ export const Route = createFileRoute("/questions/")({
     { property: "og:title", content: "Questions And Answers — Sheikh Sanawar" },
     { property: "og:description", content: "Ask Questions And Share Helpful Answers With The Community." },
   ]}),
-  component: () => <AccountGate><QuestionsPage /></AccountGate>,
+  component: QuestionsPage,
 });
 
 function QuestionsPage() {
