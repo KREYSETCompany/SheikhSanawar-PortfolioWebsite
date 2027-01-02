@@ -42,8 +42,10 @@ export async function auth(): Promise<{ id: string; token: string; user: { email
 
 export async function signed(path: string, bucket = 'blog-media', token?: string) {
   const result = await api(`/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, 'POST', { expiresIn: 3600 }, token);
-  const publicUrl = process.env['VITE_SUPABASE_URL'] || config().url;
-  return `${publicUrl}/storage/v1${result.signedURL}`;
+  const publicUrl = (process.env['VITE_SUPABASE_URL'] || config().url).replace(/\\/$/, '');
+  const signedPath = String(result.signedURL || '');
+  if (!signedPath) throw new Error('Media URL Could Not Be Created.');
+  return /^https?:\\/\\//i.test(signedPath) ? signedPath : `${publicUrl}/storage/v1/${signedPath.replace(/^\\/+/, '')}`;
 }
 
 export async function publicProfile(id: string): Promise<Profile | null> {
