@@ -69,7 +69,7 @@ export function ContentEngagement({ type, id }: { type: "post" | "question" | "a
       else pause();
     }, { threshold: [0, 0.01] });
 
-    observer.observe(target.parentElement || target);
+    observer.observe(target);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", flush);
     return () => {
