@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftRight, Check, Fingerprint, KeyRound, ScanFace, ShieldCheck, UserRound, X } from "lucide-react";
 import { getProfile } from "@/lib/community.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, activeAccount, setActiveAccount, savedSession, dropSavedSession } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +18,7 @@ export const readAccounts = (): Saved[] => {
 const write = (list: Saved[]) => {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* Storage Blocked */ }
 };
-export const forgetAccount = (id: string) => write(readAccounts().filter((a) => a.id !== id));
+export const forgetAccount = (id: string) => { dropSavedSession(id); write(readAccounts().filter((a) => a.id !== id)); };
 
 export function AccountSwitcher() {
   const { user } = useAccount();
@@ -63,18 +63,19 @@ export function AccountSwitcher() {
       return;
     }
     try {
-      const raw = sessionStorage.getItem(`ss-account-session:${a.id}`);
+      const raw = savedSession(a.id);
       if (raw) {
         const saved = JSON.parse(raw) as { access_token?: string; refresh_token?: string };
         if (saved.access_token && saved.refresh_token) {
           setBusy(true);
+          const previous = activeAccount() ?? "";
+          setActiveAccount(a.id); // A Failed Restore Must Only Drop This Account, Never The Current One.
           const { error } = await supabase.auth.setSession({
             access_token: saved.access_token,
             refresh_token: saved.refresh_token,
           });
-          if (error) throw error;
-          setOpen(false);
-          setMsg("");
+          if (error) { setActiveAccount(previous); throw error; }
+          window.location.assign("/account");
           return;
         }
       }
@@ -86,7 +87,7 @@ export function AccountSwitcher() {
     }
     setEmail(a.email);
     setPassword("");
-    setMsg("This Account Has No Active Session In This Tab. Sign In Again To Restore It.");
+    setMsg("This Saved Login Has Ended. Sign In Again To Restore It.");
   }
 
   async function submitLogin(e: FormEvent<HTMLFormElement>) {
@@ -135,7 +136,7 @@ export function AccountSwitcher() {
             <section className="space-y-4">
               <div>
                 <p className="text-2xl font-semibold">Your Accounts</p>
-                <p className="mt-1 text-sm text-muted-foreground">Choose An Account And Confirm Its Password To Switch.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Choose A Saved Account To Switch.</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 {list.map((a) => (
