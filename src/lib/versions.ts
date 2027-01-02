@@ -2,12 +2,20 @@ import { useEffect, useState } from "react";
 
 // Add Each New Release At The Top. A New Entry Shows The Update Notice Again.
 export const VERSIONS = [
+  { id: "2.3", date: "2 January 2027", notes: ["Standalone Full-Screen Page Navigation", "Improved Mobile Layout And Navigation Cards", "Ventraze Chat Deletion Persistence", "Published Blog And Q&A Editing With Media Management", "Version Index Route And Read-Aloud Support", "Improved Account And Media Reliability"] },
   { id: "2.2", date: "2 January 2027", notes: ["Server-Enforced Guest AI Message Limits", "Account-Only Community, Blogs, Q&A, Notifications And Website Settings", "Private Creator Analytics For Posts, Questions And Answers"] },
   { id: "2.1", date: "1 January 2027", notes: ["Corrected Gallery Navigation Control Positioning", "Aligned Social Media Carousel Navigation", "Improved Independent Browser-Tab Authentication Isolation", "Expanded Saved Account And Sign-In Experience"] },
   { id: "2.0", date: "28 December 2026", notes: ["Website Translation", "Welcome Animation", "Selected Image Preview", "Version Updates And Undo"] },
   { id: "1.0", date: "Earlier", notes: ["Previous Website Version"] },
 ];
 export const LATEST = VERSIONS[0]!.id;
+
+// Version Minor Numbers Are Unbounded: 2.9 Advances To 2.10, Then 2.11.
+export function nextVersionId(current: string): string {
+  const match = /^(\\d+)\\.(\\d+)$/.exec(current);
+  if (!match) throw new Error("Version Must Use Major.Minor Format.");
+  return `${match[1]}.${Number(match[2]) + 1}`;
+}
 const PREVIOUS = VERSIONS[1]!.id;
 const KEY = "ss-version", LIMIT = 12 * 60 * 60 * 1000;
 type State = { applied: string; target: string; at: number; undone: boolean };
