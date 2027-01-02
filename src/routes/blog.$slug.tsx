@@ -19,7 +19,7 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData }) => {
     const title = loaderData ? `${loaderData.seo_title || loaderData.title} — Sheikh Sanawar` : "Blog Post — Sheikh Sanawar";
-    const desc = loaderData ? loaderData.seo_description || loaderData.excerpt : "A Post From Sheikh Sanawar.";
+    const desc = loaderData ? (loaderData.seo_description || loaderData.excerpt || loaderData.body.slice(0, 160)) : "A Post From Sheikh Sanawar.";
     return {
       links: loaderData ? [{ rel: "canonical", href: `https://sheikhsanawar.lovable.app/blog/${encodeURIComponent(loaderData.slug)}` }] : [],
       meta: [
