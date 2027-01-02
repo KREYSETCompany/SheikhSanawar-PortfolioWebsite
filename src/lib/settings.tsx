@@ -7,7 +7,6 @@ type Ctx = Prefs & { set: (p: Partial<Prefs>) => void; reset: () => void };
 const SettingsCtx = createContext<Ctx | null>(null);
 const KEY = "ss-portfolio-settings-v2";
 const WRITING_CASE_KEY = "ss-writing-case-choice-v1";
-const VIEWER_CASE_KEY = "ss-viewer-case-choice-v1";
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
@@ -21,28 +20,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(WRITING_CASE_KEY, "1");
       }
       setPrefs(saved);
-      document.documentElement.classList.toggle("viewer-title-case", localStorage.getItem(VIEWER_CASE_KEY) === "1");
     } catch { /* Keep Defaults */ }
     setReady(true);
   }, []);
 
-  useEffect(() => {
-    let lastTap = 0;
-    const onTap = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element) || target.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
-      if (!target.closest("[data-viewer-case]")) return;
-      const now = Date.now();
-      if (now - lastTap <= 420) {
-        const enabled = !document.documentElement.classList.contains("viewer-title-case");
-        document.documentElement.classList.toggle("viewer-title-case", enabled);
-        try { localStorage.setItem(VIEWER_CASE_KEY, enabled ? "1" : "0"); } catch { /* Storage may be unavailable */ }
-        lastTap = 0;
-      } else lastTap = now;
-    };
-    document.addEventListener("click", onTap, true);
-    return () => document.removeEventListener("click", onTap, true);
-  }, []);
+
 
   const [systemDark, setSystemDark] = useState(false);
   useEffect(() => {
