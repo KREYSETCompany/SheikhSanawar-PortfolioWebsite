@@ -134,8 +134,8 @@ function Index() {
           <div className="mt-2 flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Swipe To Explore All Three Documents</p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => scrollLegal(-1)} aria-label="Previous Legal Document" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
-              <button type="button" onClick={() => scrollLegal(1)} aria-label="Next Legal Document" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
+              <button type="button" onClick={() => scrollLegal(-1)} aria-label="Previous Legal Document" className="btn-3d inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-0 [&_svg]:h-5 [&_svg]:w-5"><ChevronLeft aria-hidden="true" /></button>
+              <button type="button" onClick={() => scrollLegal(1)} aria-label="Next Legal Document" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><ChevronRight aria-hidden="true" /></button>
             </div>
           </div>
         </div>
