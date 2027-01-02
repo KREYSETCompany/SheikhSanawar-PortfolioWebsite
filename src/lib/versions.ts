@@ -16,7 +16,7 @@ export function nextVersionId(current: string): string {
   if (parts.length !== 2 || !parts.every((part) => /^[0-9]+$/.test(part))) {
     throw new Error("Version Must Use Major.Minor Format.");
   }
-  const digits = parts[1].split("");
+  const digits = parts[1]!.split("");
   let carry = 1;
   for (let index = digits.length - 1; index >= 0 && carry; index -= 1) {
     const value = Number(digits[index]) + carry;
