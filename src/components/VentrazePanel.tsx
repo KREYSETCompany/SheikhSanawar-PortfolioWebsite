@@ -149,6 +149,8 @@ export default function VentrazePanel({ onClose }: { onClose: () => void }) {
   };
   const remove = (id: string) => {
     const rest = threads.filter((t) => t.id !== id);
+    // Persist The Deletion Immediately So A Stale Render Or Reload Cannot Restore The Chat.
+    saveThreads(rest.filter((t) => t.messages.length > 0));
     if (id === activeId) { const t = newThread(); setThreads([t, ...rest]); setActiveId(t.id); } else setThreads(rest);
   };
   const saveRename = () => {

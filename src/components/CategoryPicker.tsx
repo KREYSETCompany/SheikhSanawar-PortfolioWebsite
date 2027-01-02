@@ -4,10 +4,11 @@ import { DISCOVERY_CATEGORIES } from "@/lib/discovery-taxonomy";
 
 const symbols = ["✦", "⌘", "🎮", "✎", "♡", "⌘", "✧", "▣", "◉", "☁", "✚", "▤", "❝", "✓", "▣", "✧", "▦", "◈"];
 const marks: Record<string, string> = { KREYSET: "K", "Sheikh Sanawar": "SS", GamerOwlen: "GO", Google: "G", Meta: "∞", NVIDIA: "N", Samsung: "S", Apple: "A", Microsoft: "M" };
+const brandLogos: Record<string, string> = { Google: "google", Meta: "meta", NVIDIA: "nvidia", Samsung: "samsung", Apple: "apple", Microsoft: "microsoft" };
 const aliases: Record<string, string> = { ai: "artificial intelligence machine learning generative ai", tech: "technology software hardware", phones: "phones mobiles smartphones", creator: "content creation content creators", qna: "questions and answers", sex: "sex education sexual health reproductive health consent" };
 
 function Visual({ name, index }: { name: string; index: number }) {
-  return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-glass-edge bg-muted text-sm font-bold">{marks[name] ?? symbols[index % symbols.length]}</span>;
+  return <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-glass-edge bg-muted text-sm font-bold">{brandLogos[name] ? <img src={`https://cdn.simpleicons.org/${brandLogos[name]}`} alt="" loading="lazy" className="h-5 w-5 object-contain" onError={event => { event.currentTarget.style.display = "none"; }} /> : marks[name] ?? symbols[index % symbols.length]}</span>;
 }
 
 export function CategoryPicker({ value, onChange, allowAll = false }: { value: string; onChange: (value: string) => void; allowAll?: boolean }) {

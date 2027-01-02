@@ -1016,3 +1016,19 @@ header button[aria-controls="site-menu"] {
   .btn-3d, .btn-soft, .social-action, #site-menu a { transition: none; }
   .btn-3d:hover, .btn-soft:hover, .social-action:hover, .btn-3d:active, .btn-soft:active, .social-action:active { transform: none; }
 }
+
+/* Compact Mobile Layout Refinements */
+@media (max-width: 640px) {
+  main { scroll-margin-top: 4.5rem; }
+  main h1 { overflow-wrap: anywhere; }
+  .email-brand-card { min-height: 13rem; min-width: min(76vw, 15rem); padding: 1rem; border-radius: 1.25rem; gap: .65rem; }
+  .email-brand-card > span:nth-child(2) { width: 3.25rem; height: 3.25rem; padding: .65rem; }
+  .email-brand-card > p { font-size: .78rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .email-brand-visit { padding-block: .55rem; }
+  .card-line,.glass-panel,.card-ink { border-radius: 1.25rem; }
+  .ventraze-header { min-height: 3.25rem; }
+  .ventraze-composer { padding: .65rem; }
+  .note-card { border-radius: 1.15rem; }
+  .note-card .text-base { font-size: .9rem; line-height: 1.45; }
+  .note-card .text-sm { font-size: .75rem; }
+}

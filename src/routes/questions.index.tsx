@@ -6,7 +6,8 @@ import { MessageCircleQuestion, Search, Send } from "lucide-react";
 import { Page } from "@/components/PageIntro";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/account";
-import { createQuestion, getQuestions } from "@/lib/community.functions";
+import { createQuestion, getQuestions, type Media } from "@/lib/community.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { fullDate } from "@/lib/dates";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { parseHashtags } from "@/lib/community-schemas";
@@ -33,10 +34,29 @@ function QuestionsPage() {
   const [body, setBody] = useState("");
   const [category, setCategory] = useState("Technology");
   const [tags, setTags] = useState("");
+  const [media, setMedia] = useState<Media[]>([]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  async function upload(files: FileList | null) {
+    if (!files || !user) return;
+    setBusy(true); setMessage("");
+    try {
+      const added: Media[] = [];
+      if (files.length + media.length > 8) throw new Error("Choose Up To Eight Files In Total.");
+      for (const file of Array.from(files)) {
+        const type = file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : null;
+        if (!type || file.type === "image/svg+xml" || !file.size || file.size > 50 * 1048576) throw new Error("Choose An Image, Audio, Or Video Up To 50 MB.");
+        const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "bin"}`;
+        const { error } = await supabase.storage.from("blog-media").upload(path, file);
+        if (error) throw error;
+        added.push({ path, type, name: file.name.slice(0, 100) });
+      }
+      setMedia(current => [...current, ...added]);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Media Upload Failed."); }
+    finally { setBusy(false); }
+  }
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return data.filter(item => (activeCategory === "All" || item.category === activeCategory) && (!q || (item.title + " " + item.body + " " + item.category + " " + item.tags.join(" ")).toLowerCase().includes(q)));
@@ -54,13 +74,14 @@ function QuestionsPage() {
     </div>
     {showForm && user && <form className="fixed inset-0 z-[70] overflow-y-auto bg-background p-5 sm:p-10" onSubmit={async e=>{
       e.preventDefault();setBusy(true);setMessage("");
-      try {const result=await publish({data:{title,body,category,tags:parseHashtags(tags)}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
+      try {const result=await publish({data:{title,body,category,media,tags:parseHashtags(tags)}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
       catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Posted.");}
       finally{setBusy(false);}
     }}><div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3"><h2 className="text-xl font-semibold">Create A Question</h2><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>Close</Button></div><div className="mx-auto w-full max-w-3xl space-y-3">
       <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-4 py-3" value={title} onChange={e=>setTitle(e.target.value)} minLength={8} maxLength={180} required placeholder="What Would You Like To Know?"/></label>
       <label className="block text-sm font-medium">Category<span className="mt-1 block"><CategoryPicker value={category} onChange={setCategory} /></span></label>
       <label className="block text-sm font-medium">Tags<input className="field mt-1 w-full px-4 py-3" value={tags} onChange={e=>setTags(e.target.value)} maxLength={300} placeholder="gaming, technology, questions"/></label>
+      <label className="block text-sm font-medium">Media<input type="file" multiple accept="image/*,video/*,audio/*" disabled={busy || media.length >= 8} onChange={e=>void upload(e.target.files)} className="field mt-1 w-full px-3 py-2"/><span className="mt-1 block text-xs text-muted-foreground">Up To Eight Images, Videos, Or Audio Files.</span></label><div className="space-y-2">{media.map(item=><div key={item.path} className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2"><span className="min-w-0 truncate text-sm">{item.name}</span><button type="button" className="text-destructive" onClick={()=>setMedia(current=>current.filter(m=>m.path!==item.path))}>Remove</button></div>)}</div>
       <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={10} maxLength={12000} required placeholder="Add The Details That Will Help Others Answer."/></label>
       {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
       <Button type="submit" disabled={busy}>{busy?"Posting...":"Post Question"}</Button>

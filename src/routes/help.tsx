@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CircleUserRound, Eye, FileText, Globe, Image, Lock, MessageCircle, Search, Send, Settings2, ShieldCheck, SkipForward, UserRound, Users, Volume2 } from "lucide-react";
 import { Page } from "@/components/PageIntro";
+import { ReadAloudButton } from "@/components/ReadAloudButton";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -60,7 +61,7 @@ function Help() {
               <span className="text-sm tabular-nums text-muted-foreground">{active + 1} / {faqs.length}</span>
             </div>
             <h2 className="mt-7 text-xl font-semibold leading-snug sm:text-2xl">{current.question}</h2>
-            {expanded && <p className="mt-5 text-base leading-7 text-muted-foreground">{current.answer}</p>}
+            {expanded && <div className="mt-5 space-y-3"><p className="text-base leading-7 text-muted-foreground">{current.answer}</p><ReadAloudButton text={current.question + ". " + current.answer} label="Read Answer Aloud"/></div>}
             <div className="mt-auto pt-7">
               <button type="button" onClick={() => setExpanded((value) => !value)} className="btn-soft rounded-full px-5 py-2.5 text-sm font-semibold">
                 {expanded ? "Show Less" : "View Answer"}

@@ -31,6 +31,7 @@ const text: Record<Notice['kind'], string> = {
   message: 'Sent You A Message.', call: 'Started A Call.', moderation: 'Community Moderation Update.', site_update: 'A New Website Update Is Available.',
 };
 const icons = { like: Heart, comment: MessageCircle, friend_request: UserPlus, friend_accepted: UserCheck, message: MessageCircle, call: Phone, moderation: ShieldAlert, site_update: Sparkles };
+const iconStyles: Record<Notice["kind"], string> = { like: "bg-rose-500/15 text-rose-500", comment: "bg-sky-500/15 text-sky-500", friend_request: "bg-violet-500/15 text-violet-500", friend_accepted: "bg-emerald-500/15 text-emerald-500", message: "bg-blue-500/15 text-blue-500", call: "bg-cyan-500/15 text-cyan-500", moderation: "bg-amber-500/15 text-amber-600", site_update: "bg-fuchsia-500/15 text-fuchsia-500" };
 
 function Notifications() {
   const { user, ready } = useAccount();
@@ -65,7 +66,7 @@ function Notifications() {
           {query.data.map((notice) => {
             const Icon = icons[notice.kind] ?? Bell;
             const content = <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-glass-edge bg-muted"><Icon className="h-5 w-5" /></span>
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-current/10 ${iconStyles[notice.kind]}`}><Icon className="h-5 w-5" strokeWidth={2.4}/></span>
               <div className="min-w-0 flex-1">
                 {notice.kind === 'site_update' ? <p className="font-semibold">Website Update</p> : <ProfileIdentity profile={notice.actor} />}
                 <p className="mt-3 text-base">{notice.message || text[notice.kind]}{notice.post_title ? ` ${notice.post_title}` : ''}</p>

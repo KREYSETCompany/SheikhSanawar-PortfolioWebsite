@@ -4,6 +4,7 @@ import { Extras } from "@/components/Extras";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Bell, BookOpen, CircleHelp, CircleUserRound, Images, Menu, MessageCircleQuestion, Scale, Search, Send, Settings, UserRound, Users, X, Flame } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { useAccountRealtime } from "@/lib/live";
@@ -100,7 +101,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d relative z-[70] grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8">
+        {menu && createPortal(<nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[65] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8">
           <div onClick={(event) => event.stopPropagation()} className="grid w-full max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             {pages.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-32 flex-col items-center justify-center gap-3 rounded-3xl bg-card/95 px-3 py-5 text-center transition hover:-translate-y-1 hover:bg-muted sm:min-h-40">
@@ -109,7 +110,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </div>
-        </nav>}
+        </nav>, document.body)}
       </header>
       {version.isLatest && <><Extras /><Translator /></>}
 

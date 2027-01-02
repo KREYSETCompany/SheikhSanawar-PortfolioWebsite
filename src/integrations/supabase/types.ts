@@ -851,9 +851,12 @@ export type Database = {
         Row: {
           author_id: string
           body: string
+          category: string
           created_at: string
           id: string
+          media: Json
           slug: string
+          tags: string[]
           title: string
           updated_at: string
         }
@@ -861,18 +864,24 @@ export type Database = {
         Insert: {
           author_id: string
           body: string
+          category?: string
           created_at?: string
           id?: string
+          media?: Json
           slug: string
+          tags?: string[]
           title: string
           updated_at?: string
         }
         Update: {
           author_id?: string
           body?: string
+          category?: string
           created_at?: string
           id?: string
+          media?: Json
           slug?: string
+          tags?: string[]
           title?: string
           updated_at?: string
         }

@@ -86,14 +86,16 @@ export const publishPost = createServerFn({method:'POST'}).inputValidator((v:unk
  const slug=`post-${crypto.randomUUID()}`;
  await api('/rest/v1/blog_posts','POST',{...data,slug,author_id:u.id,excerpt:data.body.slice(0,240),status:'published',published_at:new Date().toISOString()},u.token); return {slug};
 });
-export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(180),body:z.string().trim().max(20000),code:z.string().max(20000),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
+export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(180),body:z.string().trim().max(20000),code:z.string().max(20000),media:z.array(z.object({path:z.string().max(300),type:z.enum(['image','audio','video']),name:z.string().max(100)})).max(8),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
  const u=await auth();
+ if(data.media.some(m=>!ownedPath(m.path,u.id))) throw new Error('Invalid Media File.');
  const existing=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id,media`,'GET',undefined,u.token);
  if(!existing[0])throw new Error('This Post Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
- const hasMedia=Array.isArray(existing[0].media)&&existing[0].media.length>0;
+ const hasMedia=data.media.length>0;
  if(!data.body.trim()&&!data.code.trim()&&!hasMedia)throw new Error('Add Text, Code, Or Media Before Saving.');
- const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
+ const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,media:data.media,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Post Could Not Be Updated. Please Try Again.');
+ const retained=new Set(data.media.map(m=>m.path));const removed=((existing[0].media??[]) as Media[]).filter(m=>ownedPath(m.path,u.id)&&!retained.has(m.path)).map(m=>m.path);if(removed.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');await supabaseAdmin.storage.from('blog-media').remove(removed).catch(()=>({error:new Error('Cleanup Failed')}));}
  return {ok:true};
 });
 export const getInteractions = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data})=>{
@@ -121,6 +123,14 @@ export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unkno
  if(error||!post)return [];
  const ownerId=post.author_id as string;
  const media=await Promise.all(((post.media??[]) as Media[]).filter(m=>m.type==='image'||m.type==='video').map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));
+ return media.flatMap(m=>m?[m]:[]);
+});
+export const resolveQuestionMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {data:question,error}=await supabaseAdmin.from('questions').select('media,author_id').eq('id',data.questionId).maybeSingle();
+ if(error||!question)return [];
+ const ownerId=question.author_id as string;
+ const media=await Promise.all(((question.media??[]) as Media[]).filter(m=>m.type==='image'||m.type==='video').map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));
  return media.flatMap(m=>m?[m]:[]);
 });
 export type Notice = { id: string; kind: 'like'|'comment'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'|'site_update'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
@@ -158,7 +168,7 @@ export const getMembers=createServerFn({method:'GET'}).handler(async()=>{
  return all.filter((p):p is Profile=>p!==null);
 });
 
-export type QuestionSummary = { id:string; slug:string; title:string; body:string; category:string; tags:string[]; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
+export type QuestionSummary = { id:string; slug:string; title:string; body:string; category:string; tags:string[]; media:Media[]; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
 export type QuestionAnswer = { id:string; question_id:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null };
 export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise<QuestionSummary[]>=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
@@ -182,9 +192,24 @@ export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknow
  const answerRows=(answers??[]) as unknown as Omit<QuestionAnswer,'author'>[];
  return {...q,author:await publicProfile(q.author_id),answer_count:answerRows.length,answers:await Promise.all(answerRows.map(async a=>({...a,author:await publicProfile(a.author_id)})))};
 });
-export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80).default('General'),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10).default([])}).parse(v)).handler(async({data})=>{
- const u=await auth();const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
- const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,category:data.category,tags:[...new Set(data.tags)],author_id:u.id},u.token);return {slug,id:rows[0].id};
+export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80).default('General'),media:z.array(z.object({path:z.string().max(300),type:z.enum(['image','audio','video']),name:z.string().max(100)})).max(8).default([]),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10).default([])}).parse(v)).handler(async({data})=>{
+ const u=await auth();if(data.media.some(m=>!ownedPath(m.path,u.id)))throw new Error('Invalid Media File.');const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
+ const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,category:data.category,media:data.media,tags:[...new Set(data.tags)],author_id:u.id},u.token);return {slug,id:rows[0].id};
+});
+export const updateQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80),media:z.array(z.object({path:z.string().max(300),type:z.enum(['image','audio','video']),name:z.string().max(100)})).max(8),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
+ const u=await auth();
+ if(data.media.some(m=>!ownedPath(m.path,u.id)))throw new Error('Invalid Media File.');
+ const existing=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id,media`,'GET',undefined,u.token);if(!existing[0])throw new Error('This Question Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ const rows=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'PATCH',{title:data.title,body:data.body,category:data.category,media:data.media,tags:[...new Set(data.tags)],updated_at:new Date().toISOString()},u.token);
+ if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Question Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ const retained=new Set(data.media.map(m=>m.path));const removed=((existing[0].media??[]) as Media[]).filter(m=>ownedPath(m.path,u.id)&&!retained.has(m.path)).map(m=>m.path);if(removed.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');await supabaseAdmin.storage.from('blog-media').remove(removed).catch(()=>({error:new Error('Cleanup Failed')}));}
+ return {ok:true};
+});
+export const updateAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();
+ const rows=await api(`/rest/v1/question_answers?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'PATCH',{body:data.body,updated_at:new Date().toISOString()},u.token);
+ if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Answer Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ return {ok:true};
 });
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
  const u=await auth();
