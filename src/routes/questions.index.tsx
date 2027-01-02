@@ -12,7 +12,7 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 import { parseHashtags } from "@/lib/community-schemas";
 
 export const Route = createFileRoute("/questions/")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://sheikhsanawar.lovable.app/questions" }], meta: [
     { title: "Questions And Answers — Sheikh Sanawar" },
     { name: "description", content: "Ask Questions, Share Helpful Answers, And Learn With The Sheikh Sanawar Community." },
     { name: "robots", content: "index, follow, max-image-preview:large" },
