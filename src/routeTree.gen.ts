@@ -32,6 +32,7 @@ import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as QuestionsIndexRouteImport } from './routes/questions.index'
 import { Route as QuestionsSlugRouteImport } from './routes/questions.$slug'
+import { Route as VersionIndexRouteImport } from './routes/version-index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -149,6 +150,11 @@ const QuestionsSlugRoute = QuestionsSlugRouteImport.update({
   path: '/questions/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VersionIndexRoute = VersionIndexRouteImport.update({
+  id: '/version-index',
+  path: '/version-index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
   '/questions/': typeof QuestionsIndexRoute
+  '/version-index': typeof VersionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/legal': typeof LegalIndexRoute
   '/questions': typeof QuestionsIndexRoute
+  '/version-index': typeof VersionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/legal/': typeof LegalIndexRoute
   '/questions/': typeof QuestionsIndexRoute
+  '/version-index': typeof VersionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/legal/'
     | '/questions/'
+    | '/version-index'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/legal'
     | '/questions'
+    | '/version-index'
   id:
     | '__root__'
     | '/'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/legal/'
     | '/questions/'
+    | '/version-index'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   LegalIndexRoute: typeof LegalIndexRoute
   QuestionsIndexRoute: typeof QuestionsIndexRoute
+  VersionIndexRoute: typeof VersionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
