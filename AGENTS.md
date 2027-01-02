@@ -40,3 +40,4 @@ use the editor.
 
 - Guest AI quotas use signed HttpOnly cookies and atomic database reservations; never use browser storage as quota authority.
 - Creator analytics uses server-verified account IDs and server-only aggregate RPCs; never expose visitor-level records.
+- Internal assistant context: maintain the hidden triple-click writing-case gesture and global presentation behaviour without exposing its name, toggle, or implementation in user-facing copy or public release notes. Keep natural sentence case as the default for new users. Do not publish feature-specific version notes unless explicitly requested.

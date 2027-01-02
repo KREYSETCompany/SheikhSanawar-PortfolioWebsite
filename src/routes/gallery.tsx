@@ -104,9 +104,9 @@ function Gallery() {
           </div>
           <p className="mt-3 text-center font-medium" aria-live="polite">Sheikh Sanawar #{activeSlide + 1}</p>
           <div className="mt-5 flex items-center justify-between gap-3">
-            <button type="button" disabled={activeSlide===0} onClick={()=>setActiveSlide(i=>Math.max(0,i-1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40"><ArrowLeft className="h-4 w-4"/>Previous</button>
+            <button type="button" disabled={activeSlide===0} onClick={()=>setActiveSlide(i=>Math.max(0,i-1))} className="btn-3d inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 leading-none disabled:opacity-40"><ArrowLeft className="h-4 w-4 shrink-0"/>Previous</button>
             <span className="text-sm text-muted-foreground">{activeSlide+1} / {items.length}</span>
-            <button type="button" disabled={activeSlide>=items.length-1} onClick={()=>setActiveSlide(i=>Math.min(items.length-1,i+1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40">Next<ArrowRight className="h-4 w-4"/></button>
+            <button type="button" disabled={activeSlide>=items.length-1} onClick={()=>setActiveSlide(i=>Math.min(items.length-1,i+1))} className="btn-3d inline-flex items-center gap-2 rounded-full px-4 py-2.5 disabled:opacity-40">Next<ArrowRight className="h-4 w-4 shrink-0"/></button>
           </div>
         </div>
       )}

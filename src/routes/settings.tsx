@@ -130,14 +130,6 @@ function SettingsPage() {
         <Type className="h-9 w-9" strokeWidth={2.2} />
         <span className="select-none text-lg">Fonts</span>
       </div>
-      <div className="mt-5">
-        <Toggle
-          label="Personalised Writing Case"
-          checked={s.capitalised}
-          onChange={(enabled) => s.set({ capitalised: enabled })}
-          note="Applies Your Personalised Capitalisation Style Across Website Interface Text."
-        />
-      </div>
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
           <button key={f} data-font-choice={f} onClick={() => chooseFont(f)} aria-pressed={s.font === f} style={{ fontFamily: fontFamily[f] }}
