@@ -205,6 +205,12 @@ export const updateQuestion=createServerFn({method:'POST'}).inputValidator((v:un
  const retained=new Set(data.media.map(m=>m.path));const removed=((existing[0].media??[]) as Media[]).filter(m=>ownedPath(m.path,u.id)&&!retained.has(m.path)).map(m=>m.path);if(removed.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');await supabaseAdmin.storage.from('blog-media').remove(removed).catch(()=>({error:new Error('Cleanup Failed')}));}
  return {ok:true};
 });
+export const updateAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
+ const u=await auth();
+ const rows=await api(`/rest/v1/question_answers?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'PATCH',{body:data.body,updated_at:new Date().toISOString()},u.token);
+ if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Answer Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ return {ok:true};
+});
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
  const u=await auth();
  const question=await api(`/rest/v1/questions?id=eq.${data.questionId}&select=author_id&limit=1`,'GET',undefined,u.token);
