@@ -91,7 +91,7 @@ export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unkn
  if(data.media.some(m=>!ownedPath(m.path,u.id))) throw new Error('Invalid Media File.');
  const existing=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id,media`,'GET',undefined,u.token);
  if(!existing[0])throw new Error('This Post Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
- const hasMedia=Array.isArray(existing[0].media)&&existing[0].media.length>0;
+ const hasMedia=data.media.length>0;
  if(!data.body.trim()&&!data.code.trim()&&!hasMedia)throw new Error('Add Text, Code, Or Media Before Saving.');
  const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,media:data.media,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Post Could Not Be Updated. Please Try Again.');
