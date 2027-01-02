@@ -41,7 +41,6 @@ function Blog() {
   const { data } = useSuspenseQuery(blogQuery);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const cats = ["All", ...Array.from(new Set(data.map((p) => p.category)))];
   const posts = useMemo(() => {
     const t = q.trim().toLowerCase();
     return data.filter((p) => (cat === "All" || p.category === cat)
@@ -62,11 +61,7 @@ function Blog() {
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Posts" aria-label="Search Posts" maxLength={60} className="w-full bg-transparent text-base outline-none" />
           </label>
-          {cats.length > 2 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cats.map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} className={`rounded-full px-4 py-2 text-base ${cat === c ? "btn-solid" : "btn-soft"}`}>{c}</button>)}
-            </div>
-          )}
+
         </>
       )}
 
