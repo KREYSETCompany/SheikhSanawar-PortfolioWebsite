@@ -48,8 +48,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }
 
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-        void router.invalidate();
-        void cache.invalidateQueries();
+        queueMicrotask(() => {
+          void router.invalidate();
+          void cache.invalidateQueries();
+        });
       }
     });
 
