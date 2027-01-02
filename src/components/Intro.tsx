@@ -28,7 +28,7 @@ export function Intro() {
     last.current = now;
   };
   return (
-    <div className="intro fixed inset-0 z-[100] flex touch-manipulation select-none flex-col items-center justify-center bg-background px-6 text-center" onClick={tap}>
+    <div className="intro fixed inset-0 z-[80] flex touch-manipulation select-none flex-col items-center justify-center bg-background px-6 text-center" onClick={tap}>
       <p className="intro-name font-serif text-5xl font-bold tracking-tight md:text-7xl">Sheikh Sanawar</p>
       <p className="intro-sub mt-4 text-xl text-muted-foreground md:text-2xl">Portfolio Website</p>
       <div className="mt-10 h-1 w-40 overflow-hidden rounded-full bg-muted">
