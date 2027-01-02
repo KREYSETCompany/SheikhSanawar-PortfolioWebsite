@@ -7,6 +7,7 @@ describe("unbounded version sequence", () => {
     expect(nextVersionId("2.9")).toBe("2.10");
     expect(nextVersionId("8.6")).toBe("8.7");
     expect(nextVersionId("12.99")).toBe("12.100");
+    expect(nextVersionId("2.999999999999999999999999999")).toBe("2.1000000000000000000000000000");
   });
 
   it("rejects malformed version strings", () => {
