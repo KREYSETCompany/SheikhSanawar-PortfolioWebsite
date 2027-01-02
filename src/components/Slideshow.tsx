@@ -1,19 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, Settings2 } from "lucide-react";
-import { useSettings } from "@/lib/settings";
-import { MOTION } from "@/lib/prefs";
+import { useEffect } from "react";
 
 export type Slide = { id: string; title: string; caption?: string | null; image_url: string };
 
 export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: number; onIndex: (i: number) => void }) {
-  const s = useSettings();
-  const [auto, setAuto] = useState(true);
-  const [panel, setPanel] = useState(false);
-  const touch = useRef(0);
   const n = items.length;
-  const go = (d: number) => onIndex((index + d + n) % n);
-  const motion = s.reduceMotion ? "none" : s.motion;
-  const autoplay = auto && !s.reduceMotion && n > 1;
+  const motion = "fade";
+  const autoplay = n > 1;
 
   useEffect(() => {
     if (!autoplay) return;
@@ -25,9 +17,7 @@ export function Slideshow({ items, index, onIndex }: { items: Slide[]; index: nu
   if (!cur) return <p className="card-line rounded-3xl p-8 text-center">No Photos Yet.</p>;
 
   return (
-    <div className="card-ink overflow-hidden rounded-[1.6rem]"
-      onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? 0)}
-      onTouchEnd={(e) => { const dx = (e.changedTouches[0]?.clientX ?? 0) - touch.current; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+    <div className="card-ink overflow-hidden rounded-[1.6rem]">
       <div className="relative aspect-[4/5] overflow-hidden bg-muted" role="region" aria-roledescription="Slideshow" aria-label="Photo Slideshow">
         {motion === "slide" ? (
           <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${index * 100}%)` }}>
