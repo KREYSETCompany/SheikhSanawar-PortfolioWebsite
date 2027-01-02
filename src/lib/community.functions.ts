@@ -153,11 +153,11 @@ export const getMembers=createServerFn({method:'GET'}).handler(async()=>{
  return all.filter((p):p is Profile=>p!==null);
 });
 
-export type QuestionSummary = { id:string; slug:string; title:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
+export type QuestionSummary = { id:string; slug:string; title:string; body:string; category:string; tags:string[]; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
 export type QuestionAnswer = { id:string; question_id:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null };
 export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise<QuestionSummary[]>=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const {data:rows,error}=await supabaseAdmin.from('questions').select('id,slug,title,body,created_at,updated_at,author_id').order('created_at',{ascending:false}).limit(500);
+ const {data:rows,error}=await supabaseAdmin.from('questions').select('id,slug,title,body,category,tags,created_at,updated_at,author_id').order('created_at',{ascending:false}).limit(500);
  if(error)throw new Error('Questions Could Not Be Loaded.');
  const ids=(rows??[]).map(q=>q.id);
  const {data:answers,error:answerError}=ids.length?await supabaseAdmin.from('question_answers').select('question_id').in('question_id',ids):{data:[],error:null};
@@ -174,9 +174,9 @@ export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknow
  if(answerError)throw new Error('Answers Could Not Be Loaded.');
  return {...q,author:await publicProfile(q.author_id),answer_count:answers?.length??0,answers:await Promise.all((answers??[]).map(async a=>({...a,author:await publicProfile(a.author_id)})))};
 });
-export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000)}).parse(v)).handler(async({data})=>{
+export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80).default('General'),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10).default([])}).parse(v)).handler(async({data})=>{
  const u=await auth();const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
- const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,author_id:u.id},u.token);return {slug,id:rows[0].id};
+ const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,category:data.category,tags:[...new Set(data.tags)],author_id:u.id},u.token);return {slug,id:rows[0].id};
 });
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
  const u=await auth();
