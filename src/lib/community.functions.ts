@@ -95,6 +95,7 @@ export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unkn
  if(!data.body.trim()&&!data.code.trim()&&!hasMedia)throw new Error('Add Text, Code, Or Media Before Saving.');
  const rows=await api(`/rest/v1/blog_posts?id=eq.${data.id}&author_id=eq.${u.id}&status=eq.published&select=id`,'PATCH',{title:data.title,body:data.body,code:data.code,media:data.media,tags:[...new Set(data.tags)],excerpt:data.body.slice(0,240)},u.token);
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Post Could Not Be Updated. Please Try Again.');
+ const retained=new Set(data.media.map(m=>m.path));const removed=((existing[0].media??[]) as Media[]).filter(m=>ownedPath(m.path,u.id)&&!retained.has(m.path)).map(m=>m.path);if(removed.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');await supabaseAdmin.storage.from('blog-media').remove(removed).catch(()=>({error:new Error('Cleanup Failed')}));}
  return {ok:true};
 });
 export const getInteractions = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data})=>{
@@ -198,8 +199,10 @@ export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:un
 export const updateQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80),media:z.array(z.object({path:z.string().max(300),type:z.enum(['image','audio','video']),name:z.string().max(100)})).max(8),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
  const u=await auth();
  if(data.media.some(m=>!ownedPath(m.path,u.id)))throw new Error('Invalid Media File.');
+ const existing=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id,media`,'GET',undefined,u.token);if(!existing[0])throw new Error('This Question Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
  const rows=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'PATCH',{title:data.title,body:data.body,category:data.category,media:data.media,tags:[...new Set(data.tags)],updated_at:new Date().toISOString()},u.token);
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Question Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ const retained=new Set(data.media.map(m=>m.path));const removed=((existing[0].media??[]) as Media[]).filter(m=>ownedPath(m.path,u.id)&&!retained.has(m.path)).map(m=>m.path);if(removed.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');await supabaseAdmin.storage.from('blog-media').remove(removed).catch(()=>({error:new Error('Cleanup Failed')}));}
  return {ok:true};
 });
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
