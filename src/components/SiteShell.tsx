@@ -38,17 +38,19 @@ const pages = [
 
 function HeaderProfile() {
   const { user } = useAccount();
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const loadProfile = useServerFn(getProfile);
   const { data } = useQuery({
     queryKey: ["account-profile", user?.id],
     queryFn: () => (user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null)),
     enabled: !!user,
   });
+  useEffect(() => setAvatarFailed(false), [data?.avatar_url, user?.id]);
   if (!user) return null;
   return (
     <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="inline-flex h-10 items-center gap-2 rounded-full border border-glass-edge px-2">
-      {data?.avatar_url
-        ? <img src={data.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+      {data?.avatar_url && !avatarFailed
+        ? <img src={data.avatar_url} alt="" onError={() => setAvatarFailed(true)} className="h-7 w-7 rounded-full object-cover" />
         : <span className="grid h-7 w-7 place-items-center rounded-full bg-muted"><UserRound className="h-4 w-4" /></span>}
     </Link>
   );
