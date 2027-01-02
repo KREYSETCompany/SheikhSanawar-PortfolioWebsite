@@ -37,3 +37,6 @@ use the editor.
 - Keep the home typing animation in a focused client component so reduced-motion users still receive the complete accessible title.
 - Use react-zoom-pan-pinch in PhotoViewer so touch and wheel zoom share maintained gesture handling instead of custom gesture math.
 - Save Account Audio Cover Paths In The Owner’s Auth User Metadata And Keep Cover Files Under That Owner’s `blog-media` Folder, So Existing Ownership Policies Remain Effective Without Exposing Private Audio.
+
+- Guest AI quotas use signed HttpOnly cookies and atomic database reservations; never use browser storage as quota authority.
+- Creator analytics uses server-verified account IDs and server-only aggregate RPCs; never expose visitor-level records.

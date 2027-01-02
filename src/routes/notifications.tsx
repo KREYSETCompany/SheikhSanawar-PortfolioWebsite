@@ -1,3 +1,5 @@
+import { AccountGate } from '@/components/AccountGate';
+import { getAccountAccess } from '@/lib/access.functions';
 import { UpdateNotice } from '@/components/Versions';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +13,7 @@ import { getNotifications, markNotificationsRead, clearNotification, clearAllNot
 import { fullDate } from '@/lib/dates';
 
 export const Route = createFileRoute('/notifications')({
+  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   head: () => ({ meta: [{ name: "robots", content: "noindex" }, 
     { title: 'Notifications — Sheikh Sanawar' },
     { name: 'description', content: 'Live Friend, Message, Call, Community, And Moderation Notifications.' },
@@ -19,7 +22,7 @@ export const Route = createFileRoute('/notifications')({
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },
   ] }),
-  component: Notifications,
+  component: () => <AccountGate><Notifications /></AccountGate>,
 });
 
 const text: Record<Notice['kind'], string> = {

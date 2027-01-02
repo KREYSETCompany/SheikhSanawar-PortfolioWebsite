@@ -1,3 +1,5 @@
+import { AccountGate } from '@/components/AccountGate';
+import { getAccountAccess } from '@/lib/access.functions';
 import { VersionPanel } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
@@ -11,6 +13,7 @@ import { ConfirmAction } from "@/components/ConfirmAction";
 import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
 
 export const Route = createFileRoute("/settings")({
+  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   head: () => ({
     meta: [{ name: "robots", content: "noindex" }, 
       { title: "Website Settings — Sheikh Sanawar" },
@@ -21,7 +24,7 @@ export const Route = createFileRoute("/settings")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: SettingsPage,
+  component: () => <AccountGate><SettingsPage /></AccountGate>,
 });
 
 const fontFamily: Record<string, string> = {

@@ -90,7 +90,7 @@ function Index() {
               <p className="mt-3 text-sm">{monthYear(p.published_at)}</p>
               <p className="mt-1 font-serif text-2xl font-bold leading-tight">{p.title}</p>
             </Link>
-          )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
+          )) : <p className="card-line rounded-3xl p-6">Sign in to browse community blog posts.</p>}
         </div>
         <Link to="/blog" className="btn-solid mt-8 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg">
           Read And Write Blog Posts <ArrowUpRight className="h-5 w-5" />

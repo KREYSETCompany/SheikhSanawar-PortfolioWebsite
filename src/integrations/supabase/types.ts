@@ -611,6 +611,28 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_ai_usage: {
+        Row: {
+          created_at: string
+          guest_id: string
+          id: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guest_id: string
+          id?: string
+          kind: string
+        }
+        Update: {
+          created_at?: string
+          guest_id?: string
+          id?: string
+          kind?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string
@@ -1002,6 +1024,19 @@ export type Database = {
       are_friends_with: {
         Args: { p_first: string; p_second: string }
         Returns: boolean
+      }
+      creator_analytics: {
+        Args: {
+          p_from: string
+          p_offset?: number
+          p_owner: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      guest_ai_quota: {
+        Args: { p_consume?: boolean; p_guest: string; p_kind: string }
+        Returns: Json
       }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       increment_account_login_pin_failures: {

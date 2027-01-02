@@ -34,8 +34,8 @@ export function AccountProvider({children}:{children:ReactNode}) {
    } catch {
     if(!session)setUser(null);
    }
-   if(active)setReady(true);
-  }).catch(()=>{if(active)setReady(true);});
+   if(active){setReady(true);void router.invalidate();}
+  }).catch(()=>{if(active){setReady(true);void router.invalidate();}});
   const {data}=supabase.auth.onAuthStateChange((event,session)=>{
    if(!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))return;
    setUser(session?.user??null);

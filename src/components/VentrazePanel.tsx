@@ -1,3 +1,7 @@
+import { supabase } from '@/integrations/supabase/client';
+import { Link } from '@tanstack/react-router';
+import { useAccount } from '@/lib/account';
+import type { Quota } from '@/lib/guest-quota';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -10,10 +14,16 @@ import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea 
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { loadThreads, newThread, saveThreads, withMessages, type Thread } from "@/lib/ventraze-store";
 
-const suggestions = ["Who Is Sheikh Sanawar?", "Create An Image Of A Gaming Setup", "Write A Hello World Code In Python"];
+const suggestions = ["Who Is Sheikh Sanawar?", "Tell Me About KREYSET", "Write A Hello World Code In Python"];
 
 function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread) => void }) {
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/ventraze" }), []);
+  const { user } = useAccount();
+  const [quota, setQuota] = useState<Quota | null>(null);
+  const [quotaError, setQuotaError] = useState('');
+  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/ventraze", headers: async () => {
+    const { data } = await supabase.auth.getSession();
+    return data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {};
+  } }), []);
   const [failure, setFailure] = useState("");
   const { messages, sendMessage, status, stop } = useChat({
     id: thread.id, messages: thread.messages, transport,
@@ -25,6 +35,20 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
         : msg || "Ventraze - AI! Could Not Reply Right Now. Please Try Again.");
     },
   });
+  useEffect(() => {
+    let active = true;
+    async function refresh() {
+      const { data } = await supabase.auth.getSession();
+      const response = await fetch('/api/ventraze', { headers: data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}, cache: 'no-store' });
+      if (!response.ok) throw new Error('Guest usage is temporarily unavailable.');
+      const result = await response.json() as { message: Quota | null };
+      if (active) { setQuota(result.message); setQuotaError(''); }
+    }
+    void refresh().catch(e => { if (active) setQuotaError(String(e.message)); });
+    const onFocus = () => { void refresh().catch(() => {}); };
+    window.addEventListener('focus', onFocus);
+    return () => { active = false; window.removeEventListener('focus', onFocus); };
+  }, [status, user?.id]);
   const busy = status === "submitted" || status === "streaming";
   const latest = useRef(thread);
   latest.current = thread;
@@ -36,7 +60,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
 
   const send = (text: string) => {
     const t = text.trim();
-    if (!t || busy) return;
+    if (!t || busy || (!user && (!quota || quota.remaining === 0))) return;
     setFailure("");
     void sendMessage({ text: t });
   };
@@ -49,7 +73,7 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
             <ConversationEmptyState title="" description="">
               <img src={mark} alt="" className="h-16 w-16 dark:invert" />
               <p className="mt-4 font-serif text-2xl font-bold">Hello, I Am Ventraze - AI!</p>
-              <p className="mt-2 max-w-xs text-sm text-muted-foreground">Ask Me Anything, Or Ask For Images, Codes, And Links.</p>
+              <p className="mt-2 max-w-xs text-sm text-muted-foreground">Ask About The Website, Codes, And Links.</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="btn-3d rounded-full px-4 py-2 text-sm">{s}</button>)}
               </div>
@@ -83,6 +107,11 @@ function ChatWindow({ thread, onChange }: { thread: Thread; onChange: (t: Thread
             <PromptInputSubmit status={status} onStop={stop} aria-label={busy ? "Stop" : "Send"} />
           </PromptInputFooter>
         </PromptInput>
+        {!user && <div className="mt-2 text-center text-sm" role="status">
+          {quota ? <p>{quota.remaining} of 8 guest messages remaining · rolling 24 hours</p> : <p>{quotaError || 'Checking guest usage…'}</p>}
+          {quota?.remaining === 0 && <p><Link to="/auth" className="underline">Sign In Or Register</Link> to continue. {quota.resetAt && <>Next use available {new Date(quota.resetAt).toLocaleString()}.</>}</p>}
+        </div>}
+        <p className="mt-2 text-center text-xs text-muted-foreground">Image generation is not available on this website yet.</p>
         <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">Text Chat Preview · AI Can Make Mistakes · Chats Are Saved On This Device Only</p>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { auth } from './community.server';
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -56,8 +57,9 @@ async function withAuthors(rows: BlogPost[]) { const { publicProfile } = await i
 
 /** Published Posts Only — RLS Hides Drafts, Scheduled, And Archived Posts. */
 export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): Promise<BlogPost[]> => {
+  const user = await auth();
   const { url, key } = cfg();
-  const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&order=published_at.desc`, { headers: { apikey: key } });
+  const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&status=eq.published&published_at=lte.${new Date().toISOString()}&order=published_at.desc`, { headers: { apikey: key, Authorization: `Bearer ${user.token}` } });
   if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
   return withAuthors((await res.json()) as BlogPost[]);
 });
@@ -65,8 +67,9 @@ export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): 
 export const getBlogPost = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().regex(/^[a-z0-9-]{1,120}$/) }).parse(d))
   .handler(async ({ data }): Promise<BlogPost | null> => {
+    const user = await auth();
     const { url, key } = cfg();
-    const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&slug=eq.${data.slug}&limit=1`, { headers: { apikey: key } });
+    const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&status=eq.published&published_at=lte.${new Date().toISOString()}&slug=eq.${data.slug}&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${user.token}` } });
     if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
     const rows = (await res.json()) as BlogPost[];
     return rows[0] ? (await withAuthors([rows[0]]))[0] ?? null : null;

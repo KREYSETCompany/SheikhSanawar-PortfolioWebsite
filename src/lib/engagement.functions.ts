@@ -14,7 +14,7 @@ export const recordPublicContentEngagement = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const user = await auth().catch(() => null);
+    const user = await auth();
     const targetResult =
       data.type === "post"
         ? await supabaseAdmin
@@ -52,6 +52,7 @@ export const getPublicContentEngagementStats = createServerFn({ method: "GET" })
       .parse(value),
   )
   .handler(async ({ data }) => {
+    await auth();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let views = 0;
     let dwellSeconds = 0;

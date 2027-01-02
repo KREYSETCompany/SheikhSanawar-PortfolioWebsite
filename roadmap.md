@@ -58,3 +58,10 @@
 - [ ] Correct The Father’s Community Display Name To “Shaikh Sarafat”
 - [ ] Remove The Blue Theme And Keep Neutral Chrome With 3D Scrolling
 - [ ] Recheck Why Profile Photos Are Not Visible Across The Community
+
+## Release 2.2 — 2 January 2027
+- [ ] Server-side rolling guest AI quota and remaining-use display
+- [ ] Authenticated section gates and sensitive server reads
+- [ ] Owner-only creator analytics with date filters
+- [ ] Tests, lint, typecheck, production build and commit
+- [ ] GitHub feature branch / PR (requires repository connection controls unavailable here)

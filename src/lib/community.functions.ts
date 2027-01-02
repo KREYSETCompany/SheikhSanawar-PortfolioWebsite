@@ -97,8 +97,10 @@ export const updatePost = createServerFn({method:'POST'}).inputValidator((v:unkn
  return {ok:true};
 });
 export const getInteractions = createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data})=>{
- const likes=await api(`/rest/v1/post_likes?post_id=eq.${data.postId}&select=user_id`);
- const comments=await api(`/rest/v1/post_comments?post_id=eq.${data.postId}&select=*&order=created_at`);
+ const caller=await auth();
+
+ const likes=await api(`/rest/v1/post_likes?post_id=eq.${data.postId}&select=user_id`,'GET',undefined,caller.token);
+ const comments=await api(`/rest/v1/post_comments?post_id=eq.${data.postId}&select=*&order=created_at`,'GET',undefined,caller.token);
  return {likes:likes.map((v:{user_id:string})=>v.user_id) as string[],comments:await Promise.all(comments.map(async(c:{id:string;user_id:string;body:string;created_at:string})=>({...c,profile:await publicProfile(c.user_id)})))};
 });
 export const interact = createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({kind:z.literal('like'),id:z.string().uuid(),remove:z.boolean()}).parse(v)).handler(async({data})=>{
@@ -113,7 +115,9 @@ export const getAccountAudios=createServerFn({method:'GET'}).handler(async()=>{c
 export const saveAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({name:audioNameSchema,caption:z.string().trim().max(500).default(''),path:z.string().max(300)}).parse(v)).handler(async({data})=>{const u=await auth();if(!ownedPath(data.path,u.id))throw new Error('Invalid Audio File.');await api('/rest/v1/account_audios','POST',{...data,user_id:u.id},u.token);return {ok:true};});
 export const renameAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),name:audioNameSchema,caption:z.string().trim().max(500).optional()}).parse(v)).handler(async({data})=>{const u=await auth();await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'PATCH',{name:data.name,...(data.caption!==undefined?{caption:data.caption}:{})},u.token);return {ok:true};});
 export const removeAccountAudio=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid()}).parse(v)).handler(async({data})=>{const u=await auth();const rows=await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'GET',undefined,u.token);if(rows[0]){await api('/storage/v1/object/account-audio','DELETE',{prefixes:[rows[0].path]},u.token);await api(`/rest/v1/account_audios?id=eq.${data.id}&user_id=eq.${u.id}`,'DELETE',undefined,u.token);}return {ok:true};});
-export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media,author_id`);if(!rows[0])return [];const ownerId=rows[0].author_id as string;const media=await Promise.all(((rows[0].media??[]) as Media[]).map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));return media.flatMap(m=>m?[m]:[]);});
+export const resolveMedia=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({postId:z.string().uuid()}).parse(v)).handler(async({data}):Promise<Media[]>=>{
+ const caller=await auth();
+const rows=await api(`/rest/v1/blog_posts?id=eq.${data.postId}&select=media,author_id`,'GET',undefined,caller.token);if(!rows[0])return [];const ownerId=rows[0].author_id as string;const media=await Promise.all(((rows[0].media??[]) as Media[]).map(async m=>{const url=await signedPublicMedia(m.path,ownerId);return url?{...m,url}:null;}));return media.flatMap(m=>m?[m]:[]);});
 export type Notice = { id: string; kind: 'like'|'comment'|'friend_request'|'friend_accepted'|'message'|'call'|'moderation'|'site_update'; read: boolean; created_at: string; message: string|null; post_slug: string|null; post_title: string|null; actor: Profile|null };
 export const getNotifications=createServerFn({method:'GET'}).handler(async():Promise<Notice[]>=>{const u=await auth();const [rows,updates,reads]=await Promise.all([
  api('/rest/v1/notifications?select=*&order=created_at.desc&limit=50','GET',undefined,u.token),
@@ -128,26 +132,34 @@ export const getNotifications=createServerFn({method:'GET'}).handler(async():Pro
 export const markNotificationsRead=createServerFn({method:'POST'}).handler(async()=>{const u=await auth();await api(`/rest/v1/notifications?user_id=eq.${u.id}&read=eq.false`,'PATCH',{read:true},u.token);const [updates,reads]=await Promise.all([api('/rest/v1/site_updates?select=id','GET',undefined,u.token),api(`/rest/v1/site_update_reads?user_id=eq.${u.id}&select=update_id`,'GET',undefined,u.token)]);const seen=new Set((reads as {update_id:string}[]).map(r=>r.update_id));const missing=(updates as {id:string}[]).filter(r=>!seen.has(r.id)).map(r=>({update_id:r.id,user_id:u.id}));if(missing.length)await api('/rest/v1/site_update_reads','POST',missing,u.token);return {ok:true};});
 export type FullProfile = Profile & { posts: { id: string; slug: string; title: string; excerpt?: string | null; body?: string | null; media?: Media[]; published_at: string }[] };
 export const getFullProfile=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({username:z.string().min(1).max(40).regex(/^[A-Za-z0-9_]+$/)}).parse(v)).handler(async({data}):Promise<FullProfile|null>=>{
- const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`);const row=rows[0];if(!row)return null;
+ const caller=await auth().catch(() => null);
+
+ const rows: {id:string}[]=await api(`/rest/v1/profiles?username=ilike.${encodeURIComponent(data.username)}&select=id&limit=1`,'GET',undefined,caller?.token);const row=rows[0];if(!row)return null;
  const profile=await publicProfile(row.id);if(!profile)return null;
- const posts=await api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,media,published_at,author_id&order=published_at.desc`) as FullProfile['posts'];
+ const posts=caller ? await api(`/rest/v1/blog_posts?author_id=eq.${row.id}&status=eq.published&select=id,slug,title,excerpt,body,media,published_at,author_id&order=published_at.desc`,'GET',undefined,caller?.token) as FullProfile['posts'] : [];
  const withMedia=await Promise.all(posts.map(async post=>{const media=await Promise.all((post.media??[]).filter(m=>m.type==='image').map(async m=>{const url=await signedPublicMedia(m.path,row.id);return url?{...m,url}:null;}));return {...post,media:media.flatMap(m=>m?[m]:[])};}));
  return {...profile,posts:withMedia};
 });
-export const getMembers=createServerFn({method:'GET'}).handler(async()=>{const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100');const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
+export const getMembers=createServerFn({method:'GET'}).handler(async()=>{
+ const caller=await auth();
+const rows: {id:string;username:string}[]=await api('/rest/v1/profiles?select=id,username&order=created_at.asc&limit=100','GET',undefined,caller.token);const pinned=new Set(['sheikhsanawar','gamerowlen','kreysetcompany']);const remaining=rows.filter(row=>!pinned.has(row.username.toLowerCase()));const all=await Promise.all(remaining.map(r=>publicProfile(r.id)));return all.filter((p):p is Profile=>p!==null);});
 
 export type QuestionSummary = { id:string; slug:string; title:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null; answer_count:number };
 export type QuestionAnswer = { id:string; question_id:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null };
 export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise<QuestionSummary[]>=>{
- const rows=await api('/rest/v1/questions?select=id,slug,title,body,created_at,updated_at,author_id&order=created_at.desc&limit=200');
- const counts=await api('/rest/v1/question_answers?select=question_id&limit=2000');
+ const caller=await auth();
+
+ const rows=await api('/rest/v1/questions?select=id,slug,title,body,created_at,updated_at,author_id&order=created_at.desc&limit=200','GET',undefined,caller.token);
+ const counts=await api('/rest/v1/question_answers?select=question_id&limit=2000','GET',undefined,caller.token);
  const countMap=new Map<string,number>();for(const row of counts as {question_id:string}[])countMap.set(row.question_id,(countMap.get(row.question_id)||0)+1);
  return Promise.all((rows as Omit<QuestionSummary,'author'|'answer_count'>[]).map(async q=>({...q,author:await publicProfile(q.author_id),answer_count:countMap.get(q.id)||0})));
 });
 export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({slug:z.string().regex(/^[a-z0-9-]{1,140}$/)}).parse(v)).handler(async({data}):Promise<(QuestionSummary&{answers:QuestionAnswer[]})|null>=>{
- const rows=await api(`/rest/v1/questions?slug=eq.${encodeURIComponent(data.slug)}&select=id,slug,title,body,created_at,updated_at,author_id&limit=1`);
+ const caller=await auth();
+
+ const rows=await api(`/rest/v1/questions?slug=eq.${encodeURIComponent(data.slug)}&select=id,slug,title,body,created_at,updated_at,author_id&limit=1`,'GET',undefined,caller.token);
  const q=rows[0] as Omit<QuestionSummary,'author'|'answer_count'>|undefined;if(!q)return null;
- const answers=await api(`/rest/v1/question_answers?question_id=eq.${q.id}&select=id,question_id,body,created_at,updated_at,author_id&order=created_at.asc`);
+ const answers=await api(`/rest/v1/question_answers?question_id=eq.${q.id}&select=id,question_id,body,created_at,updated_at,author_id&order=created_at.asc`,'GET',undefined,caller.token);
  return {...q,author:await publicProfile(q.author_id),answer_count:answers.length,answers:await Promise.all((answers as Omit<QuestionAnswer,'author'>[]).map(async a=>({...a,author:await publicProfile(a.author_id)})))};
 });
 export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000)}).parse(v)).handler(async({data})=>{
@@ -249,6 +261,8 @@ export const getMyContentReports = createServerFn({method:'GET'}).handler(async(
  return apiAll(`/rest/v1/content_reports?reporter_id=eq.${u.id}&select=id,content_type,content_id,reason,status,created_at&order=created_at.desc&limit=100`,u.token);
 });
 export const getHotboard=createServerFn({method:'GET'}).handler(async()=>{
+ const caller=await auth();
+
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
  const { data: rows, error } = await supabaseAdmin.from('hotboard_today').select('*').gt('score',0).order('score',{ascending:false}).limit(100);
  if(error) throw new Error('Community Rankings Could Not Be Loaded.');
@@ -283,6 +297,8 @@ export const saveUserPreferences=createServerFn({method:'POST'}).inputValidator(
 });
 
 export const getQnAInteractions=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({type:z.enum(['question','answer']),id:z.string().uuid()}).parse(v)).handler(async({data})=>{
+ const caller=await auth();
+
  const [likes,comments]=await Promise.all([
   api(`/rest/v1/content_likes?content_type=eq.${data.type}&content_id=eq.${data.id}&select=user_id`),
   api(`/rest/v1/content_comments?content_type=eq.${data.type}&content_id=eq.${data.id}&select=id,user_id,body,created_at&order=created_at.asc`)
@@ -306,11 +322,14 @@ export type SiteSearchResult = { type: 'post'|'question'|'answer'|'profile'|'gal
 export const searchSiteContent=createServerFn({method:'GET'})
  .inputValidator((v:unknown)=>z.object({query:z.string().trim().min(2).max(240)}).parse(v))
  .handler(async({data}):Promise<SiteSearchResult[]>=>{
+ const caller=await auth().catch(() => null);
+
+  const read = (path: string) => api(path, 'GET', undefined, caller?.token);
   const original=data.query.replace(/[,*()]/g,' ').trim();
   let terms=[original];
   const lovableKey=process.env["LOVABLE_API_KEY"]?.trim();
   const openRouterKey=process.env["OPENROUTER_API_KEY"]?.trim();
-  if(lovableKey||openRouterKey){
+  if(caller && (lovableKey||openRouterKey)){
    try{
     const useOpenRouter=!lovableKey&&!!openRouterKey;
     const provider=createOpenAI({
@@ -330,14 +349,14 @@ export const searchSiteContent=createServerFn({method:'GET'})
   const all=await Promise.all(terms.map(async term=>{
    const pattern=encodeURIComponent("%"+term.replace(/[,*()]/g," ")+"%");
    const [posts,questions,answers,profiles,gallery]=await Promise.all([
-    api("/rest/v1/blog_posts?status=eq.published&or=(title.ilike."+pattern+",body.ilike."+pattern+",excerpt.ilike."+pattern+")&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20"),
-    api("/rest/v1/questions?or=(title.ilike."+pattern+",body.ilike."+pattern+")&select=title,body,slug,created_at&order=created_at.desc&limit=20"),
-    api("/rest/v1/question_answers?body=ilike."+pattern+"&select=body,question_id,created_at&order=created_at.desc&limit=20"),
-    api("/rest/v1/profiles?or=(name.ilike."+pattern+",username.ilike."+pattern+",bio.ilike."+pattern+")&select=id,name,username,bio&limit=30"),
-    api("/rest/v1/gallery_items?or=(title.ilike."+pattern+",caption.ilike."+pattern+",category.ilike."+pattern+")&select=id,title,caption,category,tags&limit=30")
+    caller ? read("/rest/v1/blog_posts?status=eq.published&or=(title.ilike."+pattern+",body.ilike."+pattern+",excerpt.ilike."+pattern+")&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20") : Promise.resolve([]),
+    caller ? read("/rest/v1/questions?or=(title.ilike."+pattern+",body.ilike."+pattern+")&select=title,body,slug,created_at&order=created_at.desc&limit=20") : Promise.resolve([]),
+    caller ? read("/rest/v1/question_answers?body=ilike."+pattern+"&select=body,question_id,created_at&order=created_at.desc&limit=20") : Promise.resolve([]),
+    read("/rest/v1/profiles?or=(name.ilike."+pattern+",username.ilike."+pattern+",bio.ilike."+pattern+")&select=id,name,username,bio&limit=30"),
+    read("/rest/v1/gallery_items?or=(title.ilike."+pattern+",caption.ilike."+pattern+",category.ilike."+pattern+")&select=id,title,caption,category,tags&limit=30")
    ]);
    const answerResults=await Promise.all((answers as {body:string;question_id:string;created_at:string}[]).map(async a=>{
-    const q=await api("/rest/v1/questions?id=eq."+a.question_id+"&select=title,slug&limit=1");
+    const q=await read("/rest/v1/questions?id=eq."+a.question_id+"&select=title,slug&limit=1");
     return q[0]?{type:"answer" as const,title:q[0].title,excerpt:a.body.slice(0,260),slug:q[0].slug,url:"/questions/"+q[0].slug,created_at:a.created_at}:null;
    }));
    const profileResults=(profiles as {id:string;name:string;username:string;bio:string|null}[]).map(p=>({

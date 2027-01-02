@@ -1,3 +1,4 @@
+import { authenticatedRequest, guestQuota } from './guest-quota.server';
 import { ABOUT_SECTIONS } from "./about-content";
 import { createOpenAI } from "@ai-sdk/openai";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
@@ -105,6 +106,16 @@ export async function handleVentrazeChat(request: Request) {
 
   const clean = getTrustedChatHistory(messages);
   if (clean.length === 0) return json(400, "No User Message Was Sent.");
+
+  try {
+    const signedIn = await authenticatedRequest(request);
+    if (!signedIn) {
+      const quota = await guestQuota('message', true);
+      if (!quota.allowed) return new Response(JSON.stringify({ error: 'You have used your 8 guest messages in the last 24 hours. Sign in or register to continue.', remaining: 0, resetAt: quota.resetAt }), { status: 429, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    }
+  } catch (error) {
+    return json(503, error instanceof Error ? error.message : 'Usage could not be checked.');
+  }
 
   if (!openRouterKey && !lovableKey) return localResponse(request, messages);
 
