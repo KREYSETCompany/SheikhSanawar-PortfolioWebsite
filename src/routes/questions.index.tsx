@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/lib/account";
 import { createQuestion, getQuestions } from "@/lib/community.functions";
 import { fullDate } from "@/lib/dates";
+import { DiscoveryCategories } from "@/components/DiscoveryCategories";
+import { DISCOVERY_CATEGORIES } from "@/lib/discovery-taxonomy";
+import { parseHashtags } from "@/lib/community-schemas";
 
 export const Route = createFileRoute("/questions/")({
   head: () => ({ meta: [
@@ -29,29 +32,35 @@ function QuestionsPage() {
   const [search, setSearch] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [category, setCategory] = useState("Technology");
+  const [tags, setTags] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return data.filter(item => !q || (item.title + " " + item.body).toLowerCase().includes(q));
-  }, [data, search]);
+    return data.filter(item => (activeCategory === "All" || item.category === activeCategory) && (!q || (item.title + " " + item.body + " " + item.category + " " + item.tags.join(" ")).toLowerCase().includes(q)));
+  }, [data, search, activeCategory]);
   return <Page title="Questions And Answers">
     <div className="mt-5 flex items-start gap-3 rounded-3xl border border-glass-edge bg-muted/40 p-5">
       <MessageCircleQuestion className="mt-1 h-6 w-6 shrink-0" />
       <div><h2 className="text-lg font-semibold">Ask. Answer. Learn.</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Post A Question Or Help Someone By Sharing What You Know. Keep Posts Clear, Useful, And Respectful.</p></div>
     </div>
+    <DiscoveryCategories active={activeCategory} onSelect={setActiveCategory} />
     <div className="mt-6 flex flex-wrap items-center gap-3">
       <label className="field flex min-w-[220px] flex-1 items-center gap-2 rounded-full px-4 py-3"><Search className="h-4 w-4 shrink-0"/><input aria-label="Search Questions" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Questions" className="w-full bg-transparent outline-none"/></label>
       {user ? <Button type="button" onClick={()=>setShowForm(v=>!v)}><Send className="h-4 w-4"/>{showForm?"Close":"Ask A Question"}</Button> : <Button asChild><Link to="/auth">Sign In To Ask</Link></Button>}
     </div>
     {showForm && user && <form className="fixed inset-0 z-[70] overflow-y-auto bg-background p-5 sm:p-10" onSubmit={async e=>{
       e.preventDefault();setBusy(true);setMessage("");
-      try {const result=await publish({data:{title,body}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
+      try {const result=await publish({data:{title,body,category,tags:parseHashtags(tags)}});await navigate({to:"/questions/$slug",params:{slug:result.slug}});}
       catch(err){setMessage(err instanceof Error?err.message:"Your Question Could Not Be Posted.");}
       finally{setBusy(false);}
     }}><div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3"><h2 className="text-xl font-semibold">Create A Question</h2><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>Close</Button></div><div className="mx-auto w-full max-w-3xl space-y-3">
       <label className="block text-sm font-medium">Question Title<input className="field mt-1 w-full px-4 py-3" value={title} onChange={e=>setTitle(e.target.value)} minLength={8} maxLength={180} required placeholder="What Would You Like To Know?"/></label>
+      <label className="block text-sm font-medium">Category<select className="field mt-1 w-full px-4 py-3" value={category} onChange={e=>setCategory(e.target.value)}>{DISCOVERY_CATEGORIES.map(item=><option key={item.name} value={item.name}>{item.name}</option>)}</select></label>
+      <label className="block text-sm font-medium">Tags<input className="field mt-1 w-full px-4 py-3" value={tags} onChange={e=>setTags(e.target.value)} maxLength={300} placeholder="gaming, technology, questions"/></label>
       <label className="block text-sm font-medium">Details<textarea className="field mt-1 min-h-32 w-full px-4 py-3" value={body} onChange={e=>setBody(e.target.value)} minLength={10} maxLength={12000} required placeholder="Add The Details That Will Help Others Answer."/></label>
       {message&&<p role="alert" className="text-sm text-destructive">{message}</p>}
       <Button type="submit" disabled={busy}>{busy?"Posting...":"Post Question"}</Button>
@@ -61,7 +70,7 @@ function QuestionsPage() {
       {isLoading&&<p>Loading Questions...</p>}
       {error&&<p role="alert" className="text-destructive">Questions Could Not Be Loaded. Please Try Again.</p>}
       {!isLoading&&visible.map(item=><Link key={item.id} to="/questions/$slug" params={{slug:item.slug}} className="card-line block rounded-3xl p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-        <h2 className="text-lg font-semibold leading-snug">{item.title}</h2>
+        <h2 className="text-lg font-semibold leading-snug">{item.title}</h2><div className="mt-2 flex flex-wrap gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{item.category}</span>{item.tags.slice(0,5).map(tag=><span key={tag} className="rounded-full border border-border px-2.5 py-1 text-xs">#{tag}</span>)}</div>
         <p className="mt-2 line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">{item.body}</p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{item.author?.name||item.author?.username||"Community Member"} · {fullDate(item.created_at)}</span><span>{item.answer_count} {item.answer_count===1?"Answer":"Answers"}</span></div>
       </Link>)}
