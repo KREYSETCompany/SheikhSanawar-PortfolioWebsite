@@ -49,7 +49,6 @@ function ProfileError() {
 
 function ProfilePage() {
   const { username } = Route.useParams();
-  const { user } = useAccount();
   const { data: p } = useSuspenseQuery(profileQuery(username));
   useProfileRealtime(p?.id);
   const cache = useQueryClient();
@@ -88,7 +87,7 @@ function ProfilePage() {
           <Link key={post.id} to="/blog/$slug" params={{ slug: post.slug }} className="card-line block w-full min-w-0 overflow-hidden rounded-[1.6rem] p-4 sm:p-5">
             {post.media?.[0]?.url && <img src={post.media[0].url} alt={post.media[0].name || post.title} loading="lazy" className="mb-4 aspect-video w-full rounded-2xl object-cover" />}
             <p className="text-sm text-muted-foreground">{monthYear(post.published_at)}</p>
-            <p data-viewer-case={p.id !== user?.id ? "" : undefined} className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
+            <p className="mt-1 font-serif text-xl font-bold leading-tight">{post.title}</p>
             <p data-viewer-case={p.id !== user?.id ? "" : undefined} className="mt-2 line-clamp-3 text-muted-foreground">{post.excerpt || post.body}</p>
           </Link>
         )) : <p className="card-line rounded-3xl p-6">No Posts Yet.</p>}
