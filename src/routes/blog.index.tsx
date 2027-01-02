@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { PostCover } from "@/components/PostMedia";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -11,7 +9,6 @@ import { PostComposer } from "@/components/PostComposer";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
 
 export const Route = createFileRoute("/blog/")({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   head: () => ({
     meta: [
       { title: "Blog — Sheikh Sanawar" },
@@ -22,8 +19,8 @@ export const Route = createFileRoute("/blog/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.accountAccess.allowed ? context.queryClient.ensureQueryData(blogQuery) : null,
-  component: () => <AccountGate><Blog /></AccountGate>,
+  loader: ({ context }) => context.queryClient.ensureQueryData(blogQuery),
+  component: Blog,
   errorComponent: BlogError,
   notFoundComponent: () => <p className="mx-auto max-w-3xl px-[1.15rem] pt-12 text-lg">No Posts Found.</p>,
 });

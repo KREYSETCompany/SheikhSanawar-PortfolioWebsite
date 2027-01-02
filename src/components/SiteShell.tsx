@@ -38,17 +38,19 @@ const pages = [
 
 function HeaderProfile() {
   const { user } = useAccount();
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const loadProfile = useServerFn(getProfile);
   const { data } = useQuery({
     queryKey: ["account-profile", user?.id],
     queryFn: () => (user ? loadProfile({ data: { id: user.id } }) : Promise.resolve(null)),
     enabled: !!user,
   });
+  useEffect(() => setAvatarFailed(false), [data?.avatar_url, user?.id]);
   if (!user) return null;
   return (
     <Link to={data?.username ? "/profile/$username" : "/account"} params={data?.username ? { username: data.username } : {}} aria-label="Visit Your Profile" className="inline-flex h-10 items-center gap-2 rounded-full border border-glass-edge px-2">
-      {data?.avatar_url
-        ? <img src={data.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+      {data?.avatar_url && !avatarFailed
+        ? <img src={data.avatar_url} alt="" onError={() => setAvatarFailed(true)} className="h-7 w-7 rounded-full object-cover" />
         : <span className="grid h-7 w-7 place-items-center rounded-full bg-muted"><UserRound className="h-4 w-4" /></span>}
     </Link>
   );
@@ -89,28 +91,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <DeveloperTheme />
       <Intro />
       <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
-        <div className="flex h-[3.6rem] w-full flex-nowrap items-center justify-between gap-4 px-[1.15rem]">
-          <Link to="/" onClick={() => setMenu(false)} className="truncate font-sans text-2xl font-semibold tracking-tight">Sheikh Sanawar</Link>
-          <div className="flex min-w-0 shrink-0 items-center gap-2">
+        <div className="relative flex h-16 w-full flex-nowrap items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" onClick={() => setMenu(false)} className="min-w-0 truncate font-sans text-xl font-semibold leading-none tracking-tight sm:text-2xl">Sheikh Sanawar</Link>
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
             <HeaderProfile />
             <Link to="/search" search={{ query: "" }} aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
             <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Flame className="hotboard-fire h-5 w-5" /></Link>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1 px-2 pb-2">
-          {["/about", "/gallery", "/blog", "/questions", "/community", "/stay-connected", "/legal", "/help"].map((path) => {
-            const { to, label, icon: Icon } = pages.find((p) => p.to === path)!;
-            return (
-              <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1 text-xs hover:bg-muted sm:text-sm">
-                <Icon className="h-4 w-4 shrink-0" />{label}
-              </Link>
-            );
-          })}
+        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="absolute right-3 top-[calc(100%+0.65rem)] z-50 grid w-[min(25rem,calc(100vw-1.5rem))] grid-cols-2 gap-2 rounded-3xl border border-glass-edge bg-background/95 p-3 shadow-2xl backdrop-blur-2xl sm:right-5 sm:w-[27rem] sm:grid-cols-3">
+          {pages.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl border border-glass-edge bg-card/70 px-2 py-3 text-center transition-colors hover:bg-muted">
+              <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+              <span className="text-sm font-semibold leading-tight">{label}</span>
+            </Link>
+          ))}
         </nav>}
       </header>
       {version.isLatest && <><Extras /><Translator /></>}
-      {menu && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" aria-hidden onClick={() => setMenu(false)} />}
+      {menu && <div className="fixed inset-0 z-30 bg-black/20" aria-hidden onClick={() => setMenu(false)} />}
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         <div className="min-w-0 flex-1">
           <main className="pb-4">{children}</main>

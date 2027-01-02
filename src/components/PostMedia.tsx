@@ -11,7 +11,7 @@ export function PostMedia({ postId }: { postId: string }) {
   const [at, setAt] = useState(0);
   const slides = data?.filter((m) => m.type !== 'audio') ?? [];
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
-  const arrow = 'btn-3d absolute top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-glass-edge bg-card/90 p-0 shadow-lg [&_svg]:h-5 [&_svg]:w-5';
+  const arrow = 'btn-3d absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-glass-edge bg-card/90 p-0 shadow-lg [&_svg]:h-5 [&_svg]:w-5';
   return (
     <div className="mt-8 space-y-5">
       {slides.length > 0 && (

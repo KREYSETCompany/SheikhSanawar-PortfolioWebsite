@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -15,9 +13,7 @@ import { ReportContent } from "@/components/ReportContent";
 import { QnAEngagement } from "@/components/QnAEngagement";
 
 export const Route = createFileRoute("/questions/$slug")({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   loader: async ({params, context}) => {
-    if (!context.accountAccess.allowed) return null;
     if(!/^[a-z0-9-]{1,140}$/.test(params.slug)) throw notFound();
     const item=await getQuestion({data:{slug:params.slug}});
     if(!item) throw notFound();
@@ -37,7 +33,7 @@ export const Route = createFileRoute("/questions/$slug")({
       ...(q?[{property:"og:url",content:`https://sheikhsanawar.lovable.app/questions/${encodeURIComponent(q.slug)}`}]:[]),
     ],scripts:schema?[{type:"application/ld+json",children:JSON.stringify(schema).replace(/</g,"\\u003c")}]:[]};
   },
-  component: () => <AccountGate><QuestionPage /></AccountGate>,
+  component: QuestionPage,
   notFoundComponent:()=> <Page title="Question Not Found"><p className="mt-6">This Question Does Not Exist.</p><Link to="/questions" className="btn-solid mt-5 inline-flex rounded-2xl px-5 py-3">Back To Questions</Link></Page>,
 });
 

@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Users } from 'lucide-react';
 import { Page } from '@/components/PageIntro';
@@ -8,7 +6,6 @@ import { useAccount } from '@/lib/account';
 import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/community')({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   head: () => ({
     meta: [
       { title: 'Community — Sheikh Sanawar' },
@@ -19,7 +16,7 @@ export const Route = createFileRoute('/community')({
       { name: 'twitter:card', content: 'summary' },
     ],
   }),
-  component: () => <AccountGate><CommunityPage /></AccountGate>,
+  component: CommunityPage,
 });
 
 function CommunityPage() {

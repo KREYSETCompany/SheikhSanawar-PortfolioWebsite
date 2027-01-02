@@ -55,22 +55,19 @@ export type BlogPost = {
 const BLOG_FIELDS = "id,slug,title,excerpt,body,category,tags,published_at,author_id,code,seo_title,seo_description";
 async function withAuthors(rows: BlogPost[]) { const { publicProfile } = await import("./community.server"); return Promise.all(rows.map(async (p) => ({ ...p, author: p.author_id ? await publicProfile(p.author_id) : null }))); }
 
-/** Published Posts Only — RLS Hides Drafts, Scheduled, And Archived Posts. */
+/** Published Posts Only — Readable Publicly; Drafts Remain Excluded. */
 export const getBlogPosts = createServerFn({ method: "GET" }).handler(async (): Promise<BlogPost[]> => {
-  const user = await auth();
-  const { url, key } = cfg();
-  const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&status=eq.published&published_at=lte.${new Date().toISOString()}&order=published_at.desc`, { headers: { apikey: key, Authorization: `Bearer ${user.token}` } });
-  if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
-  return withAuthors((await res.json()) as BlogPost[]);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("blog_posts").select(BLOG_FIELDS).eq("status", "published").lte("published_at", new Date().toISOString()).order("published_at", { ascending: false });
+  if (error) throw new Error("The Blog Is Temporarily Unavailable");
+  return withAuthors((data ?? []) as unknown as BlogPost[]);
 });
 
 export const getBlogPost = createServerFn({ method: "GET" })
   .inputValidator((d: unknown) => z.object({ slug: z.string().regex(/^[a-z0-9-]{1,120}$/) }).parse(d))
   .handler(async ({ data }): Promise<BlogPost | null> => {
-    const user = await auth();
-    const { url, key } = cfg();
-    const res = await fetch(`${url}/rest/v1/blog_posts?select=${BLOG_FIELDS}&status=eq.published&published_at=lte.${new Date().toISOString()}&slug=eq.${data.slug}&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${user.token}` } });
-    if (!res.ok) throw new Error("The Blog Is Temporarily Unavailable");
-    const rows = (await res.json()) as BlogPost[];
-    return rows[0] ? (await withAuthors([rows[0]]))[0] ?? null : null;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("blog_posts").select(BLOG_FIELDS).eq("status", "published").lte("published_at", new Date().toISOString()).eq("slug", data.slug).maybeSingle();
+    if (error) throw new Error("The Blog Is Temporarily Unavailable");
+    return row ? (await withAuthors([row as unknown as BlogPost]))[0] ?? null : null;
   });

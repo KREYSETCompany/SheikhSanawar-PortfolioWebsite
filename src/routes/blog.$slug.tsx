@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -11,12 +9,9 @@ import { PostSocial } from "@/components/PostSocial";
 import { PostEditor } from "@/components/PostEditor";
 import { ContentEngagement } from "@/components/ContentEngagement";
 import { ReportContent } from "@/components/ReportContent";
-import { useAccount } from "@/lib/account";
 
 export const Route = createFileRoute("/blog/$slug")({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   loader: async ({ context, params }) => {
-    if (!context.accountAccess.allowed) return null;
     if (!/^[a-z0-9-]{1,120}$/.test(params.slug)) throw notFound();
     const post = await context.queryClient.ensureQueryData(blogPostQuery(params.slug));
     if (!post) throw notFound();
@@ -40,7 +35,7 @@ export const Route = createFileRoute("/blog/$slug")({
       scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title, description: desc, datePublished: loaderData.published_at, author: { "@type": "Person", name: loaderData.author?.name || loaderData.author?.username } }).replace(/</g, "\\u003c") }] : [],
     };
   },
-  component: () => <AccountGate><Post /></AccountGate>,
+  component: Post,
   errorComponent: PostError,
   notFoundComponent: () => (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
@@ -63,7 +58,6 @@ function PostError() {
 
 function Post() {
   const { slug } = Route.useParams();
-  const { user } = useAccount();
   const { data: post } = useSuspenseQuery(blogPostQuery(slug));
   if (!post) return null;
   return (
@@ -71,9 +65,9 @@ function Post() {
       <Link to="/blog" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Blog</Link>
       <div className="mt-8"><ProfileIdentity profile={post.author} /></div>
       <p className="mt-6 text-sm">{fullDate(post.published_at)} · {post.category}</p>
-      <h1 data-decode data-viewer-case={post.author_id !== user?.id ? "" : undefined} className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
+      <h1 data-decode className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
       <div className="mt-8 space-y-5 text-lg leading-relaxed">
-        {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} data-viewer-case={post.author_id !== user?.id ? "" : undefined} className="whitespace-pre-line">{para}</p>)}
+        {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
       </div>
       <PostMedia postId={post.id} />
       {post.code && <pre className="mt-8 overflow-x-auto rounded-2xl bg-muted p-5"><code>{post.code}</code></pre>}

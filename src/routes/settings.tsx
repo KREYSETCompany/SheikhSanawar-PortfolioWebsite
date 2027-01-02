@@ -4,13 +4,13 @@ import { VersionPanel } from "@/components/Versions";
 import { useVersion } from "@/lib/versions";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, type ReactNode, type MouseEvent } from "react";
+import { type ReactNode, type MouseEvent } from "react";
 import { Accessibility, Box, Check, ChevronDown, Layers, Monitor, Moon, Music, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Trash2, Type, Volume2, VolumeX } from "lucide-react";
 import { useSettings } from "@/lib/settings";
 import { useMusic } from "@/lib/music";
 import { AccountAudios } from "@/components/AccountAudios";
 import { ConfirmAction } from "@/components/ConfirmAction";
-import { FONT_IDS, FONT_LABELS, LANGUAGES, MOTION, QUALITY, TEXT_MAX, TEXT_MIN, type Motion, type Quality } from "@/lib/prefs";
+import { FONT_IDS, FONT_LABELS, LANGUAGES, QUALITY, TEXT_MAX, TEXT_MIN, type Quality } from "@/lib/prefs";
 
 export const Route = createFileRoute("/settings")({
   beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
@@ -73,14 +73,7 @@ function SettingsPage() {
   const version = useVersion();
   const s = useSettings();
   const m = useMusic();
-  const fontTap = useRef({ count: 0, last: 0 });
-  const chooseFont = (font: (typeof FONT_IDS)[number]) => {
-    s.set({ font });
-    const now = Date.now();
-    const count = now - fontTap.current.last <= 650 ? fontTap.current.count + 1 : 1;
-    fontTap.current = { count: count >= 3 ? 0 : count, last: now };
-    if (count >= 3) s.set({ capitalised: !s.capitalised });
-  };
+  const chooseFont = (font: (typeof FONT_IDS)[number]) => s.set({ font });
   const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {
     if (!s.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -121,8 +114,6 @@ function SettingsPage() {
       <Label>Device Type</Label>
       <Select<"pc" | "laptop" | "tablet" | "tv" | "mobile"> label="Device Type" value={s.deviceType} options={[{id:"pc",label:"PC"},{id:"laptop",label:"Laptop"},{id:"tablet",label:"Tablet"},{id:"tv",label:"TV"},{id:"mobile",label:"Mobile"}]} onChange={(v) => s.set({ deviceType: v })} />
       <p className="mt-2 text-sm text-muted-foreground">Adjusts Layout Density, Content Width, And Interface Spacing For Your Selected Device Type. You Can Change It At Any Time.</p>
-      <Label>Slideshow Motion</Label>
-      <Select<Motion> label="Slideshow Motion" value={s.motion} options={MOTION} onChange={(v) => s.set({ motion: v })} />
 
       <hr className="mt-14 border-t-2 border-ink" />
       <h2 className="mt-12 font-serif text-[2.1rem]">Fonts & Language</h2>
