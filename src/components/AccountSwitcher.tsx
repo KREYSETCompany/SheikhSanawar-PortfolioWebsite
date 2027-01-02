@@ -58,9 +58,35 @@ export function AccountSwitcher() {
   }, [user, open]);
 
   async function signInto(a: Saved) {
+    if (a.id === user?.id) {
+      setOpen(false);
+      return;
+    }
+    try {
+      const raw = sessionStorage.getItem(`ss-account-session:${a.id}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as { access_token?: string; refresh_token?: string };
+        if (saved.access_token && saved.refresh_token) {
+          setBusy(true);
+          const { error } = await supabase.auth.setSession({
+            access_token: saved.access_token,
+            refresh_token: saved.refresh_token,
+          });
+          if (error) throw error;
+          setOpen(false);
+          setMsg("");
+          return;
+        }
+      }
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "The Saved Session Could Not Be Restored.");
+      return;
+    } finally {
+      setBusy(false);
+    }
     setEmail(a.email);
     setPassword("");
-    setMsg("Enter This Account's Password To Continue.");
+    setMsg("This Account Has No Active Session In This Tab. Sign In Again To Restore It.");
   }
 
   async function submitLogin(e: FormEvent<HTMLFormElement>) {

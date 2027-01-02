@@ -38,7 +38,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (session?.user) setUser(session.user);
+      if (session?.user) {
+        setUser(session.user);
+        try { sessionStorage.setItem(`ss-account-session:${session.user.id}`, JSON.stringify(session)); } catch { /* Session Storage Unavailable */ }
+      }
       else if (event === 'SIGNED_OUT') setUser(null);
 
       if (event === 'SIGNED_IN') {
@@ -58,7 +61,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const snapshotRevision = authRevision;
     void supabase.auth.getSession().then(async ({ data: { session }, error }) => {
       if (!active || authRevision !== snapshotRevision) return;
-      if (!error) setUser(session?.user ?? null);
+      if (!error) {
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          try { sessionStorage.setItem(`ss-account-session:${session.user.id}`, JSON.stringify(session)); } catch { /* Session Storage Unavailable */ }
+        }
+      }
       setReady(true);
       void router.invalidate();
 

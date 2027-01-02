@@ -124,7 +124,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {menu && createPortal(
-        <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[90] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-black/80 px-3 py-8 backdrop-blur-xl sm:px-6">
+        <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-[110] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-black/80 px-3 py-8 pt-20 backdrop-blur-xl sm:px-6">
+          <button type="button" aria-label="Close Page Menu" onClick={() => setMenu(false)} className="absolute right-4 top-4 z-[2] grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-card text-foreground shadow-xl"><X className="h-5 w-5" /></button>
           <div onClick={(event) => event.stopPropagation()} className="mx-auto my-auto grid w-full max-w-5xl grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
             {pages.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-28 flex-col items-center justify-center gap-2.5 rounded-2xl bg-card/95 px-2 py-4 text-center transition hover:-translate-y-0.5 hover:bg-muted sm:min-h-32 sm:rounded-3xl">
