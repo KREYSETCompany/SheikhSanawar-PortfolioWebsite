@@ -71,9 +71,9 @@ function Post() {
       <Link to="/blog" className="inline-flex items-center gap-2 text-base hover:underline"><ArrowLeft className="h-4 w-4" /> Blog</Link>
       <div className="mt-8"><ProfileIdentity profile={post.author} /></div>
       <p className="mt-6 text-sm">{fullDate(post.published_at)} · {post.category}</p>
-      <h1 data-decode data-viewer-case={post.author_id !== user?.id ? "" : undefined} className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
+      <h1 data-decode className="mt-3 font-serif text-[2.6rem] font-bold leading-[1.1] tracking-tight sm:text-6xl">{post.title}</h1>
       <div className="mt-8 space-y-5 text-lg leading-relaxed">
-        {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} data-viewer-case={post.author_id !== user?.id ? "" : undefined} className="whitespace-pre-line">{para}</p>)}
+        {post.body.split(/\n\s*\n/).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
       </div>
       <PostMedia postId={post.id} />
       {post.code && <pre className="mt-8 overflow-x-auto rounded-2xl bg-muted p-5"><code>{post.code}</code></pre>}
