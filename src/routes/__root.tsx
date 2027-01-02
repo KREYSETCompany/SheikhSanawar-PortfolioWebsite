@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       { type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@graph": [
         { "@type": "Person", name: "Sheikh Sanawar", alternateName: "GamerOwlen", jobTitle: "Content Creator, Gamer And Founder Of KREYSET", sameAs: ["https://www.youtube.com/@SheikhSanawar20", "https://www.instagram.com/Gamer_Owlen", "https://x.com/GamerOwlen", "https://www.twitch.tv/GamerOwlen", "https://sheikhsanawar.medium.com", "https://bsky.app/profile/sheikhsanawar.bsky.social"] },
-        { "@type": "WebSite", name: "Sheikh Sanawar - Portfolio Website" },
+        { "@type": "WebSite", name: "Sheikh Sanawar - Portfolio Website", url: "https://sheikhsanawar.lovable.app/", potentialAction: { "@type": "SearchAction", target: "https://sheikhsanawar.lovable.app/search?query={search_term_string}", "query-input": "required name=search_term_string" } },
       ] }) },
     ],
     links: [
