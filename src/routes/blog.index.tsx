@@ -7,7 +7,7 @@ import { blogQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
 import { PostComposer } from "@/components/PostComposer";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
-import { DiscoveryCategories } from "@/components/DiscoveryCategories";
+import { CategoryPicker } from "@/components/CategoryPicker";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
@@ -53,17 +53,12 @@ function Blog() {
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Stories, Ideas, And Projects—Browse At Your Own Pace.</p>
       <PostComposer />
 
-      <DiscoveryCategories active={cat} onSelect={setCat} />
+      <div className="mt-8 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)]">
+        <label className="field flex items-center gap-2 rounded-full px-4 py-2.5"><Search className="h-4 w-4 shrink-0" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search Posts, Topics, And Tags" aria-label="Search Posts, Topics, And Tags" maxLength={100} className="w-full bg-transparent text-base outline-none" /></label>
+        <CategoryPicker value={cat} onChange={setCat} allowAll />
+      </div>
 
-      {data.length > 1 && (
-        <>
-          <label className="field mt-8 flex items-center gap-2 rounded-full px-4 py-2.5">
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Posts" aria-label="Search Posts" maxLength={60} className="w-full bg-transparent text-base outline-none" />
-          </label>
 
-        </>
-      )}
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {posts.map((p, index) => {
