@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, ChevronLeft, ChevronRight, CircleHelp, CircleUserRound, Eye, FileText, Globe, Image, Lock, MessageCircle, Search, Send, Settings2, ShieldCheck, SkipForward, UserRound, Users, Volume2 } from "lucide-react";
+import { Bell, BookOpen, ChevronLeft, ChevronRight, CircleHelp, CircleUserRound, Eye, FileText, Globe, Image, Lock, MessageCircle, Search, Send, Settings2, ShieldCheck, SkipForward, UserRound, Users, Volume2 } from "lucide-react";
 import { Page } from "@/components/PageIntro";
 
 export const Route = createFileRoute("/help")({
@@ -43,7 +43,7 @@ const faqs = [
 function Help() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const current = faqs[active];
+  const current = faqs[active] ?? faqs[0]!;
   const Icon = current.icon;
   const move = (direction: number) => {
     setActive((value) => (value + direction + faqs.length) % faqs.length);
