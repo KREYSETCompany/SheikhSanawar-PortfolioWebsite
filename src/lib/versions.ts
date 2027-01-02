@@ -12,9 +12,11 @@ export const LATEST = VERSIONS[0]!.id;
 
 // Version Minor Numbers Are Unbounded: 2.9 Advances To 2.10, Then 2.11.
 export function nextVersionId(current: string): string {
-  const match = /^(\\d+)\\.(\\d+)$/.exec(current);
-  if (!match) throw new Error("Version Must Use Major.Minor Format.");
-  return `${match[1]}.${Number(match[2]) + 1}`;
+  const parts = current.split(".");
+  if (parts.length !== 2 || !parts.every((part) => /^[0-9]+$/.test(part))) {
+    throw new Error("Version Must Use Major.Minor Format.");
+  }
+  return `${parts[0]}.${Number(parts[1]) + 1}`;
 }
 const PREVIOUS = VERSIONS[1]!.id;
 const KEY = "ss-version", LIMIT = 12 * 60 * 60 * 1000;
