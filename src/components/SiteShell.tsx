@@ -80,7 +80,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     }
   }, [user?.id, publishRelease]);
   useEffect(() => {
-    document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
+    document.body.style.overflow = menu ? "hidden" : "";
     if (!menu) return;
     const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", onKeyDown);
