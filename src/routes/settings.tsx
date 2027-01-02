@@ -73,17 +73,12 @@ function SettingsPage() {
   const version = useVersion();
   const s = useSettings();
   const m = useMusic();
-  const fontTap = useRef({ font: "", count: 0, last: 0 });
+  const fontTap = useRef({ count: 0, last: 0 });
   const chooseFont = (font: (typeof FONT_IDS)[number]) => {
     s.set({ font });
     const now = Date.now();
-    const tap = fontTap.current;
-    if (tap.font !== font || now - tap.last > 650) {
-      fontTap.current = { font, count: 1, last: now };
-      return;
-    }
-    const count = tap.count + 1;
-    fontTap.current = { font, count: count >= 3 ? 0 : count, last: now };
+    const count = now - fontTap.current.last <= 650 ? fontTap.current.count + 1 : 1;
+    fontTap.current = { count: count >= 3 ? 0 : count, last: now };
     if (count >= 3) s.set({ capitalised: !s.capitalised });
   };
   const changeTheme = (theme: "light" | "dark" | "system", event: MouseEvent<HTMLButtonElement>) => {
@@ -134,6 +129,14 @@ function SettingsPage() {
       <div className="mt-6 flex items-center gap-4">
         <Type className="h-9 w-9" strokeWidth={2.2} />
         <span className="select-none text-lg">Fonts</span>
+      </div>
+      <div className="mt-5">
+        <Toggle
+          label="Personalised Writing Case"
+          checked={s.capitalised}
+          onChange={(enabled) => s.set({ capitalised: enabled })}
+          note="Applies Your Personalised Capitalisation Style Across Website Interface Text."
+        />
       </div>
       <div className="mt-5 flex flex-wrap gap-x-3 gap-y-4">
         {FONT_IDS.map((f) => (
