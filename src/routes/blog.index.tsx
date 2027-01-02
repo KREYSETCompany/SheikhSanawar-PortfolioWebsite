@@ -7,6 +7,7 @@ import { blogQuery } from "@/lib/queries";
 import { monthYear } from "@/lib/dates";
 import { PostComposer } from "@/components/PostComposer";
 import { ProfileIdentity } from "@/components/ProfileIdentity";
+import { DiscoveryCategories } from "@/components/DiscoveryCategories";
 
 export const Route = createFileRoute("/blog/")({
   head: () => ({
@@ -52,6 +53,8 @@ function Blog() {
       <h1 className="font-serif text-[3.3rem] font-bold tracking-tight sm:text-6xl">Blog</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Stories, Ideas, And Projects—Browse At Your Own Pace.</p>
       <PostComposer />
+
+      <DiscoveryCategories active={cat} onSelect={setCat} />
 
       {data.length > 1 && (
         <>
