@@ -81,8 +81,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const set = (p: Partial<Prefs>) => setPrefs((cur) => ({ ...cur, ...p }));
   const reset = () => {
     setPrefs(DEFAULT_PREFS);
-    document.documentElement.classList.remove("viewer-title-case");
-    try { localStorage.removeItem(VIEWER_CASE_KEY); } catch { /* Storage may be unavailable */ }
   };
   return <SettingsCtx.Provider value={{ ...prefs, set, reset }}>{children}</SettingsCtx.Provider>;
 }
