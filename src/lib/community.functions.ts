@@ -162,19 +162,21 @@ export type QuestionSummary = { id:string; slug:string; title:string; body:strin
 export type QuestionAnswer = { id:string; question_id:string; body:string; created_at:string; updated_at:string; author_id:string; author:Profile|null };
 export const getQuestions=createServerFn({method:'GET'}).handler(async():Promise<QuestionSummary[]>=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const {data:rows,error}=await supabaseAdmin.from('questions').select('id,slug,title,body,category,tags,created_at,updated_at,author_id').order('created_at',{ascending:false}).limit(500);
+ const {data:rows,error}=await supabaseAdmin.from('questions').select('*').order('created_at',{ascending:false}).limit(500);
  if(error)throw new Error('Questions Could Not Be Loaded.');
  const ids=(rows??[]).map(q=>q.id);
  const {data:answers,error:answerError}=ids.length?await supabaseAdmin.from('question_answers').select('question_id').in('question_id',ids):{data:[],error:null};
  if(answerError)throw new Error('Question Counts Could Not Be Loaded.');
  const counts=new Map<string,number>();for(const row of answers??[])counts.set(row.question_id,(counts.get(row.question_id)||0)+1);
- return Promise.all((rows??[]).map(async q=>({...q,author:await publicProfile(q.author_id),answer_count:counts.get(q.id)||0})));
+ const questionRows=(rows??[]) as unknown as Omit<QuestionSummary,'author'|'answer_count'>[];
+ return Promise.all(questionRows.map(async q=>({...q,author:await publicProfile(q.author_id),answer_count:counts.get(q.id)||0})));
 });
 export const getQuestion=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({slug:z.string().regex(/^[a-z0-9-]{1,140}$/)}).parse(v)).handler(async({data}):Promise<(QuestionSummary&{answers:QuestionAnswer[]})|null>=>{
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const {data:q,error}=await supabaseAdmin.from('questions').select('id,slug,title,body,created_at,updated_at,author_id').eq('slug',data.slug).maybeSingle();
  if(error)throw new Error('Question Could Not Be Loaded.');
- if(!q)return null;
+ if(!questionRow)return null;
+ const q=questionRow as unknown as Omit<QuestionSummary,'author'|'answer_count'>;
  const {data:answers,error:answerError}=await supabaseAdmin.from('question_answers').select('id,question_id,body,created_at,updated_at,author_id').eq('question_id',q.id).order('created_at',{ascending:true});
  if(answerError)throw new Error('Answers Could Not Be Loaded.');
  return {...q,author:await publicProfile(q.author_id),answer_count:answers?.length??0,answers:await Promise.all((answers??[]).map(async a=>({...a,author:await publicProfile(a.author_id)})))};
