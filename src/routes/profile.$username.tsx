@@ -17,7 +17,7 @@ export const Route = createFileRoute("/profile/$username")({
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(profileQuery(params.username));
     if (!p) throw notFound();
-    return { name: p.name || p.username, username: p.username, bio: p.bio || "" };
+    return { name: p.name || p.username, username: p.username, bio: p.bio || "", avatarUrl: p.avatar_url || "" };
   },
   head: ({ loaderData }) => ({
     meta: loaderData ? [
@@ -27,13 +27,15 @@ export const Route = createFileRoute("/profile/$username")({
       { property: "og:title", content: `${loaderData.name} (@${loaderData.username})` },
       { property: "og:description", content: `See ${loaderData.name}'s Public Profile And Posts.` },
       { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: loaderData.avatarUrl ? "summary_large_image" : "summary" },
+      ...(loaderData.avatarUrl ? [{ property: "og:image", content: loaderData.avatarUrl }, { name: "twitter:image", content: loaderData.avatarUrl }] : []),
     ] : [{ title: "Profile — Sheikh Sanawar" }, { name: "robots", content: "noindex" }],
     links: loaderData ? [{ rel: "canonical", href: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}` }] : [],
     scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({
       "@context": "https://schema.org", "@type": "Person",
       name: loaderData.name, alternateName: loaderData.username,
       description: loaderData.bio,
+      image: loaderData.avatarUrl || undefined,
       url: `https://sheikhsanawar.lovable.app/profile/${encodeURIComponent(loaderData.username)}`,
     }).replace(/</g, "\\u003c") }] : [],
   }),
