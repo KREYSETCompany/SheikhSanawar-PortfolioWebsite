@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 // Add Each New Release At The Top. A New Entry Shows The Update Notice Again.
 export const VERSIONS = [
-  { id: "2.3", date: "2 January 2027", notes: ["Standalone Full-Screen Page Navigation", "Improved Mobile Layout And Navigation Cards", "Ventraze Chat Deletion Persistence", "Published Blog And Q&A Editing With Media Management", "Version Index Route And Read-Aloud Support", "Improved Account And Media Reliability"] },
+  { id: "2.3", date: "2 January 2027", notes: ["Standalone Full-Screen Page Navigation", "Improved Mobile Layout And Navigation Cards", "Ventraze Chat Deletion Persistence", "Published Blog And Q&A Editing With Media Management", "Version Index Route And Read-Aloud Support", "Authentication State Race Protection And Account Switching Animation", "Selectable Creator Analytics Graph With Automatic Refresh", "Improved Account And Media Reliability"] },
   { id: "2.2", date: "2 January 2027", notes: ["Server-Enforced Guest AI Message Limits", "Account-Only Community, Blogs, Q&A, Notifications And Website Settings", "Private Creator Analytics For Posts, Questions And Answers"] },
   { id: "2.1", date: "1 January 2027", notes: ["Corrected Gallery Navigation Control Positioning", "Aligned Social Media Carousel Navigation", "Improved Independent Browser-Tab Authentication Isolation", "Expanded Saved Account And Sign-In Experience"] },
   { id: "2.0", date: "28 December 2026", notes: ["Website Translation", "Welcome Animation", "Selected Image Preview", "Version Updates And Undo"] },
