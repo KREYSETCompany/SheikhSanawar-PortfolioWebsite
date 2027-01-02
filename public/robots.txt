@@ -12,5 +12,11 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /settings
+Disallow: /notifications
+Disallow: /auth
+Disallow: /search
+Disallow: /api/
 
 Sitemap: https://sheikhsanawar.lovable.app/sitemap.xml
