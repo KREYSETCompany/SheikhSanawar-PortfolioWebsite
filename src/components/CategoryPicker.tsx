@@ -16,8 +16,11 @@ export function CategoryPicker({ value, onChange, allowAll = false }: { value: s
   const [open, setOpen] = useState(false);
   const matches = useMemo(() => {
     const query = term.trim().toLowerCase();
-    const expanded = aliases[query] || query;
-    return DISCOVERY_CATEGORIES.filter(item => !query || (item.name + " " + item.group + " " + expanded).toLowerCase().includes(query) || expanded.split(" ").some(word => word.length > 2 && (item.name + " " + item.group).toLowerCase().includes(word))).slice(0, 12);
+    const aliasTerms = aliases[query]?.split(" ") || [];
+    return DISCOVERY_CATEGORIES.filter(item => {
+      const text = (item.name + " " + item.group).toLowerCase();
+      return !query || text.includes(query) || aliasTerms.some(word => word.length > 2 && text.includes(word));
+    }).slice(0, 12);
   }, [term]);
   return (
     <div className="relative">
