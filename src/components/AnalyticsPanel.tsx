@@ -26,6 +26,7 @@ export function AnalyticsPanel() {
   const end = new Date(`${to}T00:00:00Z`).getTime() + 86400000;
   const valid = Number.isFinite(start) && Number.isFinite(end) && end > start && end - start <= 366 * 86400000;
   const query = useQuery({ queryKey: ['creator-analytics', user?.id, from, to, offset], queryFn: () => load({ data: { from: new Date(start).toISOString(), to: new Date(end).toISOString(), offset } }), enabled: !!user && valid, refetchInterval: 30000, refetchIntervalInBackground: false, refetchOnWindowFocus: true });
+  const daily = query.data?.daily ?? [];
   const totals = useMemo(() => (query.data?.totals ?? []).reduce((sum, item) => ({ items: sum.items + item.items, views: sum.views + item.views, likes: sum.likes + item.likes, comments: sum.comments + item.comments, seconds: sum.seconds + item.seconds }), { items: 0, views: 0, likes: 0, comments: 0, seconds: 0 }), [query.data]);
   return <section className="min-w-0 space-y-5">
     <div className="glass-panel space-y-4 rounded-2xl p-4 sm:p-6">
@@ -51,11 +52,11 @@ export function AnalyticsPanel() {
             <button key={option.id} type="button" aria-pressed={chartMetric === option.id} onClick={() => setChartMetric(option.id)} className={chartMetric === option.id ? "rounded-full border border-primary bg-primary/10 px-3 py-1.5 text-xs font-semibold" : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"}>{option.label}</button>
           ))}
         </div>
-        {query.data.daily?.length ? <div className="mt-5">
+        {daily.length ? <div className="mt-5">
           <div className="flex h-36 items-end gap-1.5 border-b border-border pb-1 sm:gap-2">
-            {query.data.daily.map((point) => {
+            {daily.map((point) => {
               const value = point[chartMetric];
-              const peak = Math.max(1, ...query.data.daily.map((item) => item[chartMetric]));
+              const peak = Math.max(1, ...daily.map((item) => item[chartMetric]));
               const height = value > 0 ? Math.max(5, (value / peak) * 100) : 2;
               const shown = chartMetric === 'seconds' ? duration(value) : value.toLocaleString();
               return <div key={point.date} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${point.date}: ${shown} ${chartMetric === 'seconds' ? '' : chartMetric}`}>
@@ -64,7 +65,7 @@ export function AnalyticsPanel() {
               </div>;
             })}
           </div>
-          <div className="mt-2 flex justify-between text-[10px] text-muted-foreground"><span>{query.data.daily[0]?.date}</span><span>{query.data.daily.at(-1)?.date}</span></div>
+          <div className="mt-2 flex justify-between text-[10px] text-muted-foreground"><span>{daily[0]?.date}</span><span>{daily.at(-1)?.date}</span></div>
         </div> : <div className="mt-5 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No Activity In This Date Range Yet.</div>}
       </section>
       <Tabs defaultValue="post" className="min-w-0">
