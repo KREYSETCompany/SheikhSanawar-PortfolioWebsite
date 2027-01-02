@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/community')({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://sheikhsanawar.lovable.app/community" }],
     meta: [
       { title: 'Community — Sheikh Sanawar' },
+      { name: 'robots', content: 'index, follow, max-image-preview:large' },
       { name: 'description', content: 'Explore Public Creator Profiles, Technology Discussions, Gaming, And Community Posts.' },
       { property: 'og:title', content: 'Community — Sheikh Sanawar' },
       { property: 'og:description', content: 'Explore Public Creator Profiles And Community Content.' },

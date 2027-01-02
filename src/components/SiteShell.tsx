@@ -73,14 +73,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("account-live-toast", onToast);
   }, []);
 
-  const sidebar = false as boolean;
+  
   useEffect(() => {
     if (user?.id === "a30f2156-5ded-4d60-8604-b2a24f48d57d") {
       void publishRelease({ data: { version: LATEST, title: `Version ${LATEST} Is Live`, message: "The Website Has A New Version With Updated Features And Improvements." } }).catch(() => {});
     }
   }, [user?.id, publishRelease]);
   useEffect(() => {
-    document.body.style.overflow = menu && window.innerWidth < 1024 ? "hidden" : "";
+    document.body.style.overflow = menu ? "hidden" : "";
     if (!menu) return;
     const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", onKeyDown);
@@ -90,27 +90,29 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <DeveloperTheme />
       <Intro />
-      <header className={`sticky top-0 z-40 bg-background ${menu ? "border-b-[5px] border-transparent" : "header-bar"}`}>
+      <header className={`sticky top-0 z-[60] bg-background ${menu ? "border-b border-transparent" : "header-bar"}`}>
         <div className="relative flex h-16 w-full flex-nowrap items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" onClick={() => setMenu(false)} className="min-w-0 truncate font-sans text-xl font-semibold leading-none tracking-tight sm:text-2xl">Sheikh Sanawar</Link>
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
             <HeaderProfile />
             <Link to="/search" search={{ query: "" }} aria-label="Search" title="Search" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Search className="h-5 w-5" /></Link>
             <Link to="/hotboard" aria-label="Hotboard" title="Hotboard" className="btn-3d grid h-10 w-10 place-items-center rounded-full"><Flame className="hotboard-fire h-5 w-5" /></Link>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={menu ? "Close Menu" : "Open Menu"} aria-expanded={menu} aria-controls="site-menu" className="btn-3d relative z-[70] grid h-10 w-10 shrink-0 place-items-center rounded-full">{menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
-        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="absolute right-3 top-[calc(100%+0.65rem)] z-50 grid w-[min(25rem,calc(100vw-1.5rem))] grid-cols-2 gap-2 rounded-3xl border border-glass-edge bg-background/95 p-3 shadow-2xl backdrop-blur-2xl sm:right-5 sm:w-[27rem] sm:grid-cols-3">
-          {pages.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} activeProps={{ className: "bg-muted", "aria-current": "page" }} className="flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl border border-glass-edge bg-card/70 px-2 py-3 text-center transition-colors hover:bg-muted">
-              <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
-              <span className="text-sm font-semibold leading-tight">{label}</span>
-            </Link>
-          ))}
+        {menu && <nav id="site-menu" aria-label="Main" onClick={() => setMenu(false)} className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:p-8">
+          <div onClick={(event) => event.stopPropagation()} className="grid w-full max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {pages.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} onClick={() => setMenu(false)} activeProps={{ className: "border-foreground bg-muted", "aria-current": "page" }} className="card-line flex min-h-32 flex-col items-center justify-center gap-3 rounded-3xl bg-card/95 px-3 py-5 text-center transition hover:-translate-y-1 hover:bg-muted sm:min-h-40">
+                <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
+                <span className="text-base font-semibold leading-tight">{label}</span>
+              </Link>
+            ))}
+          </div>
         </nav>}
       </header>
       {version.isLatest && <><Extras /><Translator /></>}
-      {menu && <div className="fixed inset-0 z-30 bg-black/20" aria-hidden onClick={() => setMenu(false)} />}
+
       <div className="mx-auto flex w-full max-w-[90rem] flex-1">
         <div className="min-w-0 flex-1">
           <main className="pb-4">{children}</main>
@@ -131,19 +133,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
           </footer>
         </div>
-        {menu && sidebar && (
-          <aside id="site-menu" className="glass-sidebar fixed bottom-3 right-3 top-[9.4rem] z-40 w-60 shrink-0 overflow-y-auto rounded-3xl bg-background p-3 lg:sticky lg:bottom-auto lg:right-auto lg:my-4 lg:mr-3 lg:h-[calc(100vh-10.6rem)]">
-            <nav aria-label="Pages" className="space-y-2">
-              {pages.map(({ to, label, icon: Icon }) => (
-                <Link key={to} to={to} onClick={() => { if (window.innerWidth < 1024) setMenu(false); }}
-                  activeProps={{ className: "bg-muted text-foreground", "aria-current": "page" }}
-                  className="flex min-h-12 items-center gap-3 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                  <Icon className="h-5 w-5 shrink-0" />{label}
-                </Link>
-              ))}
-            </nav>
-          </aside>
-        )}
+
       </div>
       {liveToast && <div role="status" aria-live="polite" className="fixed right-4 top-20 z-[130] w-[min(24rem,calc(100vw-2rem))] animate-in slide-in-from-right-4 rounded-[1.5rem] border border-glass-edge bg-card/85 p-4 shadow-2xl backdrop-blur-2xl"><div className="flex items-start gap-3"><Bell className="mt-0.5 h-5 w-5 shrink-0"/><div className="min-w-0 flex-1"><p className="font-semibold">{liveToast.title}</p><p className="mt-1 text-sm text-muted-foreground">{liveToast.message}</p><Link to="/notifications" onClick={() => setLiveToast(null)} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">View Notifications</Link></div><button type="button" aria-label="Dismiss Notification" onClick={() => setLiveToast(null)} className="rounded-full p-1 hover:bg-muted"><X className="h-4 w-4"/></button></div></div>}
       <Ventraze />

@@ -349,7 +349,7 @@ export const searchSiteContent=createServerFn({method:'GET'})
   let terms=[original];
   const lovableKey=process.env["LOVABLE_API_KEY"]?.trim();
   const openRouterKey=process.env["OPENROUTER_API_KEY"]?.trim();
-  if(caller && (lovableKey||openRouterKey)){
+  if(lovableKey||openRouterKey){
    try{
     const useOpenRouter=!lovableKey&&!!openRouterKey;
     const provider=createOpenAI({
@@ -369,9 +369,9 @@ export const searchSiteContent=createServerFn({method:'GET'})
   const all=await Promise.all(terms.map(async term=>{
    const pattern=encodeURIComponent("%"+term.replace(/[,*()]/g," ")+"%");
    const [posts,questions,answers,profiles,gallery]=await Promise.all([
-    caller ? read("/rest/v1/blog_posts?status=eq.published&or=(title.ilike."+pattern+",body.ilike."+pattern+",excerpt.ilike."+pattern+")&select=title,excerpt,body,slug,published_at&order=published_at.desc&limit=20") : Promise.resolve([]),
-    caller ? read("/rest/v1/questions?or=(title.ilike."+pattern+",body.ilike."+pattern+")&select=title,body,slug,created_at&order=created_at.desc&limit=20") : Promise.resolve([]),
-    caller ? read("/rest/v1/question_answers?body=ilike."+pattern+"&select=body,question_id,created_at&order=created_at.desc&limit=20") : Promise.resolve([]),
+    read("/rest/v1/blog_posts?status=eq.published&or=(title.ilike."+pattern+",body.ilike."+pattern+",excerpt.ilike."+pattern+",category.ilike."+pattern+")&select=title,excerpt,body,slug,published_at,category,tags&order=published_at.desc&limit=20"),
+    read("/rest/v1/questions?or=(title.ilike."+pattern+",body.ilike."+pattern+",category.ilike."+pattern+")&select=title,body,slug,created_at,category,tags&order=created_at.desc&limit=20"),
+    read("/rest/v1/question_answers?body=ilike."+pattern+"&select=body,question_id,created_at&order=created_at.desc&limit=20"),
     read("/rest/v1/profiles?or=(name.ilike."+pattern+",username.ilike."+pattern+",bio.ilike."+pattern+")&select=id,name,username,bio&limit=30"),
     read("/rest/v1/gallery_items?or=(title.ilike."+pattern+",caption.ilike."+pattern+",category.ilike."+pattern+")&select=id,title,caption,category,tags&limit=30")
    ]);
@@ -386,8 +386,8 @@ export const searchSiteContent=createServerFn({method:'GET'})
     type:"gallery" as const,title:g.title,excerpt:[g.category,g.caption,...(g.tags||[])].filter(Boolean).join(" · ").slice(0,260),slug:g.id,url:"/gallery",created_at:""
    }));
    return [
-    ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string}[]).map(p=>({type:"post" as const,title:p.title,excerpt:p.excerpt||p.body.slice(0,260),slug:p.slug,url:"/blog/"+p.slug,created_at:p.published_at})),
-    ...(questions as {title:string;body:string;slug:string;created_at:string}[]).map(q=>({type:"question" as const,title:q.title,excerpt:q.body.slice(0,260),slug:q.slug,url:"/questions/"+q.slug,created_at:q.created_at})),
+    ...(posts as {title:string;excerpt:string|null;body:string;slug:string;published_at:string;category:string;tags:string[]}[]).map(p=>({type:"post" as const,title:p.title,excerpt:[p.category,...(p.tags||[]),p.excerpt||p.body.slice(0,260)].join(" · ").slice(0,260),slug:p.slug,url:"/blog/"+p.slug,created_at:p.published_at})),
+    ...(questions as {title:string;body:string;slug:string;created_at:string;category:string;tags:string[]}[]).map(q=>({type:"question" as const,title:q.title,excerpt:[q.category,...(q.tags||[]),q.body.slice(0,260)].join(" · ").slice(0,260),slug:q.slug,url:"/questions/"+q.slug,created_at:q.created_at})),
     ...answerResults.filter((a):a is NonNullable<typeof a>=>a!==null),
     ...profileResults,
     ...galleryResults
