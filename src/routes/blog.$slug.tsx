@@ -1,5 +1,3 @@
-import { AccountGate } from '@/components/AccountGate';
-import { getAccountAccess } from '@/lib/access.functions';
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -13,9 +11,7 @@ import { ContentEngagement } from "@/components/ContentEngagement";
 import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/blog/$slug")({
-  beforeLoad: async () => ({ accountAccess: await getAccountAccess() }),
   loader: async ({ context, params }) => {
-    if (!context.accountAccess.allowed) return null;
     if (!/^[a-z0-9-]{1,120}$/.test(params.slug)) throw notFound();
     const post = await context.queryClient.ensureQueryData(blogPostQuery(params.slug));
     if (!post) throw notFound();
@@ -39,7 +35,7 @@ export const Route = createFileRoute("/blog/$slug")({
       scripts: loaderData ? [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title, description: desc, datePublished: loaderData.published_at, author: { "@type": "Person", name: loaderData.author?.name || loaderData.author?.username } }).replace(/</g, "\\u003c") }] : [],
     };
   },
-  component: () => <AccountGate><Post /></AccountGate>,
+  component: Post,
   errorComponent: PostError,
   notFoundComponent: () => (
     <div className="mx-auto max-w-3xl px-[1.15rem] pt-12">
