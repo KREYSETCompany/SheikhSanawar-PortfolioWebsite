@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
-import { BookOpen, BrainCircuit, BriefcaseBusiness, Building2, Camera, Cloud, Code2, Cpu, Gamepad2, GraduationCap, HeartHandshake, Layers3, Monitor, Quote, Search, ShieldCheck, Smartphone, Sparkles, Users, X, type LucideIcon } from "lucide-react";
+import { Layers3, Search, X } from "lucide-react";
 import { DISCOVERY_CATEGORIES } from "@/lib/discovery-taxonomy";
 
-const icons: LucideIcon[] = [Users, Cpu, Gamepad2, BookOpen, HeartHandshake, Code2, BrainCircuit, Smartphone, Camera, Cloud, GraduationCap, BriefcaseBusiness, Quote, ShieldCheck, Monitor, Sparkles, Building2, Layers3];
+const symbols = ["✦", "⌘", "🎮", "✎", "♡", "⌘", "✧", "▣", "◉", "☁", "✚", "▤", "❝", "✓", "▣", "✧", "▦", "◈"];
 const marks: Record<string, string> = { KREYSET: "K", "Sheikh Sanawar": "SS", GamerOwlen: "GO", Google: "G", Meta: "∞", NVIDIA: "N", Samsung: "S", Apple: "A", Microsoft: "M" };
 const aliases: Record<string, string> = { ai: "artificial intelligence machine learning generative ai", tech: "technology software hardware", phones: "phones mobiles smartphones", creator: "content creation content creators", qna: "questions and answers", sex: "sex education sexual health reproductive health consent" };
 
 function Visual({ name, index }: { name: string; index: number }) {
-  const Icon = icons[index % icons.length];
-  return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-glass-edge bg-muted text-sm font-bold">{marks[name] ?? <Icon className="h-5 w-5" aria-hidden="true" />}</span>;
+  return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-glass-edge bg-muted text-sm font-bold">{marks[name] ?? symbols[index % symbols.length]}</span>;
 }
 
 export function CategoryPicker({ value, onChange, allowAll = false }: { value: string; onChange: (value: string) => void; allowAll?: boolean }) {
