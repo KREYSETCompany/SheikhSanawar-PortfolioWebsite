@@ -187,6 +187,12 @@ export const createQuestion=createServerFn({method:'POST'}).inputValidator((v:un
  const u=await auth();const base=data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)||'question';const slug=`${base}-${crypto.randomUUID().slice(0,8)}`;
  const rows=await api('/rest/v1/questions','POST',{slug,title:data.title,body:data.body,category:data.category,tags:[...new Set(data.tags)],author_id:u.id},u.token);return {slug,id:rows[0].id};
 });
+export const updateQuestion=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),title:z.string().trim().min(8).max(180),body:z.string().trim().min(10).max(12000),category:z.string().trim().min(1).max(80),tags:z.array(z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/)).max(10)}).parse(v)).handler(async({data})=>{
+ const u=await auth();
+ const rows=await api(`/rest/v1/questions?id=eq.${data.id}&author_id=eq.${u.id}&select=id`,'PATCH',{title:data.title,body:data.body,category:data.category,tags:[...new Set(data.tags)],updated_at:new Date().toISOString()},u.token);
+ if(!Array.isArray(rows)||rows.length!==1)throw new Error('This Question Could Not Be Updated. Check That You Are Signed In With The Account That Published It.');
+ return {ok:true};
+});
 export const createAnswer=createServerFn({method:'POST'}).inputValidator((v:unknown)=>z.object({questionId:z.string().uuid(),body:z.string().trim().min(2).max(8000)}).parse(v)).handler(async({data})=>{
  const u=await auth();
  const question=await api(`/rest/v1/questions?id=eq.${data.questionId}&select=author_id&limit=1`,'GET',undefined,u.token);
