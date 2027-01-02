@@ -9,6 +9,7 @@ import { useAccount } from "@/lib/account";
 import { createAnswer, getQuestion, updateQuestion, type Media } from "@/lib/community.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { QuestionMedia } from "@/components/QuestionMedia";
+import { AnswerEditor } from "@/components/AnswerEditor";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { parseHashtags } from "@/lib/community-schemas";
 import { fullDate } from "@/lib/dates";
@@ -76,7 +77,7 @@ function QuestionPage(){
   </article>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Answers</h2>
-   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article id={`answer-${a.id}`} key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/></article>)}</div>}
+   {q.answers.length===0?<div className="card-line mt-4 rounded-2xl px-5 py-8 text-center"><MessageCircleQuestion className="mx-auto h-7 w-7"/><p className="mt-3">No Answers Yet. Share A Helpful Answer.</p></div>:<div className="mt-4 space-y-3">{q.answers.map(a=><article id={`answer-${a.id}`} key={a.id} className="card-line rounded-2xl p-5"><ContentEngagement type="answer" id={a.id}/><ProfileIdentity profile={a.author}/><p className="mt-4 whitespace-pre-line leading-relaxed">{a.body}</p><p className="mt-3 text-xs text-muted-foreground">{fullDate(a.created_at)}</p><div className="mt-2"><ReportContent type="answer" id={a.id}/></div><QnAEngagement type="answer" id={a.id}/><AnswerEditor answer={a} onSaved={()=>void router.invalidate()}/></article>)}</div>}
   </section>
   <section className="mt-8">
    <h2 className="text-xl font-semibold">Write An Answer</h2>
